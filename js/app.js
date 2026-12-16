@@ -15,7 +15,7 @@ const areaC = a => (AREAS[a] || AREAS.reading)[1], areaN = a => (AREAS[a] || [a 
 export const WHERE = window.Android ? 'LifePlanner Android (overlay app)' : matchMedia('(display-mode: standalone)').matches ? (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner phone (browser install)' : 'LifePlanner desktop (browser install)') : (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner in phone browser' : 'LifePlanner in desktop browser');
 // One icon per kind of session, used on Today and on the phone pop-ups.
 export function iconFor(b) { const t = (b.title || '') + ' ' + (b.dom || '');
-  if (b.kind === 'prayer') return '🕌'; if (b.kind === 'sleep') return '⏰'; if (b.kind === 'work') return '🏥';
+  if (b.kind === 'verses') return '📖'; if (b.kind === 'prayer') return '🕌'; if (b.kind === 'sleep') return '⏰'; if (b.kind === 'work') return '🏥';
   if (/quran/i.test(t)) return '📖'; if (/squat/i.test(t)) return '🦵'; if (/pull-down|pulldown|exercise|health/i.test(t)) return '💪';
   if (/portfolio|logbook|llp/i.test(t)) return '💼'; if (/anaes/i.test(t)) return '💉'; if (/icu/i.test(t)) return '🫁';
   if (/reading|book/i.test(t)) return '📚'; if (/family|wife|call/i.test(t)) return '👨‍👩‍👧'; if (/financ|money/i.test(t)) return '💷';
@@ -84,7 +84,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v38', WEB_AT = '15 Dec 2026, 01:30'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v39', WEB_AT = '16 Dec 2026, 14:00'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -109,13 +109,22 @@ function dayBox(k, day, FE) {
   <label class="small mute" for="dayNote">Your notes: feedback on the app, the day, anything for Claude to read before tomorrow</label><textarea id="dayNote" rows="4" style="width:100%">${esc((D.settings.dayNotes || {})[k] || '')}</textarea>
   <div style="display:flex;gap:6px;margin-top:6px"><button class="pri" data-daysave>Save notes</button><button data-daycopy>Copy summary + notes</button></div></div>`;
 }
-window.lpOverlayEvent = (ev, id) => { if (ev !== 'done') return; const [t, a, b2, c] = id.split('|'); if (t === 'x') return;
-  if (t === 'q') { cardsReady().then(() => { const it = getCard(a); if (!it || answeredOn(a, todayK())) return; answerCard(a, it.correct); const set = String(b2 || '').replace(/~/g, '|'), CS = D.settings.cardSets || {};
-    if (CS[set]) { D.settings.cardSets = { ...CS, [set]: { ...CS[set], ans: { ...CS[set].ans, [a]: { i: it.correct, ok: true } } } }; saveSettings({ cardSets: D.settings.cardSets }); } render(); }); return; }
-  if (t === 'p') { const pk = { ...(D.settings.prayed || {}) }, L = new Set(pk[b2] || []); L.add(a); pk[b2] = [...L]; D.settings.prayed = pk; saveSettings({ prayed: pk }); render(); }
-  if (t === 'v') { overlayMark(+a, +b2); render(); }
+// Pop-up taps are queued (kept on the phone) until the account, Quran and cards have loaded, then recorded and only then removed.
+const OVQ = 'lp_ovq'; let ovReady = false;
+window.lpOverlayEvent = (ev, id) => { if (ev !== 'done' || !id) return; let q = []; try { q = JSON.parse(localStorage.getItem(OVQ) || '[]'); } catch (e) {} q.push([ev, id, Date.now()]); try { localStorage.setItem(OVQ, JSON.stringify(q)); } catch (e) {} drainOverlay(); };
+async function drainOverlay() {
+  if (!D.user && !DEMO) return; if (!ovReady) { try { await Promise.all([quranReady(), cardsReady()]); ovReady = true; } catch (e) { return; } }
+  let q = []; try { q = JSON.parse(localStorage.getItem(OVQ) || '[]'); } catch (e) {} if (!q.length) return;
+  for (const [ev, id] of q) { try { ovApply(ev, id); } catch (e) { console.warn('overlay event', id, e); } }
+  try { localStorage.setItem(OVQ, '[]'); } catch (e) {} render(); }
+setInterval(drainOverlay, 5000);
+function ovApply(ev, id) { const [t, a, b2, c] = id.split('|'); if (t === 'x') return;
+  if (t === 'q') { const it = getCard(a); if (!it || answeredOn(a, todayK())) return; const pick = c != null && c !== '' ? +c : it.correct; const r = answerCard(a, pick); const set = String(b2 || '').replace(/~/g, '|'), CS = D.settings.cardSets || {};
+    if (CS[set]) { D.settings.cardSets = { ...CS, [set]: { ...CS[set], ans: { ...CS[set].ans, [a]: { i: pick, ok: !!r?.ok } } } }; saveSettings({ cardSets: D.settings.cardSets }); } return; }
+  if (t === 'p') { const pk = { ...(D.settings.prayed || {}) }, L = new Set(pk[b2] || []); L.add(a); pk[b2] = [...L]; D.settings.prayed = pk; saveSettings({ prayed: pk }); }
+  if (t === 'v') { overlayMark(+a, +b2); }
   if (t === 't') { const k = todayK(), blk = dayPlan(new Date()).items.find(bb => bb.tid === a && String(bb.s) === b2); const st = new Date(); st.setHours(0, 0, 0, 0); st.setMinutes(+b2);
-    upsert('sessions', { day: k, target_id: a, slot_min: +b2, minutes: +c, title: blk ? blk.title : '', status: 'done', planned_start: st.toISOString() }); } };
+    upsert('sessions', { day: k, target_id: a, slot_min: +b2, minutes: +c, title: blk ? blk.title : '', status: 'done', planned_start: st.toISOString() }); } }
 // Android: hand today's and tomorrow's timetable to the phone so cards pop up by themselves.
 let lastSched = '';
 const TESTS = {
@@ -158,7 +167,7 @@ function scheduleOverlays(force) {
 let tdReady = false; window.TDO = {}; addEventListener('lp-rerender', () => render()); setPrayerClock(d => dayPlan(d).prayers);
 document.addEventListener('toggle', e => { const k = e.target.dataset?.tdk; if (k) window.TDO[k] = e.target.open; }, true);
 function renderToday() {
-  if (!tdReady && (DEMO || D.user)) { tdReady = true; Promise.all([quranReady(), cardsReady()]).then(() => render()); }
+  if (!tdReady && (DEMO || D.user)) { tdReady = true; Promise.all([quranReady(), cardsReady()]).then(() => { render(); drainOverlay(); }); }
   if (tdReady) setTimeout(scheduleOverlays, 500);
   const k = ymd(dayView), isT = k === todayK(), day = dayPlan(dayView), rota = engineInput().settings.week[dayView.getDay()];
   const nm = nowMin(), live = day.all.filter(b => b.kind !== 'sleep');
@@ -170,20 +179,27 @@ function renderToday() {
     .map(d => { const n = Math.round((parseYmd(d.due) - parseYmd(todayK())) / 864e5); return `<div><b>${n}</b><span class="small">${n === 1 ? 'day' : 'days'} · ${esc(d.title)}</span></div>`; }).join('');
   const men = D.mentor.find(m => m.day === k) || (isT ? D.mentor[0] : null);
   const FE = dayFees(dayView);
-  const rows = day.all.map(b => {
+  const marks = (D.settings.marks || {})[k] || {};
+  const rows = day.all.flatMap(b => b.kind === 'prayer' && PRN.includes(b.title) ? [{ ...b, kind: 'verses', title: `R1 + R2 verses · before ${b.title}`, vfor: b.title }, b] : [b]).map(b => {
     let t = hm(b.s), sub = hm(b.e), title = iconFor(b) + ' ' + esc(b.title), meta = '', acts = '', cls = 'k-' + b.kind, st = '';
-    if (b.kind === 'sleep') { if (b.s === 0) { t = hm(b.e); sub = ''; title = '⏰ Wake'; } else { sub = ''; title = '🌙 Wind down and sleep'; } }
+    if (b.kind === 'sleep') { if (b.s === 0) { t = hm(b.e); sub = ''; title = '⏰ Wake'; acts = `<button class="${marks.wake ? 'on' : 'pri'}" data-mark="wake">${marks.wake ? '✓ Up' : 'Done'}</button>`; if (marks.wake) cls += ' done'; } else { sub = ''; title = '🌙 Wind down and sleep'; } }
     let extra = '';
-    if (b.kind === 'prayer') { t = hm(b.at); sub = ''; meta = `Kept free ${hm(b.s)}–${hm(b.e)}`; extra = prayerVerses(dayView, b.title, isT ? b.title === nextPr || cur === b : b.title === 'Fajr');
+    if (b.kind === 'verses') { const pi = PRN.indexOf(b.vfor); t = hm(b.at); sub = ''; meta = `Read before ${b.vfor}; read them again in the prayer if you wish`;
+      extra = prayerVerses(dayView, b.vfor, isT ? b.vfor === nextPr : b.vfor === 'Fajr');
+      const T = (() => { try { return threadFor(dayView).filter(x => x.p === pi); } catch (e) { return []; } })(), allR = T.length && T.every(x => x.st === 'read' || x.u == null);
+      if (allR) cls += ' done';
+      acts = allR ? '<span class="small mute">Read ✓</span>' : (isT ? `<button class="pri" data-vdone="${pi}">Done (both read)</button>` : ''); }
+    if (b.kind === 'prayer') { t = hm(b.at); sub = ''; meta = `Kept free ${hm(b.s)}–${hm(b.e)}`;
       const pd = prayed(k).includes(b.title), pi = PRN.indexOf(b.title);
       const late = prayed(k).includes('Fajr-late'), vr = (() => { try { return threadFor(dayView).filter(x => x.p === pi && x.st === 'read').length; } catch (e) { return 0; } })();
       const vleft = 2 - vr, over = at(dayView, 1440) <= Date.now();
       const pend = !over ? `${!pd && !(pi === 0 && late) ? `<span class="fee pend" title="Due at midnight only if not logged. Fajr after sunrise: £2.50.">£5 if not prayed</span>` : ''}${vleft > 0 ? `<span class="fee pend" title="£2 for each rak'ah unit still unread at midnight">£${vleft * 2} if verses unread</span>` : ''}` : '';
       if (pi >= 0) acts = `${pend}${feeTag(FE.rows['p' + b.title])}${FE.units[pi] ? `<span class="fee" title="Missed rak'ah verses">£${FE.units[pi]} verses</span>` : ''}<button class="ghost" data-openv="${b.title}" title="Verses for this prayer">Verses ${vr}/2</button>${window.Android?.overlayShow && vr < 2 ? `<button class="ghost" data-ovp="${pi}" title="Show these verses over other apps">📲</button>` : ''}${pi === 0 && !pd ? `<button data-prayed="Fajr-late" class="${late ? 'on' : ''}" title="After sunrise: half the sadaqah">${late ? '✓ Prayed late' : 'Prayed late'}</button>` : ''}${pi === 0 && late ? '' : `<button data-prayed="${b.title}" class="${pd ? 'on' : 'pri'}">${pd ? '✓ Prayed' : 'Prayed'}</button>`}`; }
-    if (b.kind === 'work') { t = hm(b.core[0]); sub = b.core[1] >= 1440 ? '00:00' : hm(b.core[1]); meta = b.s < b.core[0] ? `Includes ${engineInput().settings.travel} min travel each way` : ''; }
+    if (b.kind === 'work') { t = hm(b.core[0]); sub = b.core[1] >= 1440 ? '00:00' : hm(b.core[1]); meta = b.s < b.core[0] ? `Includes ${engineInput().settings.travel} min travel each way` : '';
+      acts = `<button class="${marks.work ? 'on' : 'pri'}" data-mark="work">${marks.work ? '✓ Done' : 'Done'}</button><button class="ghost" data-golp>Log in LLP</button>`; if (marks.work) cls += ' done'; }
     if (b.kind === 'fixed') meta = 'Fixed commitment';
     if (b.kind === 'target') {
-      st = slotStatus(k, b) || ''; meta = `${areaN(b.dom)} · ${b.e - b.s} min`; if (st) cls += ' ' + st;
+      st = slotStatus(k, b) || ''; meta = b.win ? `${areaN(b.dom)} · any time ${hm(b.win[0])}–${hm(b.win[1])}` : `${areaN(b.dom)} · ${b.e - b.s} min`; if (st) cls += ' ' + st;
       const o = openFor(b), tt = D.targets.find(x => x.id === b.tid) || {};
       if (/portfolio pathway/i.test(b.title)) extra = `<div class="small">Log one case in the LLP now. If it taught you something, add a short reflection (what happened · what you learnt · what you'll change). <a href="#anaes">Open LLP</a></div>`;
       if (b.dom === 'quran') { extra = `<div class="small mute">${quranDaySummary(dayView)} · the verses sit under each prayer</div>${quranAdvanceBox()}`; }
@@ -221,6 +237,9 @@ function renderToday() {
 }
 document.addEventListener('click', e => {
   const x = e.target.closest('button'); if (!x) return;
+  if (x.dataset.mark) { const k2 = ymd(dayView), M = { ...(D.settings.marks || {}) }, m = { ...(M[k2] || {}) }; m[x.dataset.mark] = !m[x.dataset.mark]; M[k2] = m; D.settings.marks = M; saveSettings({ marks: M }); render(); return; }
+  if (x.dataset.vdone) { const pi = +x.dataset.vdone; try { threadFor(new Date()).filter(t2 => t2.p === pi && t2.u != null && t2.st !== 'read').forEach(t2 => overlayMark(pi, t2.r)); } catch (e) {} render(); return; }
+  if (x.dataset.golp !== undefined) { location.hash = '#anaes'; return; }
   if (x.dataset.tgl) { const key = x.dataset.tgl; window.TDO[key] = !x.closest('li').classList.contains('col'); render();
     if (x.dataset.tgscroll) setTimeout(() => document.querySelector(`[data-tgl="${CSS.escape(key)}"]`)?.closest('li')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 30); return; }
   if (x.dataset.tdclose) { const dt = x.closest('details'); if (dt) { dt.open = false; window.TDO[x.dataset.tdclose] = false; dt.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }

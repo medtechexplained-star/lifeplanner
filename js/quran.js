@@ -48,7 +48,7 @@ function slotHTML(x, dayOk) {
   const [a, b] = QU[x.u], va = QT.v[a - 1], vb = QT.v[b - 1], on = x.st === 'read';
   const txt = QT.v.slice(a - 1, b).map(v => `${esc(v[4])} <span class="q-n">${AN(v[1])}</span>`).join(' ');
   const btn = dayOk && x.st !== 'future' ? `<button data-qslot="${x.p}|${x.r}" class="${on ? 'on' : 'pri'}">${on ? '✓ Read' : 'Mark read'}</button>` : '';
-  return `<div class="qu-u r${x.r + 1}${on ? ' done' : ''}"><div class="qu-meta"><span>Rak'ah ${x.r + 1} · ${esc(QT.surahs[va[0] - 1][3])} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''} · p.${va[2]}</span><span>${btn}</span></div><div class="qu-t">${txt}</div></div>`;
+  return `<div class="qu-u r${x.r + 1}${on ? ' done' : ''}"><div class="qu-meta"><span>Rak'ah ${x.r + 1} · ${esc(QT.surahs[va[0] - 1][3])} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''} · p.${va[2]}</span><span>${btn}</span></div><div class="qu-t">${txt}</div>${btn && b - a >= 1 ? `<div class="qu-end">${btn}</div>` : ''}</div>`;
 }
 const slotSum = x => { if (x.u == null) return `R${x.r + 1} missed`; const [a, b] = QU[x.u], va = QT.v[a - 1], vb = QT.v[b - 1]; return `R${x.r + 1} ${QT.surahs[va[0] - 1][3]} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''}${x.st === 'read' ? ' ✓' : ''}`; };
 const advBox = () => `<div class="qu-adv small"><span class="mute">Thread is at <b>${esc(threadRef())}</b>. Read more in a Quran session?</span> <input data-qadv placeholder="read up to e.g. 2:45" size="16"> <button data-qadvgo>Move thread</button></div>`;

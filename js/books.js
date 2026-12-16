@@ -64,7 +64,7 @@ export async function renderBooks(el, sub) {
   const week = Math.floor(di / 7) + 1;
   el.innerHTML = `<div class="head"><div><h1>Books</h1><div class="mute">${before ? `Your 52-week plan starts ${start.toDateString().slice(0, 10)}. Here is day 1 as a preview.` : `Week ${week} · day ${di + 1} of ${PLAN.days.length}`}</div></div>
     <div class="daynav"><button class="ghost" data-ball>${D.settings.booksReadAll ? 'Step by step' : 'Show all at once'}</button><button data-bday="${off - 1}" aria-label="Previous day">‹</button>${off ? '<button data-bday="0">Today</button>' : ''}<button data-bday="${off + 1}" aria-label="Next day">›</button></div></div>
-    <div class="card bk">${parts.join('') || '<p>No reading planned for this day.</p>'}
+    <div class="card bk">${parts.length ? `<div class="row" style="margin-bottom:10px"><button class="${done ? '' : 'pri'}" data-bdone="${di}">${done ? '✓ Read' : 'I have read today\'s passages'}</button></div>` : ''}${parts.join('') || '<p>No reading planned for this day.</p>'}
       <div class="row" style="margin-top:14px"><button class="${done ? '' : 'pri'}" data-bdone="${di}">${done ? '✓ Read' : 'I have read today\'s passages'}</button></div>
       <p class="small mute">The passages are the author's own words. The Study box is written by Claude and kept separate; each one is saved once written, so it costs nothing to reopen.</p></div>
     <h2>Library</h2><div class="bk-lib">${IDX.map(b => `<a class="card" href="legacy/reader.html?b=${b.id}" target="_blank" rel="noopener"><b>${esc(b.title)}</b><span class="small mute">${esc(b.author)} · ${esc(b.area)} · ${b.n} passages</span></a>`).join('')}

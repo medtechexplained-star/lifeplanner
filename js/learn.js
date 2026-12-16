@@ -36,6 +36,10 @@ export const CHAPTERS = {
 };
 const DECKN = { anaes: 'Anaesthesia', icu: 'ICU', mc: 'Master Curriculum' };
 CHAPTERS.mc = [];
+// The 20-chapter curriculum plan (core targets); PRO = chapters 06–12 together.
+const MC_PLAN = [['PHY', 'Physiology', 300], ['PHA', 'Pharmacology', 250], ['EQP', 'Physics and equipment', 220], ['ANA', 'Applied anatomy', 80], ['STA', 'Statistics', 50],
+  ['PRO', 'Professional practice (D01–D07)', 240], ['PER', 'Perioperative medicine', 240], ['GAN', 'General anaesthesia', 250], ['SPC', 'Specialty anaesthesia', 400], ['REG', 'Regional anaesthesia', 180],
+  ['RES', 'Resuscitation and transfer', 140], ['SED', 'Procedural sedation', 70], ['PAI', 'Pain medicine', 100], ['ICU', 'Intensive care medicine', 480], ['QUR', 'Qur\'an · Al-Baqarah', 288]];
 let MCX = null; // content/mc/index.json: batches, media, names
 const mcIndex = async () => MCX ||= await fetch('content/mc/index.json').then(r => r.json()).catch(() => ({ batches: [], media: {}, names: {} }));
 async function importMC() { // load any batch not yet in the account; import_cards never deletes and keeps progress
@@ -50,7 +54,7 @@ const plain = s => String(s ?? '').replace(/\[\[img:[^\]]+\]\]/g, '🖼').trim()
 function rich(s) { return String(s ?? '').split(/(\[\[img:[^\]]+\]\])/).map(p => { const m = p.match(/^\[\[img:([^\]]+)\]\]$/); if (!m) return p.trim() ? para(p.trim()) : '';
   const ext = (MCX?.media || {})[m[1]]; return ext ? `<img class="mc-img" src="content/mc/media/${esc(m[1])}${esc(ext)}" alt="Figure ${esc(m[1])}" loading="lazy">` : `<p class="small mute">🖼 Book figure (${esc(m[1])}): kept private, coming to the app later.</p>`; }).join(''); }
 function chapterOf(it) {
-  if (it.deck === 'mc') return `${it.meta?.subject || 'GEN'}-${it.meta?.system || 'GEN'}`;
+  if (it.deck === 'mc') return it.meta?.subject || 'GEN';
   const list = CHAPTERS[it.deck] || [];
   const k = list.find(c => c[0] === it.topic || c[1] === it.topic);
   if (k) return k[0];
@@ -97,8 +101,8 @@ async function load() {
   }
   ITEMS.forEach(it => { it.chap = chapterOf(it); mix(it); });
   if (ITEMS.some(x => x.deck === 'mc')) { const X = await mcIndex(), N = X.names || {}, so = Object.keys(N.subjects || {});
-    CHAPTERS.mc = [...new Set(ITEMS.filter(x => x.deck === 'mc').map(x => x.chap))].sort((a, b) => (so.indexOf(a.split('-')[0]) - so.indexOf(b.split('-')[0])) || a.localeCompare(b))
-      .map(k => { const [sj, sy] = k.split('-'); return [k, `${(N.subjects || {})[sj] || sj} · ${(N.systems || {})[sy] || sy}`, /$^/]; }); }
+    CHAPTERS.mc = MC_PLAN.map(([k, nm, exp], i) => [k, `${String(i + 1).padStart(2, '0')} · ${nm}`, /$^/, exp]);
+    for (const k of new Set(ITEMS.filter(x => x.deck === 'mc').map(x => x.chap))) if (!CHAPTERS.mc.find(c => c[0] === k)) CHAPTERS.mc.push([k, (N.subjects || {})[k] || k, /$^/, 0]); }
 }
 function mix(it) { // stable shuffle per card so the right answer isn't always in the same place
   if (it._mixed || !Array.isArray(it.options)) return; it._mixed = true;
@@ -110,7 +114,7 @@ function mix(it) { // stable shuffle per card so the right answer isn't always i
 function grade(item, ok) {
   const p = PROG[item.id] || { ease: 2.5, interval_days: 0, seen_count: 0 };
   let ease = p.ease || 2.5, iv = p.interval_days || 0;
-  if (ok) iv = iv ? Math.min(60, Math.round(iv * ease)) : 1; else { iv = 0.007; ease = Math.max(1.3, +(ease - 0.2).toFixed(2)); }
+  if (ok) iv = iv >= 1 ? Math.min(60, Math.round(iv * ease)) : 3; // first correct answer: back in 3 days else { iv = 0.007; ease = Math.max(1.3, +(ease - 0.2).toFixed(2)); }
   const row = { item_id: item.id, status: ok ? 'learning' : 'again', seen_count: (p.seen_count || 0) + 1, last_seen: new Date().toISOString(), next_due: new Date(Date.now() + iv * 864e5).toISOString(), ease, interval_days: iv, last_grade: ok ? 'got' : 'missed' };
   PROG[item.id] = row; if (!DEMO) put('progress', row, 'user_id,item_id');
 }
@@ -127,9 +131,10 @@ function counts(its) { const c = { new: 0, again: 0, due: 0, known: 0 }; its.for
 function home() {
   const its = ITEMS.filter(inDeck), c = counts(its);
   const decks = S.deck === 'all' ? ['anaes', 'icu', 'mc'] : [S.deck];
-  const chapRows = decks.map(dk => `<h3 class="ed-h">${DECKN[dk]}</h3>` + CHAPTERS[dk].map(([k, n]) => {
+  const chapRows = decks.map(dk => `<h3 class="ed-h">${DECKN[dk]}</h3>` + CHAPTERS[dk].map(([k, n, , exp]) => {
     const ci = ITEMS.filter(x => x.deck === dk && x.chap === k), cc = counts(ci);
-    return `<div class="ed-ch"><div class="ed-cn"><b>${esc(n)}</b><span class="small mute">${cc.total ? `${cc.known} learnt · ${cc.again + cc.due} to review · ${cc.new} new` : 'No cards yet'}</span>
+    const plan = exp ? `<span class="small"><b>${cc.total}/${exp}</b> cards in app${cc.total > exp ? ` (+${cc.total - exp} extra)` : ''} · <b>${cc.known}</b> learnt by you · ${Math.max(0, exp - cc.total)} still to be added</span>` : '';
+    return `<div class="ed-ch"><div class="ed-cn"><b>${esc(n)}</b>${plan}<span class="small mute">${cc.total ? `${cc.known} learnt · ${cc.again + cc.due} to review · ${cc.new} new` : 'No cards yet'}</span>
       <div class="ed-bar"><i style="width:${cc.pct}%"></i><em style="width:${cc.total ? Math.round(100 * (cc.again + cc.due) / cc.total) : 0}%"></em></div></div>
       <div class="ed-ca">${cc.total ? `<button data-go="study|${dk}|${k}">Study</button><button class="ghost" data-go="browse|${dk}|${k}">Browse</button>` : ''}</div></div>`;
   }).join('')).join('');
@@ -231,7 +236,13 @@ export function bindCards(el, rerender) {
 // ---- Today sheet: a few cards inline, answered in place ----
 let READY = null;
 export function cardsReady() { return READY ||= load().then(() => true).catch(e => { console.warn(e); READY = null; return false; }); }
-export function todayCards(deck, n = 3, skip = []) { if (!ITEMS) return []; return pick('study', deck).filter(x => !skip.includes(String(x.id))).slice(0, n); }
+const inPool = (x, deck) => deck === 'all' ? true : deck === 'icu' ? (x.deck === 'icu' || (x.deck === 'mc' && x.meta?.subject === 'ICU')) : deck === 'anaes' ? (x.deck === 'anaes' || (x.deck === 'mc' && !['ICU', 'QUR'].includes(x.meta?.subject))) : x.deck === deck;
+export function todayCards(deck, n = 3, skip = []) { // Today/pop-up sessions: anaesthesia = old deck + curriculum (not ICU/Quran); ICU = old ICU deck + curriculum ICU. At most 1 review card per set, the rest new.
+  if (!ITEMS) return []; const pool = ITEMS.filter(x => inPool(x, deck) && !skip.includes(String(x.id)));
+  const due = pool.filter(x => ['again', 'due'].includes(st(x))).sort((a, b) => new Date(PROG[a.id].next_due) - new Date(PROG[b.id].next_due));
+  const fresh = pool.filter(x => st(x) === 'new'), out = [...due.slice(0, 1), ...fresh.slice(0, n)];
+  for (const x of due.slice(1)) if (out.length < n) out.push(x);
+  return out.slice(0, n); }
 export const getCard = id => ITEMS?.find(x => String(x.id) === String(id));
 export function answerCard(id, idx) { const it = ITEMS?.find(x => String(x.id) === String(id)); if (!it) return null; const ok = idx === it.correct; grade(it, ok); return { ok, it }; }
 export function cardInline(it, set, picked) {

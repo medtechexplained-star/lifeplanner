@@ -226,3 +226,6 @@ li.col .meta,li.col .mainc>:not(.nm),li.col .acts{display:none}
 li.col{opacity:.72}
 .mc-img{display:block;max-width:100%;height:auto;margin:8px 0;border-radius:8px;background:#fff}
 .mc-auto{color:var(--amber,#b26a00)}
+/* v39 */
+.qu-end{display:flex;justify-content:flex-end;margin-top:6px}
+li.k-verses .nm{color:#0f8a6d}

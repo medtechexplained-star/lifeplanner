@@ -82,6 +82,9 @@ export function planDay(date, S, doneByTarget) {
         if (placed) break;
         if (w[1] - w[0] >= len && (pass || prefOk(t, w[0]))) { items.push({ s: w[0], e: w[0] + len, kind: 'target', title: t.title, tid: t.id, dom: t.dom }); w[0] += len + 5; placed = true; }
       }
+      const short = t.session <= 10 && t.daily, W = { am: [360, 720], mid: [720, 1020], pm: [720, 1200], eve: [1020, 1200], late: [1200, 1380] }[t.pref] || [360, 1320];
+      if (!placed && short) { items.push({ s: W[0], e: W[0] + len, kind: 'target', title: t.title, tid: t.id, dom: t.dom }); placed = true; } // exercise sets appear every day
+      if (placed && short) items[items.length - 1].win = W;
       if (!placed) break; want -= len; if (t.session > 10) count++; // short exercise sets do not use up the daily cap
     }
   }
