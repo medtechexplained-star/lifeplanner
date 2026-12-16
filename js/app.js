@@ -15,7 +15,7 @@ const areaC = a => (AREAS[a] || AREAS.reading)[1], areaN = a => (AREAS[a] || [a 
 export const WHERE = window.Android ? 'LifePlanner Android (overlay app)' : matchMedia('(display-mode: standalone)').matches ? (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner phone (browser install)' : 'LifePlanner desktop (browser install)') : (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner in phone browser' : 'LifePlanner in desktop browser');
 // One icon per kind of session, used on Today and on the phone pop-ups.
 export function iconFor(b) { const t = (b.title || '') + ' ' + (b.dom || '');
-  if (b.kind === 'verses') return '📖'; if (b.kind === 'prayer') return '🕌'; if (b.kind === 'sleep') return '⏰'; if (b.kind === 'work') return '🏥';
+  if (b.kind === 'meal') return b.meal === 'breakfast' ? '🍳' : b.meal === 'lunch' ? '🥗' : b.meal === 'dinner' ? '🍽' : '🍎'; if (b.kind === 'verses') return '📖'; if (b.kind === 'prayer') return '🕌'; if (b.kind === 'sleep') return '⏰'; if (b.kind === 'work') return '🏥';
   if (/quran/i.test(t)) return '📖'; if (/squat/i.test(t)) return '🦵'; if (/pull-down|pulldown|exercise|health/i.test(t)) return '💪';
   if (/portfolio|logbook|llp/i.test(t)) return '💼'; if (/anaes/i.test(t)) return '💉'; if (/icu/i.test(t)) return '🫁';
   if (/reading|book/i.test(t)) return '📚'; if (/family|wife|call/i.test(t)) return '👨‍👩‍👧'; if (/financ|money/i.test(t)) return '💷';
@@ -84,7 +84,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v39', WEB_AT = '16 Dec 2026, 14:00'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v40', WEB_AT = '16 Dec 2026, 15:30'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -180,10 +180,18 @@ function renderToday() {
   const men = D.mentor.find(m => m.day === k) || (isT ? D.mentor[0] : null);
   const FE = dayFees(dayView);
   const marks = (D.settings.marks || {})[k] || {};
-  const rows = day.all.flatMap(b => b.kind === 'prayer' && PRN.includes(b.title) ? [{ ...b, kind: 'verses', title: `R1 + R2 verses · before ${b.title}`, vfor: b.title }, b] : [b]).map(b => {
+  const MEALS = (D.settings.meals || {})[k] || {}, kcal = +(D.settings.kcal || 2200), w0 = (engineInput().settings.week || {})[dayView.getDay()] || {};
+  const mealT = [['breakfast', 'Breakfast', 0.25], ['snack1', 'Snack', 0.1], ['lunch', 'Lunch', 0.3], ['snack2', 'Snack', 0.1], ['dinner', 'Dinner', 0.2], ['snack3', 'Snack', 0.05]];
+  const wakeM = toMin(engineInput().settings.wake || '06:30'), mt = [wakeM + 30, 630, w0.on && toMin(w0.start || '08:00') < 600 ? 750 : 780, 960, 1140, 1260];
+  const mealItems = mealT.map(([id, nm, f], i) => ({ s: mt[i], e: mt[i] + 20, kind: 'meal', title: nm, meal: id, kcal: Math.round(kcal * f / 10) * 10 }));
+  const tkey = b => b.kind === 'sleep' && b.s === 0 ? b.e : b.kind === 'prayer' || b.kind === 'verses' ? b.at : b.kind === 'work' ? b.core[0] : b.s;
+  const rows = [...day.all.flatMap(b => b.kind === 'prayer' && PRN.includes(b.title) ? [{ ...b, kind: 'verses', title: `R1 + R2 verses · before ${b.title}`, vfor: b.title }, b] : [b]), ...mealItems].sort((a, b) => tkey(a) - tkey(b)).map(b => {
     let t = hm(b.s), sub = hm(b.e), title = iconFor(b) + ' ' + esc(b.title), meta = '', acts = '', cls = 'k-' + b.kind, st = '';
     if (b.kind === 'sleep') { if (b.s === 0) { t = hm(b.e); sub = ''; title = '⏰ Wake'; acts = `<button class="${marks.wake ? 'on' : 'pri'}" data-mark="wake">${marks.wake ? '✓ Up' : 'Done'}</button>`; if (marks.wake) cls += ' done'; } else { sub = ''; title = '🌙 Wind down and sleep'; } }
     let extra = '';
+    if (b.kind === 'meal') { const m = MEALS[b.meal] || {}; meta = `about ${b.kcal} kcal of ${kcal} today`; if (m.done) cls += ' done';
+      extra = `<div class="meal-in"><input data-meal="${b.meal}" value="${esc(m.text || '')}" placeholder="What I ate (optional)" aria-label="What I ate at ${b.title}"></div>`;
+      acts = `<button class="${m.done ? 'on' : 'pri'}" data-mealdone="${b.meal}">${m.done ? '✓ Eaten' : 'Done'}</button>`; }
     if (b.kind === 'verses') { const pi = PRN.indexOf(b.vfor); t = hm(b.at); sub = ''; meta = `Read before ${b.vfor}; read them again in the prayer if you wish`;
       extra = prayerVerses(dayView, b.vfor, isT ? b.vfor === nextPr : b.vfor === 'Fajr');
       const T = (() => { try { return threadFor(dayView).filter(x => x.p === pi); } catch (e) { return []; } })(), allR = T.length && T.every(x => x.st === 'read' || x.u == null);
@@ -235,8 +243,23 @@ function renderToday() {
   <div><div class="card"><div class="head"><h2 style="margin:0">${isT ? "Today's sheet" : 'Day sheet'}</h2><span class="tdbar">${window.Android?.overlayShow ? `<button class="ghost" data-ovall>📲 On screen</button>` : ''}${[['all', 'Open all'], ['prayer', 'Prayers & verses'], ['cards', 'Cards'], ['none', 'Close all']].map(([k, l]) => `<button class="ghost" data-tdall="${k}">${l}</button>`).join('')}</span><span class="mute small">${nT ? `${nD} of ${nT} targets done` : ''}${FE.total ? ` · <span class="fee">£${gbp(FE.total)} sadaqah today</span>` : ''}</span></div><ol class="tl">${rows}</ol></div>
   ${dayBox(k, day, FE)}<div class="card" style="margin-top:16px"><h2 style="margin-top:0">This week</h2>${meters}<p class="small mute">Quran pages read: <b>${D.quranPages}</b> of 604</p><p><b>Sadaqah this week: £${gbp(weekFees(dayView))} due</b>${at(dayView, 1440) > Date.now() ? ` + <b>£${gbp(potential(k, day, (() => { try { return threadFor(dayView); } catch (e) { return []; } })()))}</b> still open today` : ''} <span class="small mute">(cap £${CAP}; pay on Friday). Prayer £5 · rak'ah verses £2 · exercise set, Portfolio, family call £2. A voluntary plan, not a vow.</span></p></div></div>`;
 }
+document.addEventListener('change', e => { const x = e.target.closest('[data-meal]'); if (!x) return; const k2 = ymd(dayView), M = { ...(D.settings.meals || {}) }, m = { ...(M[k2] || {}) }; m[x.dataset.meal] = { ...(m[x.dataset.meal] || {}), text: x.value.trim() }; M[k2] = m; D.settings.meals = M; saveSettings({ meals: M }); });
+// ---- Copy: everything on the current screen (closed sections opened first), optionally with the page's layout and design
+async function copyView(design) {
+  const v = document.querySelector('.view.on'); if (!v) return; const shut = [...v.querySelectorAll('details:not([open])')]; shut.forEach(d => d.open = true);
+  const cols = [...v.querySelectorAll('.col, .tcol')]; cols.forEach(e => e.classList.add('cpyopen'));
+  const head = `LifePlanner ${WEB_V} (published ${WEB_AT}) · screen: ${location.hash.slice(1) || 'today'} · copied ${new Date().toLocaleString('en-GB')}`;
+  let txt = head + '\n\n' + v.innerText.replace(/\n{3,}/g, '\n\n');
+  if (design) { const cs = getComputedStyle(document.documentElement), vars = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch (e) { return []; } }).filter(r => r.selectorText === ':root').map(r => r.cssText).join('\n');
+    txt += `\n\n===== DESIGN: screen width ${innerWidth}px, theme ${document.documentElement.dataset.theme || 'default'} =====\n${vars}\n\n===== PAGE STRUCTURE (HTML) =====\n${v.outerHTML}`; }
+  shut.forEach(d => d.open = false); cols.forEach(e => e.classList.remove('cpyopen'));
+  let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+  if (!ok) { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); }
+  toast(ok ? `Copied ${design ? 'page + design' : 'page'} (${Math.round(txt.length / 1000)}k characters): paste it to Claude` : 'Copy failed on this device'); }
 document.addEventListener('click', e => {
   const x = e.target.closest('button'); if (!x) return;
+  if (x.dataset.mealdone) { const k2 = ymd(dayView), M = { ...(D.settings.meals || {}) }, m = { ...(M[k2] || {}) }; m[x.dataset.mealdone] = { ...(m[x.dataset.mealdone] || {}), done: !(m[x.dataset.mealdone] || {}).done }; M[k2] = m; D.settings.meals = M; saveSettings({ meals: M }); render(); return; }
+  if (x.dataset.copy) { copyView(x.dataset.copy === 'design'); return; }
   if (x.dataset.mark) { const k2 = ymd(dayView), M = { ...(D.settings.marks || {}) }, m = { ...(M[k2] || {}) }; m[x.dataset.mark] = !m[x.dataset.mark]; M[k2] = m; D.settings.marks = M; saveSettings({ marks: M }); render(); return; }
   if (x.dataset.vdone) { const pi = +x.dataset.vdone; try { threadFor(new Date()).filter(t2 => t2.p === pi && t2.u != null && t2.st !== 'read').forEach(t2 => overlayMark(pi, t2.r)); } catch (e) {} render(); return; }
   if (x.dataset.golp !== undefined) { location.hash = '#anaes'; return; }

@@ -229,3 +229,10 @@ li.col{opacity:.72}
 /* v39 */
 .qu-end{display:flex;justify-content:flex-end;margin-top:6px}
 li.k-verses .nm{color:#0f8a6d}
+
+/* v40: copy bar, meals, version label */
+.cpybar{position:fixed;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:4px;opacity:.85}
+.cpybar button{min-height:40px;padding:6px 10px;border-radius:999px;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.cpyopen .meta,.cpyopen .mainc>*,.cpyopen .acts,.cpyopen .tc-o,.cpyopen .tc-a{display:revert!important}
+.meal-in input{width:100%;max-width:420px;min-height:40px;font-size:16px;margin-top:6px}
+li.k-meal .nm{color:#b45309}

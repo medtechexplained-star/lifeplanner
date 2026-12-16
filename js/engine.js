@@ -76,7 +76,8 @@ export function planDay(date, S, doneByTarget) {
     const remaining = Math.max(0, t.quota - (doneByTarget[t.id] || 0)); if (!remaining) continue;
     let want = t.daily ? Math.min(t.session, remaining) : Math.ceil(remaining / Math.max(1, daysLeft) / t.session) * t.session;
     want = Math.min(want, remaining, t.session * (workDay ? 1 : 2));
-    while (want > 0 && count < cap) {
+    const shortSet = t.session <= 10 && t.daily; // daily exercise sets are never dropped by the session cap
+    while (want > 0 && (shortSet || count < cap)) {
       const len = Math.min(t.session, want); let placed = false;
       for (const pass of [0, 1]) for (const w of free) {
         if (placed) break;
