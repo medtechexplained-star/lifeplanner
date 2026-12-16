@@ -236,3 +236,7 @@ li.k-verses .nm{color:#0f8a6d}
 .cpyopen .meta,.cpyopen .mainc>*,.cpyopen .acts,.cpyopen .tc-o,.cpyopen .tc-a{display:revert!important}
 .meal-in input{width:100%;max-width:420px;min-height:40px;font-size:16px;margin-top:6px}
 li.k-meal .nm{color:#b45309}
+
+/* v42 study plan */
+.ed-plan .ed-pl{padding:8px 0;border-top:1px solid var(--line)}.ed-plan .row{flex-wrap:wrap;gap:6px;margin:6px 0}
+li.k-pcards .nm{color:#1d4ed8}

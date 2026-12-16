@@ -1,7 +1,7 @@
 // Education: Anaesthesia + ICU MCQ cards organised by curriculum chapter, with progress, browse, random and
 // on-demand card generation (via the 'assistant' edge function). Three reading levels per card.
 // Spaced repetition (SM-2 style) per card in `progress`.
-import { D, DEMO, sb, put, SUPABASE_URL } from './store.js';
+import { D, DEMO, sb, put, SUPABASE_URL, saveSettings } from './store.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const para = s => esc(s).split(/\n\n+/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
@@ -138,7 +138,7 @@ function home() {
       <div class="ed-bar"><i style="width:${cc.pct}%"></i><em style="width:${cc.total ? Math.round(100 * (cc.again + cc.due) / cc.total) : 0}%"></em></div></div>
       <div class="ed-ca">${cc.total ? `<button data-go="study|${dk}|${k}">Study</button><button class="ghost" data-go="browse|${dk}|${k}">Browse</button>` : ''}</div></div>`;
   }).join('')).join('');
-  return `<div class="ed">
+  return `<div class="ed">${planPanel()}
     <div class="card ed-top">${donut(c.pct)}<div><div class="ed-big">${c.known} of ${c.total} cards learnt</div>
       <div class="small mute">${c.due + c.again} to review · ${c.new} new</div>
       <div class="row" style="margin-top:10px"><button class="pri" data-go="study|${S.deck}|">Study due &amp; new</button><button data-go="random|${S.deck}|">Random 10</button><button class="ghost" data-go="browse|${S.deck}|">All cards</button></div></div></div>
@@ -213,10 +213,12 @@ export async function renderCards(el) {
   el.innerHTML = S.screen === 'study' ? study() : S.screen === 'browse' ? browse() : home();
 }
 export function bindCards(el, rerender) {
+  el.addEventListener('change', e => { const x = e.target.closest('[data-plexam]'); if (!x || !x.value) return; setPlan(x.dataset.plexam, 'turbo', x.value); rerender(); });
   el.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
     const it = S.list[S.idx];
     if (b.dataset.deck) { S.deck = b.dataset.deck; return rerender(); }
+    if (b.dataset.plmode) { const [d, m] = b.dataset.plmode.split('|'); setPlan(d, m, m === 'turbo' ? ((D.settings.studyPlan || {})[d] || {}).end : null); return rerender(); }
     if (b.dataset.home !== undefined) { S.screen = 'home'; S.open = null; return rerender(); }
     if (b.dataset.go) { const [mode, deck, chap] = b.dataset.go.split('|');
       if (mode === 'browse') { S.screen = 'browse'; S.bdeck = deck; S.chap = chap || null; S.open = null; }
@@ -237,6 +239,37 @@ export function bindCards(el, rerender) {
 let READY = null;
 export function cardsReady() { return READY ||= load().then(() => true).catch(e => { console.warn(e); READY = null; return false; }); }
 const inPool = (x, deck) => deck === 'all' ? true : deck === 'icu' ? (x.deck === 'icu' || (x.deck === 'mc' && x.meta?.subject === 'ICU')) : deck === 'anaes' ? (x.deck === 'anaes' || (x.deck === 'mc' && !['ICU', 'QUR'].includes(x.meta?.subject))) : x.deck === deck;
+// ---- Study plan (per deck): minimum / intermediate / turbo. Cheap arithmetic only: cards left ÷ days left.
+export const PLAN_DECKS = [['anaes', 'Anaesthesia (incl. curriculum)'], ['icu', 'Intensive care']];
+const MODE = { min: ['Minimum', 211], mid: ['Intermediate', 105], turbo: ['Turbo (exam)', 30] };
+const dkey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export function planInfo(deck) {
+  const P = (D.settings.studyPlan || {})[deck] || {}, mode = P.mode || 'min', today = new Date(); today.setHours(0, 0, 0, 0);
+  const end = P.end ? new Date(P.end + 'T00:00') : new Date(today.getTime() + MODE[mode][1] * 864e5);
+  const daysLeft = Math.max(1, Math.round((end - today) / 864e5));
+  const pool = ITEMS ? ITEMS.filter(x => inPool(x, deck)) : [], k = dkey(today);
+  const newLeft = pool.filter(x => st(x) === 'new').length, due = pool.filter(x => ['again', 'due'].includes(st(x))).length;
+  const doneToday = pool.filter(x => answeredOn(x.id, k)).length, newPerDay = Math.ceil(newLeft / daysLeft);
+  return { mode, modeName: MODE[mode][0], end: dkey(end), daysLeft, total: pool.length, newLeft, due, doneToday, newPerDay, target: newPerDay + Math.min(due, Math.max(3, newPerDay)) };
+}
+// Today's total card target (frozen at the first look each day; minimum 15 = 3 after each prayer) and how much is left.
+export function dayTarget() {
+  if (!ITEMS) return null; const k = dkey(new Date()), SD = D.settings.studyDay || {};
+  let t = SD[k]?.target; if (t == null) { t = Math.max(15, PLAN_DECKS.reduce((a, [d]) => a + planInfo(d).target, 0)); D.settings.studyDay = { [k]: { target: t } }; saveSettings({ studyDay: D.settings.studyDay }); }
+  const done = PLAN_DECKS.reduce((a, [d]) => a + planInfo(d).doneToday, 0);
+  return { target: t, done, left: Math.max(0, t - done) };
+}
+// Which deck the next after-prayer set should come from: the one furthest behind its own target today.
+export function nextDeck() { return PLAN_DECKS.map(([d]) => [d, planInfo(d)]).sort((a, b) => (b[1].target - b[1].doneToday) - (a[1].target - a[1].doneToday))[0][0]; }
+export function setPlan(deck, mode, exam) { const SP = { ...(D.settings.studyPlan || {}) }; const end = mode === 'turbo' && exam ? exam : null; SP[deck] = { mode, end, set: dkey(new Date()) };
+  if (!end && mode !== 'min') { const d = new Date(); d.setDate(d.getDate() + MODE[mode][1]); SP[deck].end = dkey(d); }
+  D.settings.studyPlan = SP; const SD = { ...(D.settings.studyDay || {}) }; delete SD[dkey(new Date())]; D.settings.studyDay = SD; saveSettings({ studyPlan: SP, studyDay: SD }); }
+function planPanel() {
+  if (!ITEMS || DEMO && !ITEMS.length) return ''; const T = dayTarget();
+  return `<div class="card ed-plan"><h3 style="margin:0 0 6px">Study plan</h3>${T ? `<p class="small" style="margin:0 0 8px">Today: <b>${T.done}</b> of <b>${T.target}</b> cards (minimum 15 = 3 after each prayer). Extra cards today lower the next sessions; the plan re-balances each morning.</p>` : ''}
+    ${PLAN_DECKS.map(([d, nm]) => { const p = planInfo(d); return `<div class="ed-pl"><b>${esc(nm)}</b><div class="row">${Object.entries(MODE).map(([m, [lbl]]) => `<button class="${p.mode === m ? 'pri' : 'ghost'}" data-plmode="${d}|${m}">${lbl}</button>`).join('')}${p.mode === 'turbo' ? `<label class="small">Exam date <input type="date" data-plexam="${d}" value="${p.end}"></label>` : ''}</div>
+      <span class="small mute">${p.newLeft} new of ${p.total} · ${p.due} to review · about <b>${p.newPerDay} new + reviews a day</b> · finish by ${p.end} (${p.daysLeft} days) · ${p.doneToday} done today</span></div>`; }).join('')}</div>`;
+}
 export function todayCards(deck, n = 3, skip = []) { // Today/pop-up sessions: anaesthesia = old deck + curriculum (not ICU/Quran); ICU = old ICU deck + curriculum ICU. At most 1 review card per set, the rest new.
   if (!ITEMS) return []; const pool = ITEMS.filter(x => inPool(x, deck) && !skip.includes(String(x.id)));
   const due = pool.filter(x => ['again', 'due'].includes(st(x))).sort((a, b) => new Date(PROG[a.id].next_due) - new Date(PROG[b.id].next_due));

@@ -1,7 +1,7 @@
 import { ymd, parseYmd, addDays, hm, toMin, weekStart, planWeek } from './engine.js';
 import { threadFor, renderQuran as drawQuran, bindQuran, quranReady, prayerVerses, quranDaySummary, quranAdvanceBox, toggleWird, setPrayerClock, overlayVerseCards, overlayMark, quranMeaningReady } from './quran.js';
 import { renderBooks, bindBooks, SUBJECTS } from './books.js';
-import { renderCards, bindCards, setDeck, cardsReady, todayCards, answerCard, cardInline, getCard, answeredOn } from './learn.js';
+import { renderCards, bindCards, setDeck, cardsReady, todayCards, answerCard, cardInline, getCard, answeredOn, dayTarget, nextDeck } from './learn.js';
 import { D, DEMO, start, onChange, engineInput, doneMap, sessionAt, upsert, remove, saveSettings, signIn, signOut, flush, verifyCode, signInPassword, setPassword } from './store.js';
 import { initAssist } from './assist.js';
 
@@ -15,7 +15,7 @@ const areaC = a => (AREAS[a] || AREAS.reading)[1], areaN = a => (AREAS[a] || [a 
 export const WHERE = window.Android ? 'LifePlanner Android (overlay app)' : matchMedia('(display-mode: standalone)').matches ? (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner phone (browser install)' : 'LifePlanner desktop (browser install)') : (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner in phone browser' : 'LifePlanner in desktop browser');
 // One icon per kind of session, used on Today and on the phone pop-ups.
 export function iconFor(b) { const t = (b.title || '') + ' ' + (b.dom || '');
-  if (b.kind === 'meal') return b.meal === 'breakfast' ? '🍳' : b.meal === 'lunch' ? '🥗' : b.meal === 'dinner' ? '🍽' : '🍎'; if (b.kind === 'verses') return '📖'; if (b.kind === 'prayer') return '🕌'; if (b.kind === 'sleep') return '⏰'; if (b.kind === 'work') return '🏥';
+  if (b.kind === 'pcards') return '📝'; if (b.kind === 'meal') return b.meal === 'breakfast' ? '🍳' : b.meal === 'lunch' ? '🥗' : b.meal === 'dinner' ? '🍽' : '🍎'; if (b.kind === 'verses') return '📖'; if (b.kind === 'prayer') return '🕌'; if (b.kind === 'sleep') return '⏰'; if (b.kind === 'work') return '🏥';
   if (/quran/i.test(t)) return '📖'; if (/squat/i.test(t)) return '🦵'; if (/pull-down|pulldown|exercise|health/i.test(t)) return '💪';
   if (/portfolio|logbook|llp/i.test(t)) return '💼'; if (/anaes/i.test(t)) return '💉'; if (/icu/i.test(t)) return '🫁';
   if (/reading|book/i.test(t)) return '📚'; if (/family|wife|call/i.test(t)) return '👨‍👩‍👧'; if (/financ|money/i.test(t)) return '💷';
@@ -84,7 +84,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v41', WEB_AT = '16 Dec 2026, 16:45'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v42', WEB_AT = '16 Dec 2026, 13:00'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -189,11 +189,21 @@ function renderToday() {
   const mealT = [['breakfast', 'Breakfast', 0.25], ['snack1', 'Snack', 0.1], ['lunch', 'Lunch', 0.3], ['snack2', 'Snack', 0.1], ['dinner', 'Dinner', 0.2], ['snack3', 'Snack', 0.05]];
   const wakeM = toMin(engineInput().settings.wake || '06:30'), mt = [wakeM + 30, 630, w0.on && toMin(w0.start || '08:00') < 600 ? 750 : 780, 960, 1140, 1260];
   const mealItems = mealT.map(([id, nm, f], i) => ({ s: mt[i], e: mt[i] + 20, kind: 'meal', title: nm, meal: id, kcal: Math.round(kcal * f / 10) * 10 }));
-  const tkey = b => b.kind === 'sleep' && b.s === 0 ? b.e : b.kind === 'prayer' || b.kind === 'verses' ? b.at : b.kind === 'work' ? b.core[0] : b.s;
-  const rows = [...day.all.flatMap(b => b.kind === 'prayer' && PRN.includes(b.title) ? [{ ...b, kind: 'verses', title: `R1 + R2 verses · before ${b.title}`, vfor: b.title }, b] : [b]), ...mealItems].sort((a, b) => tkey(a) - tkey(b)).map(b => {
+  const tkey = b => b.kind === 'sleep' && b.s === 0 ? b.e : b.kind === 'prayer' || b.kind === 'verses' || b.kind === 'pcards' ? b.at : b.kind === 'work' ? b.core[0] : b.s;
+  const rows = [...day.all.flatMap(b => b.kind === 'prayer' && PRN.includes(b.title) ? [{ ...b, kind: 'verses', title: `R1 + R2 verses · before ${b.title}`, vfor: b.title }, b, { ...b, kind: 'pcards', at: b.at + 15, title: `Cards after ${b.title}`, pfor: b.title }] : [b]), ...mealItems].sort((a, b) => tkey(a) - tkey(b)).map(b => {
     let t = hm(b.s), sub = hm(b.e), title = iconFor(b) + ' ' + esc(b.title), meta = '', acts = '', cls = 'k-' + b.kind, st = '';
     if (b.kind === 'sleep') { if (b.s === 0) { t = hm(b.e); sub = ''; title = '⏰ Wake'; acts = `<button class="${marks.wake ? 'on' : 'pri'}" data-mark="wake">${marks.wake ? '✓ Up' : 'Done'}</button>`; if (marks.wake) cls += ' done'; } else { sub = ''; title = '🌙 Wind down and sleep'; } }
     let extra = '';
+    if (b.kind === 'pcards') { const pi = PRN.indexOf(b.pfor), key = `${k}|pc${pi}`, CS = D.settings.cardSets || {}; t = hm(b.at); sub = '';
+      let set = CS[key]; const T = isT ? dayTarget() : null;
+      const pending = Object.entries(CS).filter(([x]) => x.startsWith(k + '|pc')).reduce((a, [, v]) => a + v.ids.filter(id => !v.ans[id] && !answeredOn(id, k)).length, 0);
+      const later = PRN.filter(n2 => !CS[`${k}|pc${PRN.indexOf(n2)}`]).length || 1, nEst = T ? Math.min(10, Math.ceil(Math.max(0, T.left - pending) / later)) : 3;
+      if (!set && isT && T && at(dayView, b.at) <= Date.now() + 3600e3) { const n = nEst; // made when the prayer is due (or within the hour), so extra work earlier shrinks it
+        if (n > 0) { const used = Object.entries(CS).filter(([x]) => x.startsWith(k)).flatMap(([, v]) => v.ids), cs = todayCards(nextDeck(), n, used); if (cs.length) { set = { ids: cs.map(c => String(c.id)), ans: {} }; D.settings.cardSets = { ...CS, [key]: set }; setTimeout(() => saveSettings({ cardSets: D.settings.cardSets }), 0); } } }
+      if (set) { const items = set.ids.map(getCard).filter(Boolean), A2 = Object.fromEntries(set.ids.map(id => [id, set.ans[id] || answeredOn(id, k)]).filter(([, v]) => v)), nA = Object.keys(A2).length;
+        if (nA >= set.ids.length) cls += ' done'; meta = `${nA}/${set.ids.length} answered${T ? ` · today ${T.done}/${T.target}` : ''}`;
+        extra = `<details class="tdx" data-grp="cards" data-tdk="pc${pi}"${window.TDO?.['pc' + pi] ? ' open' : ''}><summary>${nA}/${set.ids.length} answered · answer here</summary>${items.map(it => cardInline(it, key, set.ans[it.id]?.i ?? (A2[it.id] ? -1 : undefined))).join('')}<button class="tgl tgl-b" data-tdclose="pc${pi}" aria-label="Close these cards">▴ Close cards</button></details>`; }
+      else meta = isT ? (T && !T.left ? "Today's target met ✓ (extra cards are in Education)" : `about ${nEst} card${nEst === 1 ? '' : 's'}, set when the prayer is due`) : '3+ cards, chosen on the day'; }
     if (b.kind === 'meal') { const m = MEALS[b.meal] || {}; meta = `about ${b.kcal} kcal of ${kcal} today`; if (m.done) cls += ' done';
       extra = `<div class="meal-in"><input data-meal="${b.meal}" value="${esc(m.text || '')}" placeholder="What I ate (optional)" aria-label="What I ate at ${b.title}"></div>`;
       acts = `<button class="${m.done ? 'on' : 'pri'}" data-mealdone="${b.meal}">${m.done ? '✓ Eaten' : 'Done'}</button>`; }
