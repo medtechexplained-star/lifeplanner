@@ -89,6 +89,12 @@ body.wide .wrap{max-width:1280px}
 .prail button span{display:block;max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prail button.al{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
 .prail button[aria-current="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.prail button[data-pid]{border:2px solid var(--pc);background:color-mix(in srgb,var(--pc) 20%,var(--bg));transition:transform .12s,box-shadow .12s,background .12s}
+.prail button[data-pid].al{box-shadow:inset 4px 0 0 var(--bad)}
+.prail button[data-pid].spy{background:var(--pc);color:#fff;border-color:var(--fg);transform:scale(.88);box-shadow:inset 0 4px 8px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.25)}
+.prail button[data-pid].spy.al{box-shadow:inset 0 4px 8px rgba(0,0,0,.55),inset 4px 0 0 var(--bad)}
+.ptc{box-shadow:inset 7px 0 0 var(--pc)!important;background-color:color-mix(in srgb,var(--pc) 6%,var(--surface))!important}
+tr.ptc>td:first-child{box-shadow:inset 7px 0 0 var(--pc)}
 body.railon{padding-left:max(60px,env(safe-area-inset-left,0px))}
 [id^="pt-"]{scroll-margin-top:170px}
 .ticks{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
@@ -2677,10 +2683,23 @@ function renderRail(){const nav=$("#prail");if(!nav)return;const on=["preop","ls
   list.forEach((e,i)=>{const h=e.hud||{},a=String(h.allergies||"").trim(),al=!!a&&!/^(nkda|no known)/i.test(a);
     const b=document.createElement("button");b.type="button";if(al)b.className="al";b.title=[h.initials,opName(e),al?"Allergy: "+a:""].filter(Boolean).join(" · ");
     b.setAttribute("aria-label","Patient "+(patNo(e)||i+1)+" "+b.title);if(railFocus===e.id)b.setAttribute("aria-current","true");
-    b.innerHTML=`<b>${patNo(e)||i+1}</b><span>${esc(h.initials||((String(e.fields.age||"").match(/\d+/)||[""])[0]+(h.sex||"")))}</span>`;
+    b.style.setProperty("--pc",PCOL[i%PCOL.length]);b.dataset.pid=e.id;b.innerHTML=`<b>${patNo(e)||i+1}</b><span>${esc(h.initials||((String(e.fields.age||"").match(/\d+/)||[""])[0]+(h.sex||"")))}</span>`;
     b.onclick=()=>{if(focusable){railFocus=e.id;rerenderTab();renderRail()}
       const t=document.getElementById("pt-"+e.id);if(t){try{t.scrollIntoView({block:"start"})}catch(x){}}else{try{window.scrollTo(0,0)}catch(x){}}
-      if(!focusable){$$("#prail button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true")}};nav.appendChild(b)})}
+      if(!focusable){$$("#prail button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true")}};nav.appendChild(b)});
+  setTimeout(paintPts,60);setTimeout(paintPts,500)}
+// ---------- patient colours + "you are here" marker on the rail (scroll-spy) ----------
+const PCOL=["#2563eb","#d97706","#16a34a","#9333ea","#db2777","#0891b2","#92400e","#475569"];
+function paintPts(){const btns=[...document.querySelectorAll("#prail button[data-pid]")];
+  document.querySelectorAll(".ptc").forEach(t=>{if(!btns.some(b=>t.id==="pt-"+b.dataset.pid))t.classList.remove("ptc")});
+  btns.forEach(b=>{const t=document.getElementById("pt-"+b.dataset.pid);if(t){t.style.setProperty("--pc",b.style.getPropertyValue("--pc"));t.classList.add("ptc")}});spyRail(btns)}
+function spyRail(btns){if(!btns.length)return;let cur=null,first=null;const lim=190;
+  for(const b of btns){const t=document.getElementById("pt-"+b.dataset.pid);if(!t)continue;const r=t.getBoundingClientRect();if(!r.height)continue;if(!first)first=b;if(r.top<=lim)cur=b}
+  cur=cur||first;btns.forEach(b=>b.classList.toggle("spy",b===cur));
+  const nav=document.getElementById("prail");if(cur&&nav){const br=cur.getBoundingClientRect(),nr=nav.getBoundingClientRect();if(br.top<nr.top||br.bottom>nr.bottom)nav.scrollTop+=br.top-nr.top-40}}
+let spyRaf=0;const spyKick=()=>{if(spyRaf)return;spyRaf=requestAnimationFrame(()=>{spyRaf=0;paintPts()})};
+addEventListener("scroll",spyKick,{passive:true});addEventListener("resize",spyKick);
+try{new MutationObserver(spyKick).observe(document.body,{childList:true,subtree:true})}catch(x){}
 function goDay(d){railFocus=null;syncDates(d);lsOrder=null;if(lastTab==="list"||lastTab==="copy")dayOnly=true;updateNav();rerenderTab()}
 $("#dnPrev").onclick=()=>goDay(shiftDay(navDay(),-1));
 $("#dnNext").onclick=()=>goDay(shiftDay(navDay(),1));
