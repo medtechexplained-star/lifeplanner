@@ -1,0 +1,2259 @@
+{
+  "breakfast": [
+    {
+      "id": "breakfast-01",
+      "name": "Overnight oats with banana and walnuts",
+      "kcal": 535,
+      "protein_g": 17.9,
+      "prep_min": 4,
+      "portable": true,
+      "ingredients": [
+        "65 g rolled oats",
+        "160 g semi-skimmed milk",
+        "10 g chia seeds",
+        "100 g banana",
+        "12 g walnuts"
+      ],
+      "note": "Stir together the night before and chill. Add the topping before eating."
+    },
+    {
+      "id": "breakfast-02",
+      "name": "Overnight oats with apple and almonds",
+      "kcal": 539,
+      "protein_g": 19.3,
+      "prep_min": 4,
+      "portable": true,
+      "ingredients": [
+        "65 g rolled oats",
+        "160 g semi-skimmed milk",
+        "10 g chia seeds",
+        "130 g apple",
+        "18 g almonds"
+      ],
+      "note": "Stir together the night before and chill. Add the topping before eating."
+    },
+    {
+      "id": "breakfast-03",
+      "name": "Overnight oats with mango and seeds",
+      "kcal": 536,
+      "protein_g": 20.7,
+      "prep_min": 4,
+      "portable": true,
+      "ingredients": [
+        "65 g rolled oats",
+        "160 g semi-skimmed milk",
+        "10 g chia seeds",
+        "140 g mango",
+        "15 g pumpkin seeds"
+      ],
+      "note": "Stir together the night before and chill. Add the topping before eating."
+    },
+    {
+      "id": "breakfast-04",
+      "name": "Overnight oats with blueberries and pistachios",
+      "kcal": 533,
+      "protein_g": 20.0,
+      "prep_min": 4,
+      "portable": true,
+      "ingredients": [
+        "65 g rolled oats",
+        "160 g semi-skimmed milk",
+        "10 g chia seeds",
+        "130 g blueberries",
+        "18 g shelled pistachios"
+      ],
+      "note": "Stir together the night before and chill. Add the topping before eating."
+    },
+    {
+      "id": "breakfast-05",
+      "name": "Overnight oats with pear and dates",
+      "kcal": 538,
+      "protein_g": 16.3,
+      "prep_min": 4,
+      "portable": true,
+      "ingredients": [
+        "65 g rolled oats",
+        "160 g semi-skimmed milk",
+        "10 g chia seeds",
+        "150 g pear",
+        "30 g pitted dates"
+      ],
+      "note": "Stir together the night before and chill. Add the topping before eating."
+    },
+    {
+      "id": "breakfast-06",
+      "name": "Peanut porridge with banana and walnuts",
+      "kcal": 540,
+      "protein_g": 19.4,
+      "prep_min": 7,
+      "portable": false,
+      "ingredients": [
+        "55 g rolled oats",
+        "200 g semi-skimmed milk",
+        "12 g pure peanut butter",
+        "100 g banana",
+        "12 g walnuts"
+      ],
+      "note": "Cook the oats in the milk and swirl in the peanut butter."
+    },
+    {
+      "id": "breakfast-07",
+      "name": "Peanut porridge with apple and almonds",
+      "kcal": 544,
+      "protein_g": 20.8,
+      "prep_min": 7,
+      "portable": false,
+      "ingredients": [
+        "55 g rolled oats",
+        "200 g semi-skimmed milk",
+        "12 g pure peanut butter",
+        "130 g apple",
+        "18 g almonds"
+      ],
+      "note": "Cook the oats in the milk and swirl in the peanut butter."
+    },
+    {
+      "id": "breakfast-08",
+      "name": "Peanut porridge with mango and seeds",
+      "kcal": 540,
+      "protein_g": 22.2,
+      "prep_min": 7,
+      "portable": false,
+      "ingredients": [
+        "55 g rolled oats",
+        "200 g semi-skimmed milk",
+        "12 g pure peanut butter",
+        "140 g mango",
+        "15 g pumpkin seeds"
+      ],
+      "note": "Cook the oats in the milk and swirl in the peanut butter."
+    },
+    {
+      "id": "breakfast-09",
+      "name": "Peanut porridge with blueberries and pistachios",
+      "kcal": 538,
+      "protein_g": 21.5,
+      "prep_min": 7,
+      "portable": false,
+      "ingredients": [
+        "55 g rolled oats",
+        "200 g semi-skimmed milk",
+        "12 g pure peanut butter",
+        "130 g blueberries",
+        "18 g shelled pistachios"
+      ],
+      "note": "Cook the oats in the milk and swirl in the peanut butter."
+    },
+    {
+      "id": "breakfast-10",
+      "name": "Peanut porridge with pear and dates",
+      "kcal": 542,
+      "protein_g": 17.8,
+      "prep_min": 7,
+      "portable": false,
+      "ingredients": [
+        "55 g rolled oats",
+        "200 g semi-skimmed milk",
+        "12 g pure peanut butter",
+        "150 g pear",
+        "30 g pitted dates"
+      ],
+      "note": "Cook the oats in the milk and swirl in the peanut butter."
+    },
+    {
+      "id": "breakfast-11",
+      "name": "Greek yoghurt muesli with banana and walnuts",
+      "kcal": 531,
+      "protein_g": 27.1,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "200 g plain Greek yoghurt",
+        "50 g rolled oats",
+        "10 g raisins",
+        "100 g banana",
+        "12 g walnuts"
+      ],
+      "note": "Layer in a jar. Keep the oats separate for crunch."
+    },
+    {
+      "id": "breakfast-12",
+      "name": "Greek yoghurt muesli with apple and almonds",
+      "kcal": 535,
+      "protein_g": 28.5,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "200 g plain Greek yoghurt",
+        "50 g rolled oats",
+        "10 g raisins",
+        "130 g apple",
+        "18 g almonds"
+      ],
+      "note": "Layer in a jar. Keep the oats separate for crunch."
+    },
+    {
+      "id": "breakfast-13",
+      "name": "Greek yoghurt muesli with mango and seeds",
+      "kcal": 531,
+      "protein_g": 29.9,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "200 g plain Greek yoghurt",
+        "50 g rolled oats",
+        "10 g raisins",
+        "140 g mango",
+        "15 g pumpkin seeds"
+      ],
+      "note": "Layer in a jar. Keep the oats separate for crunch."
+    },
+    {
+      "id": "breakfast-14",
+      "name": "Greek yoghurt muesli with blueberries and pistachios",
+      "kcal": 529,
+      "protein_g": 29.2,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "200 g plain Greek yoghurt",
+        "50 g rolled oats",
+        "10 g raisins",
+        "130 g blueberries",
+        "18 g shelled pistachios"
+      ],
+      "note": "Layer in a jar. Keep the oats separate for crunch."
+    },
+    {
+      "id": "breakfast-15",
+      "name": "Greek yoghurt muesli with pear and dates",
+      "kcal": 534,
+      "protein_g": 25.5,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "200 g plain Greek yoghurt",
+        "50 g rolled oats",
+        "10 g raisins",
+        "150 g pear",
+        "30 g pitted dates"
+      ],
+      "note": "Layer in a jar. Keep the oats separate for crunch."
+    },
+    {
+      "id": "breakfast-16",
+      "name": "Egg and avocado sandwich with banana and walnuts",
+      "kcal": 567,
+      "protein_g": 24.9,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "85 g wholemeal bread",
+        "100 g boiled egg",
+        "30 g avocado",
+        "100 g banana",
+        "12 g walnuts"
+      ],
+      "note": "Mash the avocado onto bread and add sliced egg. Pack the fruit mix separately."
+    },
+    {
+      "id": "breakfast-17",
+      "name": "Egg and avocado sandwich with apple and almonds",
+      "kcal": 571,
+      "protein_g": 26.3,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "85 g wholemeal bread",
+        "100 g boiled egg",
+        "30 g avocado",
+        "130 g apple",
+        "18 g almonds"
+      ],
+      "note": "Mash the avocado onto bread and add sliced egg. Pack the fruit mix separately."
+    },
+    {
+      "id": "breakfast-18",
+      "name": "Egg and avocado sandwich with mango and seeds",
+      "kcal": 567,
+      "protein_g": 27.7,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "85 g wholemeal bread",
+        "100 g boiled egg",
+        "30 g avocado",
+        "140 g mango",
+        "15 g pumpkin seeds"
+      ],
+      "note": "Mash the avocado onto bread and add sliced egg. Pack the fruit mix separately."
+    },
+    {
+      "id": "breakfast-19",
+      "name": "Egg and avocado sandwich with blueberries and pistachios",
+      "kcal": 565,
+      "protein_g": 27.0,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "85 g wholemeal bread",
+        "100 g boiled egg",
+        "30 g avocado",
+        "130 g blueberries",
+        "18 g shelled pistachios"
+      ],
+      "note": "Mash the avocado onto bread and add sliced egg. Pack the fruit mix separately."
+    },
+    {
+      "id": "breakfast-20",
+      "name": "Egg and avocado sandwich with pear and dates",
+      "kcal": 569,
+      "protein_g": 23.3,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "85 g wholemeal bread",
+        "100 g boiled egg",
+        "30 g avocado",
+        "150 g pear",
+        "30 g pitted dates"
+      ],
+      "note": "Mash the avocado onto bread and add sliced egg. Pack the fruit mix separately."
+    },
+    {
+      "id": "breakfast-21",
+      "name": "Houmous breakfast pitta with banana and walnuts",
+      "kcal": 550,
+      "protein_g": 15.3,
+      "prep_min": 5,
+      "portable": true,
+      "ingredients": [
+        "85 g wholemeal pitta",
+        "55 g houmous",
+        "60 g cucumber",
+        "60 g tomatoes",
+        "100 g banana",
+        "12 g walnuts"
+      ],
+      "note": "Fill the pitta with houmous and sliced vegetables. Serve the fruit mix alongside."
+    },
+    {
+      "id": "breakfast-22",
+      "name": "Houmous breakfast pitta with apple and almonds",
+      "kcal": 554,
+      "protein_g": 16.6,
+      "prep_min": 5,
+      "portable": true,
+      "ingredients": [
+        "85 g wholemeal pitta",
+        "55 g houmous",
+        "60 g cucumber",
+        "60 g tomatoes",
+        "130 g apple",
+        "18 g almonds"
+      ],
+      "note": "Fill the pitta with houmous and sliced vegetables. Serve the fruit mix alongside."
+    },
+    {
+      "id": "breakfast-23",
+      "name": "Houmous breakfast pitta with mango and seeds",
+      "kcal": 551,
+      "protein_g": 18.1,
+      "prep_min": 5,
+      "portable": true,
+      "ingredients": [
+        "85 g wholemeal pitta",
+        "55 g houmous",
+        "60 g cucumber",
+        "60 g tomatoes",
+        "140 g mango",
+        "15 g pumpkin seeds"
+      ],
+      "note": "Fill the pitta with houmous and sliced vegetables. Serve the fruit mix alongside."
+    },
+    {
+      "id": "breakfast-24",
+      "name": "Houmous breakfast pitta with blueberries and pistachios",
+      "kcal": 548,
+      "protein_g": 17.4,
+      "prep_min": 5,
+      "portable": true,
+      "ingredients": [
+        "85 g wholemeal pitta",
+        "55 g houmous",
+        "60 g cucumber",
+        "60 g tomatoes",
+        "130 g blueberries",
+        "18 g shelled pistachios"
+      ],
+      "note": "Fill the pitta with houmous and sliced vegetables. Serve the fruit mix alongside."
+    },
+    {
+      "id": "breakfast-25",
+      "name": "Houmous breakfast pitta with pear and dates",
+      "kcal": 553,
+      "protein_g": 13.7,
+      "prep_min": 5,
+      "portable": true,
+      "ingredients": [
+        "85 g wholemeal pitta",
+        "55 g houmous",
+        "60 g cucumber",
+        "60 g tomatoes",
+        "150 g pear",
+        "30 g pitted dates"
+      ],
+      "note": "Fill the pitta with houmous and sliced vegetables. Serve the fruit mix alongside."
+    }
+  ],
+  "snack1": [
+    {
+      "id": "snack1-01",
+      "name": "Yoghurt pot with banana",
+      "kcal": 213,
+      "protein_g": 16.3,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "170 g plain Greek yoghurt",
+        "100 g banana"
+      ],
+      "note": "Chill and add the fruit at serving time."
+    },
+    {
+      "id": "snack1-02",
+      "name": "Yoghurt pot with grapes",
+      "kcal": 214,
+      "protein_g": 16.2,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "170 g plain Greek yoghurt",
+        "130 g grapes"
+      ],
+      "note": "Chill and add the fruit at serving time."
+    },
+    {
+      "id": "snack1-03",
+      "name": "Yoghurt pot with dried apricots",
+      "kcal": 216,
+      "protein_g": 16.4,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "170 g plain Greek yoghurt",
+        "38 g dried apricots"
+      ],
+      "note": "Chill and add the fruit at serving time."
+    },
+    {
+      "id": "snack1-04",
+      "name": "Yoghurt pot with pineapple",
+      "kcal": 214,
+      "protein_g": 16.2,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "170 g plain Greek yoghurt",
+        "180 g pineapple"
+      ],
+      "note": "Chill and add the fruit at serving time."
+    },
+    {
+      "id": "snack1-05",
+      "name": "Yoghurt pot with kiwi",
+      "kcal": 213,
+      "protein_g": 16.8,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "170 g plain Greek yoghurt",
+        "145 g kiwi fruit"
+      ],
+      "note": "Chill and add the fruit at serving time."
+    },
+    {
+      "id": "snack1-06",
+      "name": "Almond snack bag with banana",
+      "kcal": 216,
+      "protein_g": 5.6,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "22 g almonds",
+        "100 g banana"
+      ],
+      "note": "Pack the nuts separately from fresh fruit."
+    },
+    {
+      "id": "snack1-07",
+      "name": "Almond snack bag with grapes",
+      "kcal": 217,
+      "protein_g": 5.5,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "22 g almonds",
+        "130 g grapes"
+      ],
+      "note": "Pack the nuts separately from fresh fruit."
+    },
+    {
+      "id": "snack1-08",
+      "name": "Almond snack bag with dried apricots",
+      "kcal": 219,
+      "protein_g": 5.8,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "22 g almonds",
+        "38 g dried apricots"
+      ],
+      "note": "Pack the nuts separately from fresh fruit."
+    },
+    {
+      "id": "snack1-09",
+      "name": "Almond snack bag with pineapple",
+      "kcal": 217,
+      "protein_g": 5.5,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "22 g almonds",
+        "180 g pineapple"
+      ],
+      "note": "Pack the nuts separately from fresh fruit."
+    },
+    {
+      "id": "snack1-10",
+      "name": "Almond snack bag with kiwi",
+      "kcal": 216,
+      "protein_g": 6.1,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "22 g almonds",
+        "145 g kiwi fruit"
+      ],
+      "note": "Pack the nuts separately from fresh fruit."
+    },
+    {
+      "id": "snack1-11",
+      "name": "Oatcakes with banana",
+      "kcal": 212,
+      "protein_g": 3.8,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "28 g plain oatcakes",
+        "100 g banana"
+      ],
+      "note": "Keep the oatcakes dry in a separate pouch."
+    },
+    {
+      "id": "snack1-12",
+      "name": "Oatcakes with grapes",
+      "kcal": 213,
+      "protein_g": 3.7,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "28 g plain oatcakes",
+        "130 g grapes"
+      ],
+      "note": "Keep the oatcakes dry in a separate pouch."
+    },
+    {
+      "id": "snack1-13",
+      "name": "Oatcakes with dried apricots",
+      "kcal": 215,
+      "protein_g": 3.9,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "28 g plain oatcakes",
+        "38 g dried apricots"
+      ],
+      "note": "Keep the oatcakes dry in a separate pouch."
+    },
+    {
+      "id": "snack1-14",
+      "name": "Oatcakes with pineapple",
+      "kcal": 213,
+      "protein_g": 3.7,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "28 g plain oatcakes",
+        "180 g pineapple"
+      ],
+      "note": "Keep the oatcakes dry in a separate pouch."
+    },
+    {
+      "id": "snack1-15",
+      "name": "Oatcakes with kiwi",
+      "kcal": 212,
+      "protein_g": 4.2,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "28 g plain oatcakes",
+        "145 g kiwi fruit"
+      ],
+      "note": "Keep the oatcakes dry in a separate pouch."
+    },
+    {
+      "id": "snack1-16",
+      "name": "Chia milk pot with banana",
+      "kcal": 218,
+      "protein_g": 7.9,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "14 g chia seeds",
+        "130 g semi-skimmed milk",
+        "100 g banana"
+      ],
+      "note": "Stir well and chill overnight in a sealed jar."
+    },
+    {
+      "id": "snack1-17",
+      "name": "Chia milk pot with grapes",
+      "kcal": 219,
+      "protein_g": 7.8,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "14 g chia seeds",
+        "130 g semi-skimmed milk",
+        "130 g grapes"
+      ],
+      "note": "Stir well and chill overnight in a sealed jar."
+    },
+    {
+      "id": "snack1-18",
+      "name": "Chia milk pot with dried apricots",
+      "kcal": 221,
+      "protein_g": 8.1,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "14 g chia seeds",
+        "130 g semi-skimmed milk",
+        "38 g dried apricots"
+      ],
+      "note": "Stir well and chill overnight in a sealed jar."
+    },
+    {
+      "id": "snack1-19",
+      "name": "Chia milk pot with pineapple",
+      "kcal": 219,
+      "protein_g": 7.8,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "14 g chia seeds",
+        "130 g semi-skimmed milk",
+        "180 g pineapple"
+      ],
+      "note": "Stir well and chill overnight in a sealed jar."
+    },
+    {
+      "id": "snack1-20",
+      "name": "Chia milk pot with kiwi",
+      "kcal": 218,
+      "protein_g": 8.4,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "14 g chia seeds",
+        "130 g semi-skimmed milk",
+        "145 g kiwi fruit"
+      ],
+      "note": "Stir well and chill overnight in a sealed jar."
+    },
+    {
+      "id": "snack1-21",
+      "name": "Cashew and seed mix with banana",
+      "kcal": 219,
+      "protein_g": 5.4,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "15 g cashews",
+        "8 g sunflower seeds",
+        "100 g banana"
+      ],
+      "note": "Use a divided container for the mix and fruit."
+    },
+    {
+      "id": "snack1-22",
+      "name": "Cashew and seed mix with grapes",
+      "kcal": 219,
+      "protein_g": 5.3,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "15 g cashews",
+        "8 g sunflower seeds",
+        "130 g grapes"
+      ],
+      "note": "Use a divided container for the mix and fruit."
+    },
+    {
+      "id": "snack1-23",
+      "name": "Cashew and seed mix with dried apricots",
+      "kcal": 221,
+      "protein_g": 5.5,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "15 g cashews",
+        "8 g sunflower seeds",
+        "38 g dried apricots"
+      ],
+      "note": "Use a divided container for the mix and fruit."
+    },
+    {
+      "id": "snack1-24",
+      "name": "Cashew and seed mix with pineapple",
+      "kcal": 220,
+      "protein_g": 5.3,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "15 g cashews",
+        "8 g sunflower seeds",
+        "180 g pineapple"
+      ],
+      "note": "Use a divided container for the mix and fruit."
+    },
+    {
+      "id": "snack1-25",
+      "name": "Cashew and seed mix with kiwi",
+      "kcal": 218,
+      "protein_g": 5.8,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "15 g cashews",
+        "8 g sunflower seeds",
+        "145 g kiwi fruit"
+      ],
+      "note": "Use a divided container for the mix and fruit."
+    }
+  ],
+  "snack2": [
+    {
+      "id": "snack2-01",
+      "name": "Carrot and houmous with pitta strips",
+      "kcal": 221,
+      "protein_g": 6.6,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "80 g carrot",
+        "35 g houmous",
+        "38 g wholemeal pitta"
+      ],
+      "note": "Cut the carrot into batons and pack the dip separately."
+    },
+    {
+      "id": "snack2-02",
+      "name": "Carrot and houmous with avocado wedges",
+      "kcal": 216,
+      "protein_g": 4.4,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "80 g carrot",
+        "35 g houmous",
+        "60 g avocado"
+      ],
+      "note": "Cut the carrot into batons and pack the dip separately."
+    },
+    {
+      "id": "snack2-03",
+      "name": "Carrot and houmous with wholemeal bread",
+      "kcal": 218,
+      "protein_g": 7.2,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "80 g carrot",
+        "35 g houmous",
+        "40 g wholemeal bread"
+      ],
+      "note": "Cut the carrot into batons and pack the dip separately."
+    },
+    {
+      "id": "snack2-04",
+      "name": "Carrot and houmous with pumpkin seeds",
+      "kcal": 221,
+      "protein_g": 8.6,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "80 g carrot",
+        "35 g houmous",
+        "18 g pumpkin seeds"
+      ],
+      "note": "Cut the carrot into batons and pack the dip separately."
+    },
+    {
+      "id": "snack2-05",
+      "name": "Carrot and houmous with mini potato halves",
+      "kcal": 220,
+      "protein_g": 5.5,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "80 g carrot",
+        "35 g houmous",
+        "115 g boiled potatoes"
+      ],
+      "note": "Cut the carrot into batons and pack the dip separately."
+    },
+    {
+      "id": "snack2-06",
+      "name": "Egg and tomato box with pitta strips",
+      "kcal": 212,
+      "protein_g": 12.8,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "65 g boiled egg",
+        "100 g tomatoes",
+        "38 g wholemeal pitta"
+      ],
+      "note": "Halve the boiled egg and keep chilled."
+    },
+    {
+      "id": "snack2-07",
+      "name": "Egg and tomato box with avocado wedges",
+      "kcal": 207,
+      "protein_g": 10.5,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "65 g boiled egg",
+        "100 g tomatoes",
+        "60 g avocado"
+      ],
+      "note": "Halve the boiled egg and keep chilled."
+    },
+    {
+      "id": "snack2-08",
+      "name": "Egg and tomato box with wholemeal bread",
+      "kcal": 209,
+      "protein_g": 13.3,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "65 g boiled egg",
+        "100 g tomatoes",
+        "40 g wholemeal bread"
+      ],
+      "note": "Halve the boiled egg and keep chilled."
+    },
+    {
+      "id": "snack2-09",
+      "name": "Egg and tomato box with pumpkin seeds",
+      "kcal": 212,
+      "protein_g": 14.8,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "65 g boiled egg",
+        "100 g tomatoes",
+        "18 g pumpkin seeds"
+      ],
+      "note": "Halve the boiled egg and keep chilled."
+    },
+    {
+      "id": "snack2-10",
+      "name": "Egg and tomato box with mini potato halves",
+      "kcal": 211,
+      "protein_g": 11.6,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "65 g boiled egg",
+        "100 g tomatoes",
+        "115 g boiled potatoes"
+      ],
+      "note": "Halve the boiled egg and keep chilled."
+    },
+    {
+      "id": "snack2-11",
+      "name": "Edamame salad with pitta strips",
+      "kcal": 218,
+      "protein_g": 14.6,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "90 g cooked shelled edamame",
+        "50 g cucumber",
+        "38 g wholemeal pitta"
+      ],
+      "note": "Toss the beans with diced cucumber."
+    },
+    {
+      "id": "snack2-12",
+      "name": "Edamame salad with avocado wedges",
+      "kcal": 213,
+      "protein_g": 12.3,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "90 g cooked shelled edamame",
+        "50 g cucumber",
+        "60 g avocado"
+      ],
+      "note": "Toss the beans with diced cucumber."
+    },
+    {
+      "id": "snack2-13",
+      "name": "Edamame salad with wholemeal bread",
+      "kcal": 215,
+      "protein_g": 15.2,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "90 g cooked shelled edamame",
+        "50 g cucumber",
+        "40 g wholemeal bread"
+      ],
+      "note": "Toss the beans with diced cucumber."
+    },
+    {
+      "id": "snack2-14",
+      "name": "Edamame salad with pumpkin seeds",
+      "kcal": 218,
+      "protein_g": 16.6,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "90 g cooked shelled edamame",
+        "50 g cucumber",
+        "18 g pumpkin seeds"
+      ],
+      "note": "Toss the beans with diced cucumber."
+    },
+    {
+      "id": "snack2-15",
+      "name": "Edamame salad with mini potato halves",
+      "kcal": 217,
+      "protein_g": 13.4,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "90 g cooked shelled edamame",
+        "50 g cucumber",
+        "115 g boiled potatoes"
+      ],
+      "note": "Toss the beans with diced cucumber."
+    },
+    {
+      "id": "snack2-16",
+      "name": "Pepper and tahini dip with pitta strips",
+      "kcal": 222,
+      "protein_g": 7.0,
+      "prep_min": 4,
+      "portable": true,
+      "ingredients": [
+        "100 g sweet pepper",
+        "15 g tahini",
+        "10 g lemon juice",
+        "38 g wholemeal pitta"
+      ],
+      "note": "Thin the tahini with lemon and water for dipping."
+    },
+    {
+      "id": "snack2-17",
+      "name": "Pepper and tahini dip with avocado wedges",
+      "kcal": 217,
+      "protein_g": 4.8,
+      "prep_min": 4,
+      "portable": true,
+      "ingredients": [
+        "100 g sweet pepper",
+        "15 g tahini",
+        "10 g lemon juice",
+        "60 g avocado"
+      ],
+      "note": "Thin the tahini with lemon and water for dipping."
+    },
+    {
+      "id": "snack2-18",
+      "name": "Pepper and tahini dip with wholemeal bread",
+      "kcal": 219,
+      "protein_g": 7.6,
+      "prep_min": 4,
+      "portable": true,
+      "ingredients": [
+        "100 g sweet pepper",
+        "15 g tahini",
+        "10 g lemon juice",
+        "40 g wholemeal bread"
+      ],
+      "note": "Thin the tahini with lemon and water for dipping."
+    },
+    {
+      "id": "snack2-19",
+      "name": "Pepper and tahini dip with pumpkin seeds",
+      "kcal": 222,
+      "protein_g": 9.0,
+      "prep_min": 4,
+      "portable": true,
+      "ingredients": [
+        "100 g sweet pepper",
+        "15 g tahini",
+        "10 g lemon juice",
+        "18 g pumpkin seeds"
+      ],
+      "note": "Thin the tahini with lemon and water for dipping."
+    },
+    {
+      "id": "snack2-20",
+      "name": "Pepper and tahini dip with mini potato halves",
+      "kcal": 222,
+      "protein_g": 5.9,
+      "prep_min": 4,
+      "portable": true,
+      "ingredients": [
+        "100 g sweet pepper",
+        "15 g tahini",
+        "10 g lemon juice",
+        "115 g boiled potatoes"
+      ],
+      "note": "Thin the tahini with lemon and water for dipping."
+    },
+    {
+      "id": "snack2-21",
+      "name": "Olive and chickpea salad with pitta strips",
+      "kcal": 221,
+      "protein_g": 8.2,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "20 g green olives",
+        "65 g drained chickpeas",
+        "38 g wholemeal pitta"
+      ],
+      "note": "Rinse the chickpeas and slice the olives."
+    },
+    {
+      "id": "snack2-22",
+      "name": "Olive and chickpea salad with avocado wedges",
+      "kcal": 216,
+      "protein_g": 6.0,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "20 g green olives",
+        "65 g drained chickpeas",
+        "60 g avocado"
+      ],
+      "note": "Rinse the chickpeas and slice the olives."
+    },
+    {
+      "id": "snack2-23",
+      "name": "Olive and chickpea salad with wholemeal bread",
+      "kcal": 218,
+      "protein_g": 8.8,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "20 g green olives",
+        "65 g drained chickpeas",
+        "40 g wholemeal bread"
+      ],
+      "note": "Rinse the chickpeas and slice the olives."
+    },
+    {
+      "id": "snack2-24",
+      "name": "Olive and chickpea salad with pumpkin seeds",
+      "kcal": 221,
+      "protein_g": 10.2,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "20 g green olives",
+        "65 g drained chickpeas",
+        "18 g pumpkin seeds"
+      ],
+      "note": "Rinse the chickpeas and slice the olives."
+    },
+    {
+      "id": "snack2-25",
+      "name": "Olive and chickpea salad with mini potato halves",
+      "kcal": 220,
+      "protein_g": 7.0,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "20 g green olives",
+        "65 g drained chickpeas",
+        "115 g boiled potatoes"
+      ],
+      "note": "Rinse the chickpeas and slice the olives."
+    }
+  ],
+  "snack3": [
+    {
+      "id": "snack3-01",
+      "name": "Strawberries with hazelnuts",
+      "kcal": 108,
+      "protein_g": 2.5,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "160 g strawberries",
+        "9 g hazelnuts"
+      ],
+      "note": "Hull and halve the berries."
+    },
+    {
+      "id": "snack3-02",
+      "name": "Strawberries with walnuts",
+      "kcal": 110,
+      "protein_g": 2.5,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "160 g strawberries",
+        "9 g walnuts"
+      ],
+      "note": "Hull and halve the berries."
+    },
+    {
+      "id": "snack3-03",
+      "name": "Strawberries with dried fig pieces",
+      "kcal": 106,
+      "protein_g": 1.8,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "160 g strawberries",
+        "22 g dried figs"
+      ],
+      "note": "Hull and halve the berries."
+    },
+    {
+      "id": "snack3-04",
+      "name": "Strawberries with Greek yoghurt",
+      "kcal": 106,
+      "protein_g": 7.9,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "160 g strawberries",
+        "75 g plain Greek yoghurt"
+      ],
+      "note": "Hull and halve the berries."
+    },
+    {
+      "id": "snack3-05",
+      "name": "Strawberries with sunflower seeds",
+      "kcal": 110,
+      "protein_g": 3.2,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "160 g strawberries",
+        "10 g sunflower seeds"
+      ],
+      "note": "Hull and halve the berries."
+    },
+    {
+      "id": "snack3-06",
+      "name": "Melon cubes with hazelnuts",
+      "kcal": 111,
+      "protein_g": 2.6,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "160 g cantaloupe",
+        "9 g hazelnuts"
+      ],
+      "note": "Pack in a small chilled pot."
+    },
+    {
+      "id": "snack3-07",
+      "name": "Melon cubes with walnuts",
+      "kcal": 113,
+      "protein_g": 2.6,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "160 g cantaloupe",
+        "9 g walnuts"
+      ],
+      "note": "Pack in a small chilled pot."
+    },
+    {
+      "id": "snack3-08",
+      "name": "Melon cubes with dried fig pieces",
+      "kcal": 109,
+      "protein_g": 1.9,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "160 g cantaloupe",
+        "22 g dried figs"
+      ],
+      "note": "Pack in a small chilled pot."
+    },
+    {
+      "id": "snack3-09",
+      "name": "Melon cubes with Greek yoghurt",
+      "kcal": 109,
+      "protein_g": 8.0,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "160 g cantaloupe",
+        "75 g plain Greek yoghurt"
+      ],
+      "note": "Pack in a small chilled pot."
+    },
+    {
+      "id": "snack3-10",
+      "name": "Melon cubes with sunflower seeds",
+      "kcal": 113,
+      "protein_g": 3.4,
+      "prep_min": 3,
+      "portable": true,
+      "ingredients": [
+        "160 g cantaloupe",
+        "10 g sunflower seeds"
+      ],
+      "note": "Pack in a small chilled pot."
+    },
+    {
+      "id": "snack3-11",
+      "name": "Peach slices with hazelnuts",
+      "kcal": 111,
+      "protein_g": 2.6,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "140 g peach",
+        "9 g hazelnuts"
+      ],
+      "note": "Remove the stone and slice."
+    },
+    {
+      "id": "snack3-12",
+      "name": "Peach slices with walnuts",
+      "kcal": 113,
+      "protein_g": 2.6,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "140 g peach",
+        "9 g walnuts"
+      ],
+      "note": "Remove the stone and slice."
+    },
+    {
+      "id": "snack3-13",
+      "name": "Peach slices with dried fig pieces",
+      "kcal": 109,
+      "protein_g": 1.9,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "140 g peach",
+        "22 g dried figs"
+      ],
+      "note": "Remove the stone and slice."
+    },
+    {
+      "id": "snack3-14",
+      "name": "Peach slices with Greek yoghurt",
+      "kcal": 109,
+      "protein_g": 8.0,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "140 g peach",
+        "75 g plain Greek yoghurt"
+      ],
+      "note": "Remove the stone and slice."
+    },
+    {
+      "id": "snack3-15",
+      "name": "Peach slices with sunflower seeds",
+      "kcal": 113,
+      "protein_g": 3.4,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "140 g peach",
+        "10 g sunflower seeds"
+      ],
+      "note": "Remove the stone and slice."
+    },
+    {
+      "id": "snack3-16",
+      "name": "Plum wedges with hazelnuts",
+      "kcal": 109,
+      "protein_g": 2.2,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "115 g plums",
+        "9 g hazelnuts"
+      ],
+      "note": "Stone and quarter the fruit."
+    },
+    {
+      "id": "snack3-17",
+      "name": "Plum wedges with walnuts",
+      "kcal": 112,
+      "protein_g": 2.2,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "115 g plums",
+        "9 g walnuts"
+      ],
+      "note": "Stone and quarter the fruit."
+    },
+    {
+      "id": "snack3-18",
+      "name": "Plum wedges with dried fig pieces",
+      "kcal": 108,
+      "protein_g": 1.5,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "115 g plums",
+        "22 g dried figs"
+      ],
+      "note": "Stone and quarter the fruit."
+    },
+    {
+      "id": "snack3-19",
+      "name": "Plum wedges with Greek yoghurt",
+      "kcal": 108,
+      "protein_g": 7.6,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "115 g plums",
+        "75 g plain Greek yoghurt"
+      ],
+      "note": "Stone and quarter the fruit."
+    },
+    {
+      "id": "snack3-20",
+      "name": "Plum wedges with sunflower seeds",
+      "kcal": 111,
+      "protein_g": 2.9,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "115 g plums",
+        "10 g sunflower seeds"
+      ],
+      "note": "Stone and quarter the fruit."
+    },
+    {
+      "id": "snack3-21",
+      "name": "Raspberries with hazelnuts",
+      "kcal": 109,
+      "protein_g": 2.4,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "100 g raspberries",
+        "9 g hazelnuts"
+      ],
+      "note": "Keep the berries whole in a shallow pot."
+    },
+    {
+      "id": "snack3-22",
+      "name": "Raspberries with walnuts",
+      "kcal": 111,
+      "protein_g": 2.4,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "100 g raspberries",
+        "9 g walnuts"
+      ],
+      "note": "Keep the berries whole in a shallow pot."
+    },
+    {
+      "id": "snack3-23",
+      "name": "Raspberries with dried fig pieces",
+      "kcal": 107,
+      "protein_g": 1.7,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "100 g raspberries",
+        "22 g dried figs"
+      ],
+      "note": "Keep the berries whole in a shallow pot."
+    },
+    {
+      "id": "snack3-24",
+      "name": "Raspberries with Greek yoghurt",
+      "kcal": 107,
+      "protein_g": 7.8,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "100 g raspberries",
+        "75 g plain Greek yoghurt"
+      ],
+      "note": "Keep the berries whole in a shallow pot."
+    },
+    {
+      "id": "snack3-25",
+      "name": "Raspberries with sunflower seeds",
+      "kcal": 110,
+      "protein_g": 3.1,
+      "prep_min": 2,
+      "portable": true,
+      "ingredients": [
+        "100 g raspberries",
+        "10 g sunflower seeds"
+      ],
+      "note": "Keep the berries whole in a shallow pot."
+    }
+  ],
+  "lunch": [
+    {
+      "id": "lunch-01",
+      "name": "Chicken and pepper with wholemeal wrap and salad",
+      "kcal": 660,
+      "protein_g": 47.9,
+      "prep_min": 7,
+      "portable": true,
+      "ingredients": [
+        "110 g cooked halal-certified chicken breast",
+        "90 g sweet pepper",
+        "40 g houmous",
+        "95 g wholemeal tortilla",
+        "40 g salad leaves",
+        "80 g tomatoes",
+        "5 g olive oil"
+      ],
+      "note": "Slice the chicken and pepper. Use the houmous as a spread or dressing."
+    },
+    {
+      "id": "lunch-02",
+      "name": "Chicken and pepper with lemon couscous",
+      "kcal": 655,
+      "protein_g": 47.0,
+      "prep_min": 7,
+      "portable": true,
+      "ingredients": [
+        "110 g cooked halal-certified chicken breast",
+        "90 g sweet pepper",
+        "40 g houmous",
+        "220 g cooked couscous",
+        "15 g lemon juice",
+        "10 g olive oil",
+        "40 g salad leaves"
+      ],
+      "note": "Slice the chicken and pepper. Use the houmous as a spread or dressing."
+    },
+    {
+      "id": "lunch-03",
+      "name": "Chicken and pepper with tomato pasta",
+      "kcal": 660,
+      "protein_g": 47.4,
+      "prep_min": 7,
+      "portable": true,
+      "ingredients": [
+        "110 g cooked halal-certified chicken breast",
+        "90 g sweet pepper",
+        "40 g houmous",
+        "175 g cooked wholewheat pasta",
+        "100 g tomatoes",
+        "8 g olive oil"
+      ],
+      "note": "Slice the chicken and pepper. Use the houmous as a spread or dressing."
+    },
+    {
+      "id": "lunch-04",
+      "name": "Chicken and pepper with quinoa and olives",
+      "kcal": 661,
+      "protein_g": 46.8,
+      "prep_min": 7,
+      "portable": true,
+      "ingredients": [
+        "110 g cooked halal-certified chicken breast",
+        "90 g sweet pepper",
+        "40 g houmous",
+        "215 g cooked quinoa",
+        "35 g green olives",
+        "5 g olive oil"
+      ],
+      "note": "Slice the chicken and pepper. Use the houmous as a spread or dressing."
+    },
+    {
+      "id": "lunch-05",
+      "name": "Chicken and pepper with potato salad",
+      "kcal": 635,
+      "protein_g": 44.0,
+      "prep_min": 7,
+      "portable": true,
+      "ingredients": [
+        "110 g cooked halal-certified chicken breast",
+        "90 g sweet pepper",
+        "40 g houmous",
+        "260 g boiled potatoes",
+        "10 g olive oil",
+        "50 g salad leaves",
+        "10 g lemon juice"
+      ],
+      "note": "Slice the chicken and pepper. Use the houmous as a spread or dressing."
+    },
+    {
+      "id": "lunch-06",
+      "name": "Tuna and sweetcorn with wholemeal wrap and salad",
+      "kcal": 658,
+      "protein_g": 40.4,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "100 g drained tuna in spring water",
+        "100 g sweetcorn",
+        "65 g avocado",
+        "95 g wholemeal tortilla",
+        "40 g salad leaves",
+        "80 g tomatoes",
+        "5 g olive oil"
+      ],
+      "note": "Mash avocado with the drained tuna and fold in sweetcorn."
+    },
+    {
+      "id": "lunch-07",
+      "name": "Tuna and sweetcorn with lemon couscous",
+      "kcal": 652,
+      "protein_g": 39.5,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "100 g drained tuna in spring water",
+        "100 g sweetcorn",
+        "65 g avocado",
+        "220 g cooked couscous",
+        "15 g lemon juice",
+        "10 g olive oil",
+        "40 g salad leaves"
+      ],
+      "note": "Mash avocado with the drained tuna and fold in sweetcorn."
+    },
+    {
+      "id": "lunch-08",
+      "name": "Tuna and sweetcorn with tomato pasta",
+      "kcal": 657,
+      "protein_g": 39.9,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "100 g drained tuna in spring water",
+        "100 g sweetcorn",
+        "65 g avocado",
+        "175 g cooked wholewheat pasta",
+        "100 g tomatoes",
+        "8 g olive oil"
+      ],
+      "note": "Mash avocado with the drained tuna and fold in sweetcorn."
+    },
+    {
+      "id": "lunch-09",
+      "name": "Tuna and sweetcorn with quinoa and olives",
+      "kcal": 659,
+      "protein_g": 39.2,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "100 g drained tuna in spring water",
+        "100 g sweetcorn",
+        "65 g avocado",
+        "215 g cooked quinoa",
+        "35 g green olives",
+        "5 g olive oil"
+      ],
+      "note": "Mash avocado with the drained tuna and fold in sweetcorn."
+    },
+    {
+      "id": "lunch-10",
+      "name": "Tuna and sweetcorn with potato salad",
+      "kcal": 633,
+      "protein_g": 36.5,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "100 g drained tuna in spring water",
+        "100 g sweetcorn",
+        "65 g avocado",
+        "260 g boiled potatoes",
+        "10 g olive oil",
+        "50 g salad leaves",
+        "10 g lemon juice"
+      ],
+      "note": "Mash avocado with the drained tuna and fold in sweetcorn."
+    },
+    {
+      "id": "lunch-11",
+      "name": "Salmon and cucumber with wholemeal wrap and salad",
+      "kcal": 656,
+      "protein_g": 42.6,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "120 g cooked salmon",
+        "100 g cucumber",
+        "60 g plain Greek yoghurt",
+        "95 g wholemeal tortilla",
+        "40 g salad leaves",
+        "80 g tomatoes",
+        "5 g olive oil"
+      ],
+      "note": "Flake the fish and spoon cucumber yoghurt alongside."
+    },
+    {
+      "id": "lunch-12",
+      "name": "Salmon and cucumber with lemon couscous",
+      "kcal": 651,
+      "protein_g": 41.7,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "120 g cooked salmon",
+        "100 g cucumber",
+        "60 g plain Greek yoghurt",
+        "220 g cooked couscous",
+        "15 g lemon juice",
+        "10 g olive oil",
+        "40 g salad leaves"
+      ],
+      "note": "Flake the fish and spoon cucumber yoghurt alongside."
+    },
+    {
+      "id": "lunch-13",
+      "name": "Salmon and cucumber with tomato pasta",
+      "kcal": 656,
+      "protein_g": 42.1,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "120 g cooked salmon",
+        "100 g cucumber",
+        "60 g plain Greek yoghurt",
+        "175 g cooked wholewheat pasta",
+        "100 g tomatoes",
+        "8 g olive oil"
+      ],
+      "note": "Flake the fish and spoon cucumber yoghurt alongside."
+    },
+    {
+      "id": "lunch-14",
+      "name": "Salmon and cucumber with quinoa and olives",
+      "kcal": 658,
+      "protein_g": 41.5,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "120 g cooked salmon",
+        "100 g cucumber",
+        "60 g plain Greek yoghurt",
+        "215 g cooked quinoa",
+        "35 g green olives",
+        "5 g olive oil"
+      ],
+      "note": "Flake the fish and spoon cucumber yoghurt alongside."
+    },
+    {
+      "id": "lunch-15",
+      "name": "Salmon and cucumber with potato salad",
+      "kcal": 632,
+      "protein_g": 38.7,
+      "prep_min": 6,
+      "portable": true,
+      "ingredients": [
+        "120 g cooked salmon",
+        "100 g cucumber",
+        "60 g plain Greek yoghurt",
+        "260 g boiled potatoes",
+        "10 g olive oil",
+        "50 g salad leaves",
+        "10 g lemon juice"
+      ],
+      "note": "Flake the fish and spoon cucumber yoghurt alongside."
+    },
+    {
+      "id": "lunch-16",
+      "name": "Chickpea and carrot with wholemeal wrap and salad",
+      "kcal": 665,
+      "protein_g": 22.8,
+      "prep_min": 7,
+      "portable": true,
+      "ingredients": [
+        "135 g drained chickpeas",
+        "80 g carrot",
+        "15 g tahini",
+        "10 g lemon juice",
+        "95 g wholemeal tortilla",
+        "40 g salad leaves",
+        "80 g tomatoes",
+        "5 g olive oil"
+      ],
+      "note": "Grate the carrot and toss with the chickpeas and lemon tahini."
+    },
+    {
+      "id": "lunch-17",
+      "name": "Chickpea and carrot with lemon couscous",
+      "kcal": 659,
+      "protein_g": 22.0,
+      "prep_min": 7,
+      "portable": true,
+      "ingredients": [
+        "135 g drained chickpeas",
+        "80 g carrot",
+        "15 g tahini",
+        "25 g lemon juice",
+        "220 g cooked couscous",
+        "10 g olive oil",
+        "40 g salad leaves"
+      ],
+      "note": "Grate the carrot and toss with the chickpeas and lemon tahini."
+    },
+    {
+      "id": "lunch-18",
+      "name": "Chickpea and carrot with tomato pasta",
+      "kcal": 664,
+      "protein_g": 22.4,
+      "prep_min": 7,
+      "portable": true,
+      "ingredients": [
+        "135 g drained chickpeas",
+        "80 g carrot",
+        "15 g tahini",
+        "10 g lemon juice",
+        "175 g cooked wholewheat pasta",
+        "100 g tomatoes",
+        "8 g olive oil"
+      ],
+      "note": "Grate the carrot and toss with the chickpeas and lemon tahini."
+    },
+    {
+      "id": "lunch-19",
+      "name": "Chickpea and carrot with quinoa and olives",
+      "kcal": 666,
+      "protein_g": 21.7,
+      "prep_min": 7,
+      "portable": true,
+      "ingredients": [
+        "135 g drained chickpeas",
+        "80 g carrot",
+        "15 g tahini",
+        "10 g lemon juice",
+        "215 g cooked quinoa",
+        "35 g green olives",
+        "5 g olive oil"
+      ],
+      "note": "Grate the carrot and toss with the chickpeas and lemon tahini."
+    },
+    {
+      "id": "lunch-20",
+      "name": "Chickpea and carrot with potato salad",
+      "kcal": 640,
+      "protein_g": 19.0,
+      "prep_min": 7,
+      "portable": true,
+      "ingredients": [
+        "135 g drained chickpeas",
+        "80 g carrot",
+        "15 g tahini",
+        "20 g lemon juice",
+        "260 g boiled potatoes",
+        "10 g olive oil",
+        "50 g salad leaves"
+      ],
+      "note": "Grate the carrot and toss with the chickpeas and lemon tahini."
+    },
+    {
+      "id": "lunch-21",
+      "name": "Tofu and edamame with wholemeal wrap and salad",
+      "kcal": 655,
+      "protein_g": 40.8,
+      "prep_min": 5,
+      "portable": true,
+      "ingredients": [
+        "125 g ready-to-eat firm tofu",
+        "100 g cooked shelled edamame",
+        "95 g wholemeal tortilla",
+        "40 g salad leaves",
+        "80 g tomatoes",
+        "5 g olive oil"
+      ],
+      "note": "Cube the tofu and mix with the beans."
+    },
+    {
+      "id": "lunch-22",
+      "name": "Tofu and edamame with lemon couscous",
+      "kcal": 649,
+      "protein_g": 40.0,
+      "prep_min": 5,
+      "portable": true,
+      "ingredients": [
+        "125 g ready-to-eat firm tofu",
+        "100 g cooked shelled edamame",
+        "220 g cooked couscous",
+        "15 g lemon juice",
+        "10 g olive oil",
+        "40 g salad leaves"
+      ],
+      "note": "Cube the tofu and mix with the beans."
+    },
+    {
+      "id": "lunch-23",
+      "name": "Tofu and edamame with tomato pasta",
+      "kcal": 654,
+      "protein_g": 40.4,
+      "prep_min": 5,
+      "portable": true,
+      "ingredients": [
+        "125 g ready-to-eat firm tofu",
+        "100 g cooked shelled edamame",
+        "175 g cooked wholewheat pasta",
+        "100 g tomatoes",
+        "8 g olive oil"
+      ],
+      "note": "Cube the tofu and mix with the beans."
+    },
+    {
+      "id": "lunch-24",
+      "name": "Tofu and edamame with quinoa and olives",
+      "kcal": 656,
+      "protein_g": 39.7,
+      "prep_min": 5,
+      "portable": true,
+      "ingredients": [
+        "125 g ready-to-eat firm tofu",
+        "100 g cooked shelled edamame",
+        "215 g cooked quinoa",
+        "35 g green olives",
+        "5 g olive oil"
+      ],
+      "note": "Cube the tofu and mix with the beans."
+    },
+    {
+      "id": "lunch-25",
+      "name": "Tofu and edamame with potato salad",
+      "kcal": 630,
+      "protein_g": 37.0,
+      "prep_min": 5,
+      "portable": true,
+      "ingredients": [
+        "125 g ready-to-eat firm tofu",
+        "100 g cooked shelled edamame",
+        "260 g boiled potatoes",
+        "10 g olive oil",
+        "50 g salad leaves",
+        "10 g lemon juice"
+      ],
+      "note": "Cube the tofu and mix with the beans."
+    }
+  ],
+  "dinner": [
+    {
+      "id": "dinner-01",
+      "name": "Lemon chicken with pepper couscous",
+      "kcal": 449,
+      "protein_g": 37.6,
+      "prep_min": 8,
+      "portable": false,
+      "ingredients": [
+        "100 g cooked halal-certified chicken breast",
+        "15 g lemon juice",
+        "10 g olive oil",
+        "145 g cooked couscous",
+        "100 g sweet pepper"
+      ],
+      "note": "Slice the cooked chicken and dress with lemon and oil."
+    },
+    {
+      "id": "dinner-02",
+      "name": "Lemon chicken with tomato and salad leaf pasta",
+      "kcal": 418,
+      "protein_g": 38.8,
+      "prep_min": 8,
+      "portable": false,
+      "ingredients": [
+        "100 g cooked halal-certified chicken breast",
+        "15 g lemon juice",
+        "5 g olive oil",
+        "120 g cooked wholewheat pasta",
+        "100 g tomatoes",
+        "40 g salad leaves"
+      ],
+      "note": "Slice the cooked chicken and dress with lemon and oil."
+    },
+    {
+      "id": "dinner-03",
+      "name": "Lemon chicken with lemon potatoes",
+      "kcal": 443,
+      "protein_g": 35.1,
+      "prep_min": 8,
+      "portable": false,
+      "ingredients": [
+        "100 g cooked halal-certified chicken breast",
+        "30 g lemon juice",
+        "11 g olive oil",
+        "200 g boiled potatoes"
+      ],
+      "note": "Slice the cooked chicken and dress with lemon and oil."
+    },
+    {
+      "id": "dinner-04",
+      "name": "Lemon chicken with quinoa and cucumber",
+      "kcal": 420,
+      "protein_g": 38.2,
+      "prep_min": 8,
+      "portable": false,
+      "ingredients": [
+        "100 g cooked halal-certified chicken breast",
+        "15 g lemon juice",
+        "5 g olive oil",
+        "160 g cooked quinoa",
+        "100 g cucumber"
+      ],
+      "note": "Slice the cooked chicken and dress with lemon and oil."
+    },
+    {
+      "id": "dinner-05",
+      "name": "Lemon chicken with toasted pitta and carrots",
+      "kcal": 433,
+      "protein_g": 38.1,
+      "prep_min": 8,
+      "portable": false,
+      "ingredients": [
+        "100 g cooked halal-certified chicken breast",
+        "15 g lemon juice",
+        "5 g olive oil",
+        "70 g wholemeal pitta",
+        "85 g carrot"
+      ],
+      "note": "Slice the cooked chicken and dress with lemon and oil."
+    },
+    {
+      "id": "dinner-06",
+      "name": "Salmon flakes with pepper couscous",
+      "kcal": 442,
+      "protein_g": 28.5,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "100 g cooked salmon",
+        "145 g cooked couscous",
+        "100 g sweet pepper",
+        "5 g olive oil"
+      ],
+      "note": "Break the cooked salmon into large flakes."
+    },
+    {
+      "id": "dinner-07",
+      "name": "Salmon flakes with tomato and salad leaf pasta",
+      "kcal": 411,
+      "protein_g": 29.7,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "100 g cooked salmon",
+        "120 g cooked wholewheat pasta",
+        "100 g tomatoes",
+        "40 g salad leaves"
+      ],
+      "note": "Break the cooked salmon into large flakes."
+    },
+    {
+      "id": "dinner-08",
+      "name": "Salmon flakes with lemon potatoes",
+      "kcal": 435,
+      "protein_g": 26.1,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "100 g cooked salmon",
+        "200 g boiled potatoes",
+        "15 g lemon juice",
+        "6 g olive oil"
+      ],
+      "note": "Break the cooked salmon into large flakes."
+    },
+    {
+      "id": "dinner-09",
+      "name": "Salmon flakes with quinoa and cucumber",
+      "kcal": 412,
+      "protein_g": 29.1,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "100 g cooked salmon",
+        "160 g cooked quinoa",
+        "100 g cucumber"
+      ],
+      "note": "Break the cooked salmon into large flakes."
+    },
+    {
+      "id": "dinner-10",
+      "name": "Salmon flakes with toasted pitta and carrots",
+      "kcal": 425,
+      "protein_g": 29.1,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "100 g cooked salmon",
+        "70 g wholemeal pitta",
+        "85 g carrot"
+      ],
+      "note": "Break the cooked salmon into large flakes."
+    },
+    {
+      "id": "dinner-11",
+      "name": "Kidney beans and sweetcorn with pepper couscous",
+      "kcal": 445,
+      "protein_g": 18.1,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "135 g drained kidney beans",
+        "70 g sweetcorn",
+        "145 g cooked couscous",
+        "100 g sweet pepper",
+        "5 g olive oil"
+      ],
+      "note": "Rinse the beans and toss with drained sweetcorn."
+    },
+    {
+      "id": "dinner-12",
+      "name": "Kidney beans and sweetcorn with tomato and salad leaf pasta",
+      "kcal": 415,
+      "protein_g": 19.2,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "135 g drained kidney beans",
+        "70 g sweetcorn",
+        "120 g cooked wholewheat pasta",
+        "100 g tomatoes",
+        "40 g salad leaves"
+      ],
+      "note": "Rinse the beans and toss with drained sweetcorn."
+    },
+    {
+      "id": "dinner-13",
+      "name": "Kidney beans and sweetcorn with lemon potatoes",
+      "kcal": 439,
+      "protein_g": 15.6,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "135 g drained kidney beans",
+        "70 g sweetcorn",
+        "200 g boiled potatoes",
+        "15 g lemon juice",
+        "6 g olive oil"
+      ],
+      "note": "Rinse the beans and toss with drained sweetcorn."
+    },
+    {
+      "id": "dinner-14",
+      "name": "Kidney beans and sweetcorn with quinoa and cucumber",
+      "kcal": 416,
+      "protein_g": 18.6,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "135 g drained kidney beans",
+        "70 g sweetcorn",
+        "160 g cooked quinoa",
+        "100 g cucumber"
+      ],
+      "note": "Rinse the beans and toss with drained sweetcorn."
+    },
+    {
+      "id": "dinner-15",
+      "name": "Kidney beans and sweetcorn with toasted pitta and carrots",
+      "kcal": 429,
+      "protein_g": 18.6,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "135 g drained kidney beans",
+        "70 g sweetcorn",
+        "70 g wholemeal pitta",
+        "85 g carrot"
+      ],
+      "note": "Rinse the beans and toss with drained sweetcorn."
+    },
+    {
+      "id": "dinner-16",
+      "name": "Lentils and olives with pepper couscous",
+      "kcal": 448,
+      "protein_g": 19.9,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "145 g cooked green lentils",
+        "30 g green olives",
+        "145 g cooked couscous",
+        "100 g sweet pepper",
+        "5 g olive oil"
+      ],
+      "note": "Fold chopped olives through the lentils."
+    },
+    {
+      "id": "dinner-17",
+      "name": "Lentils and olives with tomato and salad leaf pasta",
+      "kcal": 418,
+      "protein_g": 21.1,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "145 g cooked green lentils",
+        "30 g green olives",
+        "120 g cooked wholewheat pasta",
+        "100 g tomatoes",
+        "40 g salad leaves"
+      ],
+      "note": "Fold chopped olives through the lentils."
+    },
+    {
+      "id": "dinner-18",
+      "name": "Lentils and olives with lemon potatoes",
+      "kcal": 442,
+      "protein_g": 17.4,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "145 g cooked green lentils",
+        "30 g green olives",
+        "200 g boiled potatoes",
+        "15 g lemon juice",
+        "6 g olive oil"
+      ],
+      "note": "Fold chopped olives through the lentils."
+    },
+    {
+      "id": "dinner-19",
+      "name": "Lentils and olives with quinoa and cucumber",
+      "kcal": 419,
+      "protein_g": 20.4,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "145 g cooked green lentils",
+        "30 g green olives",
+        "160 g cooked quinoa",
+        "100 g cucumber"
+      ],
+      "note": "Fold chopped olives through the lentils."
+    },
+    {
+      "id": "dinner-20",
+      "name": "Lentils and olives with toasted pitta and carrots",
+      "kcal": 432,
+      "protein_g": 20.4,
+      "prep_min": 6,
+      "portable": false,
+      "ingredients": [
+        "145 g cooked green lentils",
+        "30 g green olives",
+        "70 g wholemeal pitta",
+        "85 g carrot"
+      ],
+      "note": "Fold chopped olives through the lentils."
+    },
+    {
+      "id": "dinner-21",
+      "name": "Egg and avocado with pepper couscous",
+      "kcal": 452,
+      "protein_g": 20.4,
+      "prep_min": 5,
+      "portable": false,
+      "ingredients": [
+        "100 g boiled egg",
+        "45 g avocado",
+        "145 g cooked couscous",
+        "100 g sweet pepper",
+        "5 g olive oil"
+      ],
+      "note": "Quarter the boiled eggs and slice the avocado."
+    },
+    {
+      "id": "dinner-22",
+      "name": "Egg and avocado with tomato and salad leaf pasta",
+      "kcal": 421,
+      "protein_g": 21.6,
+      "prep_min": 5,
+      "portable": false,
+      "ingredients": [
+        "100 g boiled egg",
+        "45 g avocado",
+        "120 g cooked wholewheat pasta",
+        "100 g tomatoes",
+        "40 g salad leaves"
+      ],
+      "note": "Quarter the boiled eggs and slice the avocado."
+    },
+    {
+      "id": "dinner-23",
+      "name": "Egg and avocado with lemon potatoes",
+      "kcal": 445,
+      "protein_g": 18.0,
+      "prep_min": 5,
+      "portable": false,
+      "ingredients": [
+        "100 g boiled egg",
+        "45 g avocado",
+        "200 g boiled potatoes",
+        "15 g lemon juice",
+        "6 g olive oil"
+      ],
+      "note": "Quarter the boiled eggs and slice the avocado."
+    },
+    {
+      "id": "dinner-24",
+      "name": "Egg and avocado with quinoa and cucumber",
+      "kcal": 422,
+      "protein_g": 21.0,
+      "prep_min": 5,
+      "portable": false,
+      "ingredients": [
+        "100 g boiled egg",
+        "45 g avocado",
+        "160 g cooked quinoa",
+        "100 g cucumber"
+      ],
+      "note": "Quarter the boiled eggs and slice the avocado."
+    },
+    {
+      "id": "dinner-25",
+      "name": "Egg and avocado with toasted pitta and carrots",
+      "kcal": 435,
+      "protein_g": 21.0,
+      "prep_min": 5,
+      "portable": false,
+      "ingredients": [
+        "100 g boiled egg",
+        "45 g avocado",
+        "70 g wholemeal pitta",
+        "85 g carrot"
+      ],
+      "note": "Quarter the boiled eggs and slice the avocado."
+    }
+  ]
+}

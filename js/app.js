@@ -84,7 +84,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v42', WEB_AT = '16 Dec 2026, 13:00'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v43', WEB_AT = '16 Dec 2026, 13:20'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -205,7 +205,8 @@ function renderToday() {
         extra = `<details class="tdx" data-grp="cards" data-tdk="pc${pi}"${window.TDO?.['pc' + pi] ? ' open' : ''}><summary>${nA}/${set.ids.length} answered · answer here</summary>${items.map(it => cardInline(it, key, set.ans[it.id]?.i ?? (A2[it.id] ? -1 : undefined))).join('')}<button class="tgl tgl-b" data-tdclose="pc${pi}" aria-label="Close these cards">▴ Close cards</button></details>`; }
       else meta = isT ? (T && !T.left ? "Today's target met ✓ (extra cards are in Education)" : `about ${nEst} card${nEst === 1 ? '' : 's'}, set when the prayer is due`) : '3+ cards, chosen on the day'; }
     if (b.kind === 'meal') { const m = MEALS[b.meal] || {}; meta = `about ${b.kcal} kcal of ${kcal} today`; if (m.done) cls += ' done';
-      extra = `<div class="meal-in"><input data-meal="${b.meal}" value="${esc(m.text || '')}" placeholder="What I ate (optional)" aria-label="What I ate at ${b.title}"></div>`;
+      const opts = (mealDB() || {})[b.meal] || [], sg = opts.length ? opts[(doy(dayView) + (m.sug || 0)) % opts.length] : null;
+      extra = (sg ? `<div class="meal-sg small"><b>Suggestion:</b> ${esc(sg.name)} · ${sg.kcal} kcal · ${Math.round(sg.protein_g)} g protein · ${sg.prep_min} min${sg.portable ? ' · portable' : ''} <button class="ghost" data-mealnext="${b.meal}">Another</button><details><summary>Ingredients</summary>${esc((sg.ingredients || []).join(', '))}${sg.note ? `<br><span class="mute">${esc(sg.note)}</span>` : ''}</details></div>` : '') + `<div class="meal-in"><input data-meal="${b.meal}" value="${esc(m.text || '')}" placeholder="What I ate (optional)" aria-label="What I ate at ${b.title}"></div>`;
       acts = `<button class="${m.done ? 'on' : 'pri'}" data-mealdone="${b.meal}">${m.done ? '✓ Eaten' : 'Done'}</button>`; }
     if (b.kind === 'verses') { const pi = PRN.indexOf(b.vfor); t = hm(b.at); sub = ''; meta = `Read before ${b.vfor}; read them again in the prayer if you wish`;
       extra = prayerVerses(dayView, b.vfor, isT ? b.vfor === nextPr : b.vfor === 'Fajr');
@@ -259,6 +260,9 @@ function renderToday() {
   ${dayBox(k, day, FE)}<div class="card" style="margin-top:16px"><h2 style="margin-top:0">This week</h2>${meters}<p class="small mute">Quran pages read: <b>${D.quranPages}</b> of 604</p><p><b>Sadaqah this week: £${gbp(weekFees(dayView))} due</b>${at(dayView, 1440) > Date.now() ? ` + <b>£${gbp(potential(k, day, (() => { try { return threadFor(dayView); } catch (e) { return []; } })()))}</b> still open today` : ''} <span class="small mute">(cap £${CAP}; pay on Friday). Prayer £5 · rak'ah verses £2 · exercise set, Portfolio, family call £2. A voluntary plan, not a vow.</span></p></div></div>`;
 }
 document.addEventListener('change', e => { const x = e.target.closest('[data-meal]'); if (!x) return; const k2 = ymd(dayView), M = { ...(D.settings.meals || {}) }, m = { ...(M[k2] || {}) }; m[x.dataset.meal] = { ...(m[x.dataset.meal] || {}), text: x.value.trim() }; M[k2] = m; D.settings.meals = M; saveSettings({ meals: M }); });
+// ---- Meal suggestions (content/meals.json, 25 halal options per slot by ChatGPT): one per day, "Another" cycles
+let MEALDB = null; const mealDB = () => { if (MEALDB === null) { MEALDB = false; fetch('content/meals.json').then(r => r.json()).then(j => { MEALDB = j; render(); }).catch(() => {}); } return MEALDB || null; };
+const doy = d => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
 // ---- Copy: everything on the current screen (closed sections opened first), optionally with the page's layout and design
 async function copyView(design) {
   const v = document.querySelector('.view.on'); if (!v) return; const shut = [...v.querySelectorAll('details:not([open])')]; shut.forEach(d => d.open = true);
@@ -273,6 +277,7 @@ async function copyView(design) {
   toast(ok ? `Copied ${design ? 'page + design' : 'page'} (${Math.round(txt.length / 1000)}k characters): paste it to Claude` : 'Copy failed on this device'); }
 document.addEventListener('click', e => {
   const x = e.target.closest('button'); if (!x) return;
+  if (x.dataset.mealnext) { const k2 = ymd(dayView), M = { ...(D.settings.meals || {}) }, m = { ...(M[k2] || {}) }; m[x.dataset.mealnext] = { ...(m[x.dataset.mealnext] || {}), sug: ((m[x.dataset.mealnext] || {}).sug || 0) + 1 }; M[k2] = m; D.settings.meals = M; saveSettings({ meals: M }); render(); return; }
   if (x.dataset.mealdone) { const k2 = ymd(dayView), M = { ...(D.settings.meals || {}) }, m = { ...(M[k2] || {}) }; m[x.dataset.mealdone] = { ...(m[x.dataset.mealdone] || {}), done: !(m[x.dataset.mealdone] || {}).done }; M[k2] = m; D.settings.meals = M; saveSettings({ meals: M }); render(); return; }
   if (x.dataset.copy) { copyView(x.dataset.copy === 'design'); return; }
   if (x.dataset.mark) { const k2 = ymd(dayView), M = { ...(D.settings.marks || {}) }, m = { ...(M[k2] || {}) }; m[x.dataset.mark] = !m[x.dataset.mark]; M[k2] = m; D.settings.marks = M; saveSettings({ marks: M }); render(); return; }
