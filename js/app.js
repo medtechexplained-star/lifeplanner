@@ -4,6 +4,7 @@ import { renderBooks, bindBooks, SUBJECTS } from './books.js';
 import { renderCards, bindCards, setDeck, cardsReady, todayCards, answerCard, cardInline, getCard, answeredOn, dayTarget, nextDeck } from './learn.js';
 import { D, DEMO, start, onChange, engineInput, doneMap, sessionAt, upsert, remove, saveSettings, signIn, signOut, flush, verifyCode, signInPassword, setPassword } from './store.js';
 import { initAssist } from './assist.js';
+import { renderShop, shopClick, shopDate, shopDue } from './shop.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,7 +25,7 @@ export function iconFor(b) { const t = (b.title || '') + ' ' + (b.dom || '');
   if (/gas|electric|bill|pay|rent|council/i.test(t)) return '🧾'; return '📌'; }
 const todayK = () => ymd(new Date()), nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
 const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
-const VIEWS = ['today', 'quran', 'anaes', 'edu', 'biz', 'plan', 'me'];
+const VIEWS = ['today', 'quran', 'anaes', 'edu', 'shop', 'biz', 'plan', 'me'];
 let view = 'today', dayView = new Date(), weekView = new Date(), anTab = 'llp', mode = 'signin'; const bookState = { day: 0 };
 dayView.setHours(0, 0, 0, 0);
 
@@ -84,7 +85,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v43', WEB_AT = '16 Dec 2026, 13:20'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v44', WEB_AT = '16 Dec 2026, 14:20'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -205,8 +206,8 @@ function renderToday() {
         extra = `<details class="tdx" data-grp="cards" data-tdk="pc${pi}"${window.TDO?.['pc' + pi] ? ' open' : ''}><summary>${nA}/${set.ids.length} answered · answer here</summary>${items.map(it => cardInline(it, key, set.ans[it.id]?.i ?? (A2[it.id] ? -1 : undefined))).join('')}<button class="tgl tgl-b" data-tdclose="pc${pi}" aria-label="Close these cards">▴ Close cards</button></details>`; }
       else meta = isT ? (T && !T.left ? "Today's target met ✓ (extra cards are in Education)" : `about ${nEst} card${nEst === 1 ? '' : 's'}, set when the prayer is due`) : '3+ cards, chosen on the day'; }
     if (b.kind === 'meal') { const m = MEALS[b.meal] || {}; meta = `about ${b.kcal} kcal of ${kcal} today`; if (m.done) cls += ' done';
-      const opts = (mealDB() || {})[b.meal] || [], sg = opts.length ? opts[(doy(dayView) + (m.sug || 0)) % opts.length] : null;
-      extra = (sg ? `<div class="meal-sg small"><b>Suggestion:</b> ${esc(sg.name)} · ${sg.kcal} kcal · ${Math.round(sg.protein_g)} g protein · ${sg.prep_min} min${sg.portable ? ' · portable' : ''} <button class="ghost" data-mealnext="${b.meal}">Another</button><details><summary>Ingredients</summary>${esc((sg.ingredients || []).join(', '))}${sg.note ? `<br><span class="mute">${esc(sg.note)}</span>` : ''}</details></div>` : '') + `<div class="meal-in"><input data-meal="${b.meal}" value="${esc(m.text || '')}" placeholder="What I ate (optional)" aria-label="What I ate at ${b.title}"></div>`;
+      const mine = (D.settings.mealSrc || 'mine') === 'mine' && myMeals(b.meal).length, opts = mine ? myMeals(b.meal) : (mealDB() || {})[b.meal] || [], sg = opts.length ? opts[(doy(dayView) + (m.sug || 0)) % opts.length] : null;
+      extra = (sg ? `<div class="meal-sg small"><b>Suggestion:</b> ${esc(sg.name)} · ${sg.kcal} kcal · ${Math.round(sg.protein_g)} g protein · ${sg.prep_min} min${sg.portable ? ' · portable' : ''} <button class="ghost" data-mealnext="${b.meal}">Another</button><button class="ghost" data-mealsrc>${mine ? 'New ideas' : 'My foods'}</button><details><summary>Ingredients</summary>${esc((sg.ingredients || []).join(', '))}${sg.note ? `<br><span class="mute">${esc(sg.note)}</span>` : ''}</details></div>` : '') + (MYF ? `<details class="meal-add small"><summary>Add from my foods${m.kc ? ` · logged <b>${m.kc} kcal</b>, ${Math.round(m.pr || 0)} g protein` : ''}</summary>${MYF.foods.map(f => `<button class="chip" data-mealadd="${b.meal}|${f.id}" title="${esc(f.unit)} · ${f.kcal} kcal">${esc(f.name)} <span class="mute">${f.kcal}</span></button>`).join('')}${m.kc ? `<button class="ghost" data-mealclr="${b.meal}">Clear log</button>` : ''}</details>` : '') + `<div class="meal-in"><input data-meal="${b.meal}" value="${esc(m.text || '')}" placeholder="What I ate (optional)" aria-label="What I ate at ${b.title}"></div>`;
       acts = `<button class="${m.done ? 'on' : 'pri'}" data-mealdone="${b.meal}">${m.done ? '✓ Eaten' : 'Done'}</button>`; }
     if (b.kind === 'verses') { const pi = PRN.indexOf(b.vfor); t = hm(b.at); sub = ''; meta = `Read before ${b.vfor}; read them again in the prayer if you wish`;
       extra = prayerVerses(dayView, b.vfor, isT ? b.vfor === nextPr : b.vfor === 'Fajr');
@@ -254,14 +255,21 @@ function renderToday() {
     <button class="arrow" data-day="1" aria-label="Next day">›</button></div>
   ${isT ? `<div class="now" style="margin-top:14px">${card('Now', cur)}${card('Next', next)}</div>` : ''}
   <div class="prs">${['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map(n => `<span class="${n === nextPr ? 'nx' : ''}">${n} <b>${hm(P[n])}</b></span>`).join('')}</div>
+  ${(() => { const sd = isT ? shopDue(D.settings, k) : []; return sd.length ? `<a class="card shopdue" href="#shop">🛒 <b>${sd.length} shopping / bill item${sd.length === 1 ? '' : 's'} due</b> <span class="small mute">${sd.slice(0, 4).map(i => esc(i.name)).join(' · ')}${sd.length > 4 ? ' …' : ''}</span></a>` : ''; })()}
   ${men ? `<div class="card mentor"><h3>Mentor</h3><p>${esc(men.text)}</p></div>` : ''}
   ${cds ? `<div class="cds">${cds}</div>` : ''}
   <div><div class="card"><div class="head"><h2 style="margin:0">${isT ? "Today's sheet" : 'Day sheet'}</h2><span class="tdbar">${window.Android?.overlayShow ? `<button class="ghost" data-ovall>📲 On screen</button>` : ''}${[['all', 'Open all'], ['prayer', 'Prayers & verses'], ['cards', 'Cards'], ['none', 'Close all']].map(([k, l]) => `<button class="ghost" data-tdall="${k}">${l}</button>`).join('')}</span><span class="mute small">${nT ? `${nD} of ${nT} targets done` : ''}${FE.total ? ` · <span class="fee">£${gbp(FE.total)} sadaqah today</span>` : ''}</span></div><ol class="tl">${rows}</ol></div>
   ${dayBox(k, day, FE)}<div class="card" style="margin-top:16px"><h2 style="margin-top:0">This week</h2>${meters}<p class="small mute">Quran pages read: <b>${D.quranPages}</b> of 604</p><p><b>Sadaqah this week: £${gbp(weekFees(dayView))} due</b>${at(dayView, 1440) > Date.now() ? ` + <b>£${gbp(potential(k, day, (() => { try { return threadFor(dayView); } catch (e) { return []; } })()))}</b> still open today` : ''} <span class="small mute">(cap £${CAP}; pay on Friday). Prayer £5 · rak'ah verses £2 · exercise set, Portfolio, family call £2. A voluntary plan, not a vow.</span></p></div></div>`;
 }
+document.addEventListener('change', e => { const sd = e.target.closest('[data-shdate]'); if (sd) { const L = shopDate(sd, D.settings); if (L) { D.settings.shop = L; saveSettings({ shop: L }); render(); } return; } });
 document.addEventListener('change', e => { const x = e.target.closest('[data-meal]'); if (!x) return; const k2 = ymd(dayView), M = { ...(D.settings.meals || {}) }, m = { ...(M[k2] || {}) }; m[x.dataset.meal] = { ...(m[x.dataset.meal] || {}), text: x.value.trim() }; M[k2] = m; D.settings.meals = M; saveSettings({ meals: M }); });
 // ---- Meal suggestions (content/meals.json, 25 halal options per slot by ChatGPT): one per day, "Another" cycles
 let MEALDB = null; const mealDB = () => { if (MEALDB === null) { MEALDB = false; fetch('content/meals.json').then(r => r.json()).then(j => { MEALDB = j; render(); }).catch(() => {}); } return MEALDB || null; };
+// ---- My own foods (content/myfoods.json): meals built from what's in the kitchen; kcal from pack labels where shown
+let MYF = null; const myFoods = () => { if (MYF === null) { MYF = false; fetch('content/myfoods.json').then(r => r.json()).then(j => { MYF = j; render(); }).catch(() => {}); } return MYF || null; };
+const myMeals = slot => { const j = myFoods(); if (!j) return []; const F = Object.fromEntries(j.foods.map(f => [f.id, f]));
+  return (j.meals[slot] || []).map(m => ({ name: m.name, prep_min: m.prep_min, portable: m.portable, note: m.note, kcal: Math.round(m.parts.reduce((a, [id, q]) => a + (F[id]?.kcal || 0) * q, 0)), protein_g: m.parts.reduce((a, [id, q]) => a + (F[id]?.protein_g || 0) * q, 0), ingredients: m.parts.map(([id, q]) => `${q === 1 ? '' : q + ' × '}${F[id]?.name} (${F[id]?.unit})`) })); };
+function renderShopView() { $('v-shop').innerHTML = renderShop(D.settings, todayK()); }
 const doy = d => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
 // ---- Copy: everything on the current screen (closed sections opened first), optionally with the page's layout and design
 async function copyView(design) {
@@ -277,6 +285,11 @@ async function copyView(design) {
   toast(ok ? `Copied ${design ? 'page + design' : 'page'} (${Math.round(txt.length / 1000)}k characters): paste it to Claude` : 'Copy failed on this device'); }
 document.addEventListener('click', e => {
   const x = e.target.closest('button'); if (!x) return;
+  { const L = shopClick(x, D.settings, todayK()); if (L) { D.settings.shop = L; saveSettings({ shop: L }); toast(x.dataset.shadd !== undefined ? 'Added' : 'Updated'); render(); return; } }
+  if (x.dataset.mealsrc !== undefined) { const v2 = (D.settings.mealSrc || 'mine') === 'mine' ? 'ideas' : 'mine'; D.settings.mealSrc = v2; saveSettings({ mealSrc: v2 }); render(); return; }
+  if (x.dataset.mealadd || x.dataset.mealclr) { const [slot, fid] = (x.dataset.mealadd || x.dataset.mealclr).split('|'), f = fid && MYF && MYF.foods.find(z => z.id === fid), k2 = ymd(dayView), M = { ...(D.settings.meals || {}) }, mm = { ...(M[k2] || {}) }, cur2 = { ...(mm[slot] || {}) };
+    if (f) { cur2.kc = (cur2.kc || 0) + f.kcal; cur2.pr = (cur2.pr || 0) + f.protein_g; cur2.text = (cur2.text ? cur2.text + ', ' : '') + f.name; cur2.done = true; toast(`+${f.kcal} kcal · ${f.name}`); } else { cur2.kc = 0; cur2.pr = 0; }
+    mm[slot] = cur2; M[k2] = mm; D.settings.meals = M; saveSettings({ meals: M }); render(); return; }
   if (x.dataset.mealnext) { const k2 = ymd(dayView), M = { ...(D.settings.meals || {}) }, m = { ...(M[k2] || {}) }; m[x.dataset.mealnext] = { ...(m[x.dataset.mealnext] || {}), sug: ((m[x.dataset.mealnext] || {}).sug || 0) + 1 }; M[k2] = m; D.settings.meals = M; saveSettings({ meals: M }); render(); return; }
   if (x.dataset.mealdone) { const k2 = ymd(dayView), M = { ...(D.settings.meals || {}) }, m = { ...(M[k2] || {}) }; m[x.dataset.mealdone] = { ...(m[x.dataset.mealdone] || {}), done: !(m[x.dataset.mealdone] || {}).done }; M[k2] = m; D.settings.meals = M; saveSettings({ meals: M }); render(); return; }
   if (x.dataset.copy) { copyView(x.dataset.copy === 'design'); return; }
@@ -508,7 +521,7 @@ function scheduleReminders() {
 }
 
 // ---------- render ----------
-const R = { today: renderToday, quran: renderQuran, anaes: renderAnaes, edu: renderEdu, biz: renderBiz, books: renderBooksView, plan: renderPlan, me: renderMe };
+const R = { today: renderToday, quran: renderQuran, anaes: renderAnaes, edu: renderEdu, biz: renderBiz, books: renderBooksView, shop: renderShopView, plan: renderPlan, me: renderMe };
 let rq = 0;
 function render() {
   cancelAnimationFrame(rq);

@@ -1,0 +1,59 @@
+{
+  "_about": "Foods actually in the kitchen (from photos, 16 Dec 2026). src 'label' = from the pack; 'estimate' = typical values, pack didn't show them. All halal as bought; the Slicey pizza is marked suitable for vegetarians, so its cheese rennet is non-animal.",
+  "foods": [
+    { "id": "egg", "name": "Large free-range egg", "unit": "1 egg", "kcal": 78, "protein_g": 6.3, "src": "estimate" },
+    { "id": "baladi", "name": "Baladi bread (fresh)", "unit": "1 loaf (~100 g)", "kcal": 260, "protein_g": 9, "src": "estimate" },
+    { "id": "baladi_half", "name": "Baladi bread, half", "unit": "½ loaf", "kcal": 130, "protein_g": 4.5, "src": "estimate" },
+    { "id": "ful_tahina", "name": "Ful with tahina (California Garden)", "unit": "½ can (~200 g)", "kcal": 220, "protein_g": 12, "src": "estimate" },
+    { "id": "ful_leb", "name": "Ful, Lebanese recipe (California Garden)", "unit": "½ can (~200 g)", "kcal": 180, "protein_g": 11, "src": "estimate" },
+    { "id": "tuna", "name": "Tuna chunks in brine (SPAR)", "unit": "1 can, drained 102 g", "kcal": 111, "protein_g": 25.4, "src": "label" },
+    { "id": "tahina", "name": "Tahina (Al Nakhil)", "unit": "1 tbsp (15 g)", "kcal": 102, "protein_g": 3.8, "src": "label" },
+    { "id": "honey", "name": "Honey (Rowse)", "unit": "1 tbsp (21 g)", "kcal": 69, "protein_g": 0, "src": "label" },
+    { "id": "oss_golden", "name": "Oat So Simple, golden syrup", "unit": "1 sachet + 180 ml semi-skimmed", "kcal": 220, "protein_g": 9.5, "src": "label" },
+    { "id": "oss_cinn", "name": "Oat So Simple, sweet cinnamon", "unit": "1 sachet + 180 ml semi-skimmed", "kcal": 205, "protein_g": 8.9, "src": "label" },
+    { "id": "slicey", "name": "Slicey margherita air-fryer pizza", "unit": "1 pizza (128 g)", "kcal": 413, "protein_g": 15.4, "src": "label" },
+    { "id": "ch_burger", "name": "Chicken burger (halal, frozen)", "unit": "1 burger (65 g)", "kcal": 144, "protein_g": 9, "src": "label kcal; protein estimate" },
+    { "id": "ch_frank", "name": "Chicken frank (halal)", "unit": "1 frank (34 g)", "kcal": 75, "protein_g": 4, "src": "estimate" },
+    { "id": "sparkling", "name": "Ballygowan sugar-free orange", "unit": "1 glass (250 ml)", "kcal": 3, "protein_g": 0, "src": "label" },
+    { "id": "to_pulao", "name": "Kabuli pulao, large (takeaway)", "unit": "whole dish", "kcal": 1200, "protein_g": 55, "src": "estimate" },
+    { "id": "to_pulao3", "name": "Kabuli pulao, ⅓ of a large", "unit": "⅓ dish", "kcal": 400, "protein_g": 18, "src": "estimate" },
+    { "id": "to_pizza", "name": "Margherita pizza, medium (takeaway)", "unit": "whole pizza", "kcal": 1600, "protein_g": 70, "src": "estimate" },
+    { "id": "to_pizza_sl", "name": "Margherita pizza, 1 slice of a medium", "unit": "1 of 8 slices", "kcal": 200, "protein_g": 9, "src": "estimate" },
+    { "id": "to_garlic", "name": "Garlic bread (takeaway)", "unit": "whole portion", "kcal": 500, "protein_g": 12, "src": "estimate" }
+  ],
+  "meals": {
+    "breakfast": [
+      { "name": "Oat So Simple golden syrup + 2 eggs", "parts": [["oss_golden", 1], ["egg", 2]], "prep_min": 6 },
+      { "name": "Ful with tahina + half a baladi + 1 egg", "parts": [["ful_tahina", 1], ["baladi_half", 1], ["egg", 1]], "prep_min": 8 },
+      { "name": "Cinnamon Oat So Simple + a little honey", "parts": [["oss_cinn", 1], ["honey", 0.5]], "prep_min": 3 },
+      { "name": "Eggs (3) in half a baladi", "parts": [["egg", 3], ["baladi_half", 1]], "prep_min": 8 }
+    ],
+    "snack1": [
+      { "name": "2 boiled eggs", "parts": [["egg", 2]], "prep_min": 10 },
+      { "name": "Baladi with tahina & honey (small)", "parts": [["baladi_half", 0.5], ["tahina", 1], ["honey", 0.5]], "prep_min": 2 },
+      { "name": "Cinnamon Oat So Simple", "parts": [["oss_cinn", 1]], "prep_min": 3 }
+    ],
+    "lunch": [
+      { "name": "Tuna in baladi with a drizzle of tahina", "parts": [["tuna", 1], ["baladi", 1], ["tahina", 0.5]], "prep_min": 4, "portable": true },
+      { "name": "Ful (Lebanese) + baladi", "parts": [["ful_leb", 1], ["baladi", 1]], "prep_min": 5 },
+      { "name": "Slicey pizza + tuna on the side", "parts": [["slicey", 1], ["tuna", 1]], "prep_min": 9 },
+      { "name": "2 chicken burgers in half a baladi", "parts": [["ch_burger", 2], ["baladi_half", 1]], "prep_min": 12, "portable": true }
+    ],
+    "snack2": [
+      { "name": "Tuna on its own", "parts": [["tuna", 1]], "prep_min": 1, "portable": true },
+      { "name": "Baladi with tahina & honey (small)", "parts": [["baladi_half", 0.5], ["tahina", 1], ["honey", 0.5]], "prep_min": 2 },
+      { "name": "2 boiled eggs", "parts": [["egg", 2]], "prep_min": 10, "portable": true }
+    ],
+    "dinner": [
+      { "name": "2 chicken burgers in baladi", "parts": [["ch_burger", 2], ["baladi", 1]], "prep_min": 12 },
+      { "name": "3 chicken franks + 2 eggs + half a baladi", "parts": [["ch_frank", 3], ["egg", 2], ["baladi_half", 1]], "prep_min": 12 },
+      { "name": "Ful with tahina + baladi + 1 egg", "parts": [["ful_tahina", 1], ["baladi", 1], ["egg", 1]], "prep_min": 8 },
+      { "name": "Takeaway night: ⅓ kabuli pulao + 2 slices of pizza", "parts": [["to_pulao3", 1], ["to_pizza_sl", 2]], "prep_min": 0, "note": "A large pulao and a medium pizza are about 2,800 kcal together; splitting them over 2–3 meals keeps one evening from being the whole day." }
+    ],
+    "snack3": [
+      { "name": "Honey & tahina spoon (1 tbsp each)", "parts": [["tahina", 1], ["honey", 1]], "prep_min": 1 },
+      { "name": "1 boiled egg", "parts": [["egg", 1]], "prep_min": 10 },
+      { "name": "Sparkling orange water", "parts": [["sparkling", 1]], "prep_min": 0 }
+    ]
+  }
+}
