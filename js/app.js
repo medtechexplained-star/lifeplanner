@@ -2,7 +2,7 @@ import { ymd, parseYmd, addDays, hm, toMin, weekStart, planWeek } from './engine
 import { threadFor, renderQuran as drawQuran, bindQuran, quranReady, prayerVerses, quranDaySummary, quranAdvanceBox, toggleWird, setPrayerClock, overlayVerseCards, overlayMark, quranMeaningReady } from './quran.js';
 import { renderBooks, bindBooks, SUBJECTS } from './books.js';
 import { renderCards, bindCards, setDeck, cardsReady, todayCards, answerCard, cardInline, getCard, answeredOn, dayTarget, nextDeck, answersOn } from './learn.js';
-import { D, DEMO, start, onChange, engineInput, doneMap, sessionAt, upsert, remove, saveSettings, signIn, signOut, flush, verifyCode, signInPassword, setPassword } from './store.js';
+import { D, DEMO, start, onChange, engineInput, doneMap, sessionAt, upsert, remove, saveSettings, saveNow, signIn, signOut, flush, verifyCode, signInPassword, setPassword } from './store.js';
 import { initAssist } from './assist.js';
 import { renderShop, shopClick, shopDate, shopDue } from './shop.js';
 
@@ -25,14 +25,14 @@ export function iconFor(b) { const t = (b.title || '') + ' ' + (b.dom || '');
   if (/gas|electric|bill|pay|rent|council/i.test(t)) return '🧾'; return '📌'; }
 const todayK = () => ymd(new Date()), nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
 const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
-const VIEWS = ['today', 'quran', 'anaes', 'edu', 'shop', 'biz', 'plan', 'me'];
+const VIEWS = ['today', 'quran', 'anaes', 'edu', 'biz', 'plan', 'me'];
 let view = 'today', dayView = new Date(), weekView = new Date(), anTab = 'llp', mode = 'signin'; const bookState = { day: 0 };
 dayView.setHours(0, 0, 0, 0);
 
 // ---------- routing ----------
 function route() {
   if (mode === 'signin') { show('signin'); return; }
-  const h = location.hash.slice(1).split('/')[0]; if (h === 'books') { location.replace('#edu/read'); return; } view = VIEWS.includes(h) ? h : 'today';
+  const h = location.hash.slice(1).split('/')[0]; if (h === 'books') { location.replace('#edu/read'); return; } if (h === 'shop') { location.replace('#biz/shop'); return; } view = VIEWS.includes(h) ? h : 'today';
   if (location.hash.startsWith('#anaes/') && location.hash !== '#anaes/llp') { location.replace('#edu'); return; }
   show(view);
 }
@@ -104,12 +104,19 @@ function weekReport(d) {
     sh.length ? `Shopping & bills done: ${sh.map(i => i.name + ' (' + i.last.slice(8) + ')').join('; ')}` : 'Shopping & bills done: none ticked'];
   return head.join('\n') + '\n' + L.join('\n') + '\n'; }
 async function copyStr(t, what) { let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {} if (!ok) { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); } toast(ok ? `Copied ${what}` : 'Copy failed on this device'); }
+// ---- Selection area (above the day sheet): ticked groups are opened, unticked are minimised
+const SELG = [['prayer', 'Prayers & verses'], ['cards', 'Cards'], ['meals', 'Meals'], ['other', 'Other sessions']];
+window.TDSEL = window.TDSEL || null; // null = nothing chosen yet (the sheet's own defaults)
+function selBar() { const S = window.TDSEL, box = on => `<i class="sel-b">${on ? '☑' : '☐'}</i>`, all = S && SELG.every(([g]) => S.has(g)), none = S && !S.size, ovOn = D.settings.ovAuto !== false;
+  return `<span class="selbar" role="group" aria-label="Selection area">${window.Android?.overlaySchedule ? `<button class="selc${ovOn ? ' on' : ''}" data-ovtog aria-pressed="${ovOn}" title="Automatic pop-ups on the phone screen">${box(ovOn)}📲 On screen</button>` : ''}<button class="selc${all ? ' on' : ''}" data-tdall="all" aria-pressed="${!!all}">${box(all)}Open all</button>${SELG.map(([g, l]) => `<button class="selc${S && S.has(g) ? ' on' : ''}" data-tdsel="${g}" aria-pressed="${!!(S && S.has(g))}">${box(S && S.has(g))}${l}</button>`).join('')}<button class="selc${none ? ' on' : ''}" data-tdall="none" aria-pressed="${!!none}">${box(none)}Close all</button></span>`; }
+function applySel() { const S = window.TDSEL; if (!S) return;
+  document.querySelectorAll('#v-today ol.tl > li[data-g]').forEach(li => { const g = li.dataset.g, on = S.has(g), t = li.querySelector('[data-tgl]'); if (t) window.TDO[t.dataset.tgl] = !on; li.querySelectorAll('.tdx[data-tdk]').forEach(d => { window.TDO[d.dataset.tdk] = on; }); }); render(); }
 function weekFees(d) { const ws = weekStart(d); let t = 0; for (let i = 0; i < 7; i++) { const x = addDays(ws, i); if (x > new Date()) break; t += dayFees(x).total; } return Math.min(CAP, t); }
 const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v47', WEB_AT = '16 Dec 2026, 16:20'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v48', WEB_AT = '16 Dec 2026, 17:20'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -179,7 +186,7 @@ function revCards(k, b) { // the session's own card set (same as the Today sheet
     meaning: `Answer ${'ABCD'[it.correct]}: ${it.options[it.correct]}\n\n${plainTxt(it.back)}\n\n${plainTxt(it.explanation)}` })); // meaning kept for the old Android app
 }
 function scheduleOverlays(force) {
-  if (!window.Android?.overlaySchedule) return;
+  if (!window.Android?.overlaySchedule) return; if (D.settings.ovAuto === false) return;
   const out = [...testQueue.filter(x => x.at > Date.now())], now = Date.now();
   for (const off of [0, 1]) {
     const d = addDays(new Date(new Date().setHours(0, 0, 0, 0)), off), k = ymd(d), day = dayPlan(d), P = day.prayers;
@@ -267,7 +274,8 @@ function renderToday() {
     if (cur === b) cls += ' cur';
     const rk = 'r' + (b.tid || b.title) + '|' + b.s, col = window.TDO[rk] ?? (/\bdone\b/.test(cls) || st === 'done');
     if (col) cls += ' col';
-    return `<li class="${cls}" style="${b.kind === 'target' ? '--c:' + areaC(b.dom) : ''}"><div class="t">${t}${sub ? `<small>to ${sub}</small>` : ''}</div><div class="bar"></div><div class="mainc"><div class="nm"><button class="tgl" data-tgl="${esc(rk)}" aria-expanded="${!col}" aria-label="${col ? 'Expand' : 'Minimise'} this session">${col ? '▸' : '▾'}</button>${title}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}${extra}${extra && !col ? `<button class="tgl tgl-b" data-tgl="${esc(rk)}" data-tgscroll="1" aria-label="Minimise this session">▴ Minimise session</button>` : ''}</div><div class="acts">${acts}</div></li>`;
+    const gq = b.kind === 'prayer' || b.kind === 'verses' ? 'prayer' : b.kind === 'pcards' || /<details class="tdx" data-grp="cards"/.test(extra || '') ? 'cards' : b.kind === 'meal' ? 'meals' : 'other';
+    return `<li data-g="${gq}" class="${cls}" style="${b.kind === 'target' ? '--c:' + areaC(b.dom) : ''}"><div class="t">${t}${sub ? `<small>to ${sub}</small>` : ''}</div><div class="bar"></div><div class="mainc"><div class="nm"><button class="tgl" data-tgl="${esc(rk)}" aria-expanded="${!col}" aria-label="${col ? 'Expand' : 'Minimise'} this session">${col ? '▸' : '▾'}</button>${title}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}${extra}${extra && !col ? `<button class="tgl tgl-b" data-tgl="${esc(rk)}" data-tgscroll="1" aria-label="Minimise this session">▴ Minimise session</button>` : ''}</div><div class="acts">${acts}</div></li>`;
   }).join('');
   const nT = day.items.length, nD = day.items.filter(b => slotStatus(k, b) === 'done').length;
   const dm = doneMap(), ws = weekStart(dayView), wk = {};
@@ -279,10 +287,10 @@ function renderToday() {
     <button class="arrow" data-day="1" aria-label="Next day">›</button></div>
   ${isT ? `<div class="now" style="margin-top:14px">${card('Now', cur)}${card('Next', next)}</div>` : ''}
   <div class="prs">${['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map(n => `<span class="${n === nextPr ? 'nx' : ''}">${n} <b>${hm(P[n])}</b></span>`).join('')}</div>
-  ${(() => { const sd = isT ? shopDue(D.settings, k) : []; return sd.length ? `<a class="card shopdue" href="#shop">🛒 <b>${sd.length} shopping / bill item${sd.length === 1 ? '' : 's'} due</b> <span class="small mute">${sd.slice(0, 4).map(i => esc(i.name)).join(' · ')}${sd.length > 4 ? ' …' : ''}</span></a>` : ''; })()}
+  ${(() => { const sd = isT ? shopDue(D.settings, k) : []; return sd.length ? `<a class="card shopdue" href="#biz/shop">🛒 <b>${sd.length} shopping / bill item${sd.length === 1 ? '' : 's'} due</b> <span class="small mute">${sd.slice(0, 4).map(i => esc(i.name)).join(' · ')}${sd.length > 4 ? ' …' : ''}</span></a>` : ''; })()}
   ${men ? `<div class="card mentor"><h3>Mentor</h3><p>${esc(men.text)}</p></div>` : ''}
   ${cds ? `<div class="cds">${cds}</div>` : ''}
-  <div><div class="card"><div class="head"><h2 style="margin:0">${isT ? "Today's sheet" : 'Day sheet'}</h2><span class="tdbar">${window.Android?.overlayShow ? `<button class="ghost" data-ovall>📲 On screen</button>` : ''}${[['all', 'Open all'], ['prayer', 'Prayers & verses'], ['cards', 'Cards'], ['none', 'Close all']].map(([k, l]) => `<button class="ghost" data-tdall="${k}">${l}</button>`).join('')}</span><span class="mute small">${nT ? `${nD} of ${nT} targets done` : ''}${FE.total ? ` · <span class="fee">£${gbp(FE.total)} sadaqah today</span>` : ''}</span></div><ol class="tl">${rows}</ol></div>
+  <div><div class="card"><div class="head"><h2 style="margin:0">${isT ? "Today's sheet" : 'Day sheet'}</h2><span class="tdbar">${selBar()}</span><span class="mute small">${nT ? `${nD} of ${nT} targets done` : ''}${FE.total ? ` · <span class="fee">£${gbp(FE.total)} sadaqah today</span>` : ''}</span></div><ol class="tl">${rows}</ol></div>
   ${dayBox(k, day, FE)}<div class="card" style="margin-top:16px"><h2 style="margin-top:0">This week</h2>${meters}<p class="small mute">Quran pages read: <b>${D.quranPages}</b> of 604</p><p><b>Sadaqah this week: £${gbp(weekFees(dayView))} due</b>${at(dayView, 1440) > Date.now() ? ` + <b>£${gbp(potential(k, day, (() => { try { return threadFor(dayView); } catch (e) { return []; } })()))}</b> still open today` : ''} <span class="small mute">(cap £${CAP}; pay on Friday). Prayer £5 · rak'ah verses £2 · exercise set, Portfolio, family call £2. A voluntary plan, not a vow.</span></p></div></div>`;
 }
 document.addEventListener('change', e => { const sd = e.target.closest('[data-shdate]'); if (sd) { const L = shopDate(sd, D.settings); if (L) { D.settings.shop = L; saveSettings({ shop: L }); render(); } return; } });
@@ -293,7 +301,7 @@ let MEALDB = null; const mealDB = () => { if (MEALDB === null) { MEALDB = false;
 let MYF = null; const myFoods = () => { if (MYF === null) { MYF = false; fetch('content/myfoods.json').then(r => r.json()).then(j => { MYF = j; render(); }).catch(() => {}); } return MYF || null; };
 const myMeals = slot => { const j = myFoods(); if (!j) return []; const F = Object.fromEntries(j.foods.map(f => [f.id, f]));
   return (j.meals[slot] || []).map(m => ({ name: m.name, prep_min: m.prep_min, portable: m.portable, note: m.note, kcal: Math.round(m.parts.reduce((a, [id, q]) => a + (F[id]?.kcal || 0) * q, 0)), protein_g: m.parts.reduce((a, [id, q]) => a + (F[id]?.protein_g || 0) * q, 0), ingredients: m.parts.map(([id, q]) => `${q === 1 ? '' : q + ' × '}${F[id]?.name} (${F[id]?.unit})`) })); };
-function renderShopView() { $('v-shop').innerHTML = renderShop(D.settings, todayK()); }
+function renderShopView() { location.replace('#biz/shop'); }
 const doy = d => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
 // ---- Copy: everything on the current screen (closed sections opened first), optionally with the page's layout and design
 async function copyView(design) {
@@ -357,7 +365,10 @@ document.addEventListener('click', e => {
     fetch('content/version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => { m.innerHTML = v.v === WEB_V ? `Latest screens ✓ (${esc(v.v)}, ${esc(v.at)})` : `Newer screens on the server: <b>${esc(v.v)}</b> (${esc(v.at)}). <button class="pri" data-webreload>Reload now</button>`; }).catch(() => { m.textContent = 'Could not reach the server (offline?)'; }); return; }
   if (x.dataset.webreload !== undefined) { (navigator.serviceWorker?.getRegistrations?.() || Promise.resolve([])).then(rs => Promise.all(rs.map(r => r.update()))).finally(() => location.reload()); return; }
   if (x.dataset.lookreset !== undefined) { saveSettings({ look: {} }); D.settings.look = {}; applyLook(); render(); return; }
-  if (x.dataset.tdall) { const g = x.dataset.tdall; document.querySelectorAll('#v-today .tdx').forEach(d => { window.TDO[d.dataset.tdk] = g === 'all' || d.dataset.grp === g; }); render(); return; }
+  if (x.dataset.tdall) { window.TDSEL = new Set(x.dataset.tdall === 'all' ? SELG.map(z => z[0]) : []); applySel(); return; }
+  if (x.dataset.tdsel) { const S = new Set(window.TDSEL || []), g = x.dataset.tdsel; S.has(g) ? S.delete(g) : S.add(g); window.TDSEL = S; applySel(); return; }
+  if (x.dataset.ovtog !== undefined) { const on = D.settings.ovAuto === false; D.settings.ovAuto = on; saveSettings({ ovAuto: on }); if (!on) { try { window.Android?.overlaySchedule?.('[]'); } catch (e) {} } else scheduleOverlays(true); toast(on ? 'Pop-ups on screen: on' : 'Pop-ups on screen: off'); render(); return; }
+  if (x.dataset.save !== undefined) { x.disabled = true; x.querySelector('span').textContent = 'Saving…'; drainOverlay().catch(() => {}).then(() => saveNow()).then(r => { toast(r.demo ? 'Demo mode: nothing to save' : !r.online ? `Saved on this phone · ${r.left} change${r.left === 1 ? '' : 's'} will upload when you're online` : r.left ? `${r.left} change${r.left === 1 ? '' : 's'} still waiting: tap Save again in a moment` : 'Saved ✓ everything is in the cloud, and the latest is loaded'); x.disabled = false; x.querySelector('span').textContent = 'Save'; render(); }); return; }
   if (x.dataset.mvbtn !== undefined) { const i = x.nextElementSibling; i.hidden = false; i.focus(); i.showPicker?.(); return; }
   if (x.dataset.wird) { toggleWird(dayView, +x.dataset.wird); render(); return; }
   if (x.dataset.tcans) { const [id, i] = x.dataset.tcans.split('|'), set = x.dataset.set, r = answerCard(id, +i), box = x.closest('.tc'); if (!r) return;
@@ -391,7 +402,7 @@ function renderAnaes() {
 }
 let bizBound = false;
 function renderBiz() {
-  const s = $('v-biz'), tab = location.hash.split('/')[1] === 'online' ? 'online' : 'fin', links = (D.settings.biz || {}).links || [];
+  const s = $('v-biz'), tab = ['online', 'fin'].includes(location.hash.split('/')[1]) ? location.hash.split('/')[1] : 'shop', links = (D.settings.biz || {}).links || [];
   if (!bizBound) { s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.bt) location.hash = 'biz/' + b.dataset.bt;
       if (b.dataset.badd !== undefined) { const u = s.querySelector('#bizUrl').value.trim(), n = s.querySelector('#bizNote').value.trim(); if (!u && !n) return; saveSettings({ biz: { ...(D.settings.biz || {}), links: [...links, { u, n, d: new Date().toISOString().slice(0, 10) }] } }); }
@@ -408,7 +419,7 @@ function renderBiz() {
     <h3>Videos, links and notes</h3>
     <div class="row"><input id="bizUrl" placeholder="Paste a video or web link" style="flex:2;min-width:200px"><input id="bizNote" placeholder="Note (optional)" style="flex:2;min-width:160px"><button class="pri" data-badd>Add</button></div>
     <div class="ed-list">${links.map((l, i) => `<div class="ed-li"><span>${l.u ? `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.u)}</a>` : ''}<span class="small mute">${esc(l.n || '')} · ${l.d}</span></span><button class="ghost" data-bdel="${i}" aria-label="Remove">✕</button></div>`).join('') || '<p class="mute small">Nothing saved yet.</p>'}</div></div>`;
-  s.innerHTML = `<div class="ed-body"><div class="ed-chips"><button class="chip g-humanities ${tab === 'fin' ? 'on' : ''}" data-bt="fin">Finance</button><button class="chip g-explore ${tab === 'online' ? 'on' : ''}" data-bt="online">Online business</button></div>${tab === 'fin' ? fin : online}</div>`;
+  s.innerHTML = `<div class="ed-body"><div class="ed-chips"><button class="chip g-reading ${tab === 'shop' ? 'on' : ''}" data-bt="shop">🛒 Shopping &amp; bills</button><button class="chip g-humanities ${tab === 'fin' ? 'on' : ''}" data-bt="fin">Finance</button><button class="chip g-explore ${tab === 'online' ? 'on' : ''}" data-bt="online">Online business</button></div>${tab === 'shop' ? `<div id="v-shop">${renderShop(D.settings, todayK())}</div>` : tab === 'fin' ? fin : online}</div>`;
 }
 let eduBound = false; const edu = { tab: 'all', day: 0, book: null };
 const EDU_TABS = [['all', 'All cards', 'medicine'], ['anaes', 'Anaesthesia', 'medicine'], ['icu', 'ICU', 'medicine'], ['mc', 'Curriculum', 'medicine'], ['read', "Today's reading", 'reading'],

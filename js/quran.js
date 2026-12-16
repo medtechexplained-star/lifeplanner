@@ -10,7 +10,7 @@ let QT = null, ENG = null, TAF = null, loading = null, QU = null;
 export const PRAYERS = [['Fajr', 'الفجر', '47,111,209'], ['Dhuhr', 'الظهر', '214,160,20'], ['Asr', 'العصر', '46,139,61'], ['Maghrib', 'المغرب', '217,101,27'], ['Isha', 'العشاء', '107,63,193']];
 const dayN = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 const qs = () => ({ pos: 0, log: {}, ...(D.settings.qunits || {}) });
-function keepU(patch) { D.settings.qunits = { ...qs(), ...patch }; saveSettings({ qunits: D.settings.qunits }); }
+function keepU(patch) { D.settings.qunits = { ...qs(), ...patch, v: 2 }; saveSettings({ qunits: D.settings.qunits }); }
 async function loadUnits() { if (!QU) QU = (await (await fetch('content/qunits.json')).json()).u; }
 // One continuous thread: the next unread unit always goes to the next open rak'ah. Missed rak'ahs pass their verses on.
 let PT = null; // date -> {Fajr:min,...}, supplied by the app
@@ -120,7 +120,7 @@ function salahHTML() {
   const date = dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
   const cards = PRAYERS.map(([en, ar, rgb], p) => `<div class="qu-pr" style="--c:${rgb}"><div class="qu-h"><b>${en}</b> <span>${ar}</span></div>${T.filter(x => x.p === p).map(x => slotHTML(x, off === 0)).join('')}</div>`).join('');
   return `<div class="qu"><div class="qu-top"><button data-qday="-1" aria-label="Previous day">◀</button><div><b>${date}</b><div class="small mute">${read} of 10 read · one continuous thread through ${QU.length} units (≈ ${Math.round(QU.length / 10)} days)</div></div><button data-qday="1" aria-label="Next day">▶</button></div>${off ? '<p class="small"><button class="ghost" data-qday="0">Back to today</button></p>' : ''}${advBox()}${cards}
-  <p class="small mute">Units are about 3 verses, never shorter than three short verses and never crossing a ruku'. A rak'ah you miss passes its verses to the next one. Light shade = rak'ah 1, dark = rak'ah 2.</p></div>`;
+  <p class="small mute">Each rak'ah is exactly 3 verses, never crossing a surah; at the end of a surah the last rak'ah repeats a verse or two so it is still 3. A rak'ah you miss passes its verses to the next one. Light shade = rak'ah 1, dark = rak'ah 2.</p></div>`;
 }
 
 export function bindQuran(el, rerender) {
@@ -157,13 +157,13 @@ export function prayerVerses(date, name, open) {
   const p = PN[name]; if (p == null || !QU || !QT) return '';
   const T = threadFor(date).filter(x => x.p === p), [en, , rgb] = PRAYERS[p], isT = dayN(date) === dayN(new Date());
   let wird = '';
-  if (p === 0 && WIRD) { let v = 0; try { v = JSON.parse(localStorage.getItem('wird') || '{}')[ymd(date)] || 0; } catch (e) {}
+  if (p === 0 && WIRD) { let v = 0; try { v = (D.settings.wird || {})[ymd(date)] ?? JSON.parse(localStorage.getItem('wird') || '{}')[ymd(date)] ?? 0; } catch (e) {}
     wird = WIRD.r.map((r, k) => `<div class="qu-u wd"><div class="qu-meta"><span>${esc(r.n)}</span><button data-wird="${k}" class="${v & (1 << k) ? 'on' : 'pri'}">${v & (1 << k) ? '✓ Read' : 'Mark read'}</button></div><div class="qu-t">${r.t}</div></div>`).join(''); }
   return `<details class="tdx" data-tdk="${en}" data-grp="prayer" style="--c:${rgb}"${(window.TDO?.[en] ?? open) ? ' open' : ''}><summary class="${T.every(x => x.st === 'read') ? 'vdone' : ''}">${T.map(slotSum).join(' · ')}${p === 0 ? ' · الورد' : ''}</summary>${T.map(x => slotHTML(x, isT)).join('')}${wird}</details>`;
 }
 export function quranDaySummary(date) { if (!QU) return ''; return `${threadFor(date).filter(x => x.st === 'read').length} of 10 rak'ah units read today`; }
 export function quranAdvanceBox() { return QU ? advBox() : ''; }
-export function toggleWird(date, k) { let D2 = {}; try { D2 = JSON.parse(localStorage.getItem('wird') || '{}'); } catch (e) {} const key = ymd(date); D2[key] = (D2[key] || 0) ^ (1 << k); localStorage.setItem('wird', JSON.stringify(D2)); }
+export function toggleWird(date, k) { const key = ymd(date); let v = (D.settings.wird || {})[key]; if (v == null) { try { v = JSON.parse(localStorage.getItem('wird') || '{}')[key] || 0; } catch (e) { v = 0; } } const W = { ...(D.settings.wird || {}), [key]: v ^ (1 << k) }; D.settings.wird = W; saveSettings({ wird: W }); }
 // shared clicks (Today sheet and the Prayer verses tab)
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;

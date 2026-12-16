@@ -251,3 +251,10 @@ li.k-pcards .nm{color:#1d4ed8}
 .meal-add{margin-top:4px}.meal-add summary{cursor:pointer}.meal-add .chip{min-height:32px;padding:2px 10px;margin:3px 4px 0 0;border-radius:999px;font-size:13px}
 #v-shop .card+.card{margin-top:14px}
 .ed{padding-bottom:72px}
+
+/* v48 selection area, Save button */
+.selbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.selc{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--sf);color:inherit;font-size:14px}
+.selc.on{border-color:var(--teal);background:var(--tealS);color:var(--teal);font-weight:600}.sel-b{font-style:normal;font-size:17px;line-height:1}
+#nav .navsave{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--nav);border:0;background:none;color:var(--teal);font-size:12px;font-weight:700;padding:0;min-height:0}
+#nav .navsave i{font-style:normal;font-size:20px;line-height:1}
+@media (min-width:900px){#nav .navsave{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;height:46px;padding:0 14px;border-radius:12px;font-size:16px}}

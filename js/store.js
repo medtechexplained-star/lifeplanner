@@ -184,6 +184,10 @@ function realtime() {
 }
 
 // ---------- start ----------
+// Save button: upload everything waiting, then pull the latest from the cloud. -> {left, online}
+export async function saveNow() { if (DEMO) return { left: 0, online: true, demo: true }; if (!navigator.onLine || !D.user) return { left: D.pending, online: false };
+  for (let i = 0; i < 3; i++) { await flush(); D.pending = (await idb.all().catch(() => [])).length; if (!D.pending) break; await new Promise(r => setTimeout(r, 800)); }
+  try { await loadAll(); } catch (e) {} emit(); return { left: D.pending, online: true }; }
 export async function start(log = () => {}) {
   const snap = await idb.get('snap').catch(() => null);
   if (snap) Object.assign(D, snap, { online: navigator.onLine });
