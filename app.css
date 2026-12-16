@@ -275,3 +275,12 @@ body.trailon main{padding-left:70px}
 #v-today ol.tl > li{scroll-margin-top:80px;box-shadow:inset 7px 0 0 var(--rc,transparent);background-image:linear-gradient(var(--rt,transparent),var(--rt,transparent))}
 @media (min-width:700px){.trail{left:216px;top:16px;bottom:16px}body.trailon main{padding-left:96px}}
 @media (max-width:699px){.trail{width:46px;padding:5px 3px}.trail button{width:38px;min-height:36px;font-size:9px}.trail button b{font-size:10px}.trail button span{max-width:36px}body.trailon main{padding-left:54px}}
+
+/* Today: prayer-zone panel (v56) */
+.trail{bottom:auto;max-height:calc(100vh - var(--nav) - 90px);justify-content:flex-start}
+.trail button{min-height:58px;gap:1px}
+.trail button i{font-style:normal;font-size:15px;line-height:1}
+.trail button b{font-size:10.5px}
+#v-today ol.tl > li.zstart{margin-top:14px}
+#v-today ol.tl > li.zstart::before{content:var(--zlabel);grid-column:1/-1;display:block;width:max-content;margin:0 0 6px;padding:2px 10px;border-radius:7px;background:var(--rc);color:#fff;font-weight:700;font-size:13px;letter-spacing:.3px}
+@media (max-width:699px){.trail button{min-height:54px}.trail button b{font-size:9px}}

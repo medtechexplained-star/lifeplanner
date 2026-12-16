@@ -117,7 +117,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v55', WEB_AT = '16 Dec 2026, 23:45'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v56', WEB_AT = '17 Dec 2026, 00:05'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -606,23 +606,31 @@ const TR_SEQ = ['#2563eb', '#d97706', '#16a34a', '#9333ea', '#db2777', '#0891b2'
 const TR_COL = { prayer: '#0f8a6d', cards: '#7c3aed', meals: '#d97706', work: '#2563eb', other: '#64748b' };
 function buildTodayRail() {
   const sec = $('v-today'); if (!sec) return;
-  let nav = $('trail'); if (!nav) { nav = document.createElement('nav'); nav.id = 'trail'; nav.className = 'trail'; nav.setAttribute('aria-label', 'Sessions'); document.body.appendChild(nav);
+  let nav = $('trail'); if (!nav) { nav = document.createElement('nav'); nav.id = 'trail'; nav.className = 'trail'; nav.setAttribute('aria-label', 'Prayer zones'); document.body.appendChild(nav);
     nav.addEventListener('click', e => { const b = e.target.closest('button[data-ti]'); if (!b) return; const li = document.getElementById(b.dataset.ti); if (li) { try { li.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) { li.scrollIntoView(); } } }); }
   const rows = [...sec.querySelectorAll('ol.tl > li')];
   const on = view === 'today' && rows.length > 0; nav.hidden = !on; document.body.classList.toggle('trailon', on); if (!on) return;
-  const keep = nav.scrollTop;
-  nav.innerHTML = rows.map((li, i) => { li.id = 'tl-' + i;
-    const t = (li.querySelector('.t')?.childNodes[0]?.textContent || '').trim().slice(0, 5);
-    const nm = (li.querySelector('.nm')?.textContent || '').replace(/[▸▾]/g, '').trim();
-    const c = TR_SEQ[i % TR_SEQ.length];
-    li.style.setProperty('--rc', c); const n = parseInt(c.slice(1), 16), tint = `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},.2)`; li.style.setProperty('--rt', `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},.06)`);
-    const short = nm.replace(/^(R1 \+ R2 verses · before |Cards after )/, (m) => m.startsWith('R1') ? 'V·' : 'C·').slice(0, 7);
-    return `<button type="button" data-ti="tl-${i}" style="--rc:${c};--rl:${tint}" class="${li.classList.contains('done') ? 'dn' : ''}" title="${esc(t + ' ' + nm)}"><b>${esc(t || '·')}</b><span>${esc(short)}</span></button>`; }).join('');
-  nav.scrollTop = keep; spyToday();
+  // zones: Wake (start of day) → Fajr → Dhuhr → Asr → Maghrib → Isha. A zone starts at the verses before its prayer (or the prayer itself).
+  const PR = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'], ZC = { Wake: '#64748b', Fajr: '#2563eb', Dhuhr: '#d97706', Asr: '#16a34a', Maghrib: '#db2777', Isha: '#7c3aed' }, ZI = { Wake: '⏰', Fajr: '🌅', Dhuhr: '☀️', Asr: '🌤', Maghrib: '🌇', Isha: '🌙' };
+  const zones = []; let cur = null;
+  rows.forEach((li, i) => { li.id = 'tl-' + i;
+    const nm = (li.querySelector('.nm')?.textContent || '').replace(/[▸▾]/g, '').trim(), t = (li.querySelector('.t')?.childNodes[0]?.textContent || '').trim().slice(0, 5);
+    const p = PR.find(x => new RegExp('before ' + x + '\\b').test(nm) || (li.dataset.g === 'prayer' && new RegExp('^\\W*' + x + '\\b').test(nm.replace(/^[^A-Za-z]+/, ''))));
+    if (p && (!cur || cur.name !== p)) { cur = { name: p, first: li.id, time: '', rows: [] }; zones.push(cur); }
+    if (!cur) { cur = { name: 'Wake', first: li.id, time: t, rows: [] }; zones.push(cur); }
+    if (p && li.dataset.g === 'prayer' && !/before/.test(nm)) cur.time = t;
+    if (!cur.time && cur.name !== 'Wake' && p) cur.time = t;
+    cur.rows.push(li); });
+  zones.forEach(z => { const c = ZC[z.name], n = parseInt(c.slice(1), 16), rgb = `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`;
+    z.rows.forEach(li => { li.dataset.zone = z.first; li.style.setProperty('--rc', c); li.style.setProperty('--rt', `rgba(${rgb},.07)`); });
+    z.rows[0].classList.add('zstart'); z.rows[0].style.setProperty('--zlabel', `"${z.name.toUpperCase()}${z.time ? ' · ' + z.time : ''}"`); z.tint = `rgba(${rgb},.2)`; z.c = c; });
+  const done = z => z.rows.every(li => li.classList.contains('done') || li.classList.contains('skip'));
+  nav.innerHTML = zones.map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="${done(z) ? 'dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}</span></button>`).join('');
+  spyToday();
 }
 function spyToday() {
   const nav = $('trail'); if (!nav || nav.hidden) return; const btns = [...nav.querySelectorAll('button[data-ti]')]; let cur = null, first = null;
-  for (const b of btns) { const li = document.getElementById(b.dataset.ti); if (!li) continue; const r = li.getBoundingClientRect(); if (!r.height) continue; if (!first) first = b; if (r.top <= 120) cur = b; }
+  for (const b of btns) { const li = document.getElementById(b.dataset.ti); if (!li) continue; const r = li.getBoundingClientRect(); if (!r.height) continue; if (!first) first = b; if (r.top <= Math.min(160, innerHeight * .3)) cur = b; }
   cur = cur || first; btns.forEach(b => b.classList.toggle('spy', b === cur));
   if (cur) { const br = cur.getBoundingClientRect(), nr = nav.getBoundingClientRect(); if (br.top < nr.top + 4 || br.bottom > nr.bottom - 4) nav.scrollTop += br.top - nr.top - nr.height / 2; }
 }
