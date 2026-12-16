@@ -84,7 +84,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v40', WEB_AT = '16 Dec 2026, 15:30'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v41', WEB_AT = '16 Dec 2026, 16:45'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -118,6 +118,9 @@ async function drainOverlay() {
   for (const [ev, id] of q) { try { ovApply(ev, id); } catch (e) { console.warn('overlay event', id, e); } }
   try { localStorage.setItem(OVQ, '[]'); } catch (e) {} render(); }
 setInterval(drainOverlay, 5000);
+// Tapping a pop-up opens the app at its screen (Android calls this; also on a cold start via takePending)
+window.openSession = route => { const r = String(route || '').split(/[|/#]/)[0]; if (VIEWS.includes(r)) location.hash = '#' + r; };
+setTimeout(() => { try { const p = window.Android?.takePending?.(); if (p) window.openSession(p); } catch (e) {} }, 1500);
 function ovApply(ev, id) { const [t, a, b2, c] = id.split('|'); if (t === 'x') return;
   if (t === 'q') { const it = getCard(a); if (!it || answeredOn(a, todayK())) return; const pick = c != null && c !== '' ? +c : it.correct; const r = answerCard(a, pick); const set = String(b2 || '').replace(/~/g, '|'), CS = D.settings.cardSets || {};
     if (CS[set]) { D.settings.cardSets = { ...CS, [set]: { ...CS[set], ans: { ...CS[set].ans, [a]: { i: pick, ok: !!r?.ok } } } }; saveSettings({ cardSets: D.settings.cardSets }); } return; }
@@ -145,17 +148,19 @@ function revCards(k, b) { // the session's own card set (same as the Today sheet
     set = { ids: cs.map(c => String(c.id)), ans: {} }; D.settings.cardSets = { ...CS, [key]: set }; saveSettings({ cardSets: D.settings.cardSets }); }
   const its = set.ids.map(getCard).filter(it => it && !set.ans[it.id] && !answeredOn(it.id, k));
   if (!its.length && set.ids.some(id => !getCard(id))) { if (!ovAsked) { ovAsked = true; cardsReady().then(ok => ok && scheduleOverlays(true)); } return null; }
-  return its.map((it, i) => ({ id: `q|${it.id}|${key.replace(/\|/g, '~')}`, kind: 'study', title: `${iconFor(b)} ${hm(b.s)} · ${b.title} · card ${i + 1}/${its.length}`,
-    body: `${plainTxt(it.front)}\n\n${it.options.map((o, j) => 'ABCD'[j] + '. ' + o).join('\n')}\n\nThink first, then tap “? Meaning” for the answer.\n✓ Done = I got it right · Next › = not this time.`,
-    rtl: false, meaning: `Answer ${'ABCD'[it.correct]}: ${it.options[it.correct]}\n\n${plainTxt(it.back)}\n\n${plainTxt(it.explanation)}` }));
+  return its.map((it, i) => ({ id: `q|${it.id}|${key.replace(/\|/g, '~')}`, kind: 'mcq', open: 'today', title: `${iconFor(b)} ${hm(b.s)} · ${b.title} · card ${i + 1}/${its.length}`,
+    body: plainTxt(it.front), options: it.options.map(plainTxt), correct: it.correct, hints: [it.meta?.h1, it.meta?.h2, it.meta?.h3].filter(Boolean).map(plainTxt),
+    levels: [it.back, it.explanation, it.body].map(plainTxt), rtl: false,
+    meaning: `Answer ${'ABCD'[it.correct]}: ${it.options[it.correct]}\n\n${plainTxt(it.back)}\n\n${plainTxt(it.explanation)}` })); // meaning kept for the old Android app
 }
 function scheduleOverlays(force) {
   if (!window.Android?.overlaySchedule) return;
   const out = [...testQueue.filter(x => x.at > Date.now())], now = Date.now();
   for (const off of [0, 1]) {
     const d = addDays(new Date(new Date().setHours(0, 0, 0, 0)), off), k = ymd(d), day = dayPlan(d), P = day.prayers;
-    PRN.forEach((n, p) => { const cards = overlayVerseCards(d, p); if (!prayed(k).includes(n)) cards.unshift({ id: `p|${n}|${k}`, kind: 'task', title: `🕌 ${n} · ${hm(P[n])}`, body: `Time for ${n}. Your two rak'ah units follow: swipe Next ›.`, rtl: false, meaning: null });
-      if (cards.length) out.push({ at: at(d, P[n]) + 60000, cards }); });
+    PRN.forEach((n, p) => { // verses: own pop-up 10 min before the prayer; the prayer: its own pop-up at prayer time
+      const vc = overlayVerseCards(d, p).map(c => ({ ...c, open: 'today' })); if (vc.length) out.push({ at: at(d, P[n]) - 600000, cards: vc });
+      if (!prayed(k).includes(n)) out.push({ at: at(d, P[n]) + 60000, cards: [{ id: `p|${n}|${k}`, kind: 'task', open: 'today', title: `🕌 ${n} · ${hm(P[n])}`, body: `Time for ${n}.`, rtl: false, meaning: null }] }); });
     day.items.forEach(b => { if (!feeKind(b) && !/revision|quran/i.test(b.title)) return; if (slotStatus(k, b) === 'done') return;
       const rc = /revision/i.test(b.title) ? revCards(k, b) : null;
       if (rc && rc.length) { out.push({ at: at(d, b.s), cards: [...rc, { id: `t|${b.tid}|${b.s}|${b.e - b.s}`, kind: 'task', title: `${iconFor(b)} ${hm(b.s)} · ${b.title}`, body: 'All cards for this session answered? ✓ Done ticks the session.', rtl: false, meaning: null }] }); return; }
