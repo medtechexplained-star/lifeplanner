@@ -85,7 +85,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v45', WEB_AT = '16 Dec 2026, 14:55'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v46', WEB_AT = '16 Dec 2026, 15:45'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -123,7 +123,7 @@ setInterval(drainOverlay, 5000);
 window.openSession = route => { const r = String(route || '').split(/[|/#]/)[0]; if (VIEWS.includes(r)) location.hash = '#' + r; };
 setTimeout(() => { try { const p = window.Android?.takePending?.(); if (p) window.openSession(p); } catch (e) {} }, 1500);
 function ovApply(ev, id) { const [t, a, b2, c] = id.split('|'); if (t === 'x') return;
-  if (t === 'q') { const it = getCard(a); if (!it || answeredOn(a, todayK())) return; const pick = c != null && c !== '' ? +c : it.correct; const r = answerCard(a, pick); const set = String(b2 || '').replace(/~/g, '|'), CS = D.settings.cardSets || {};
+  if (t === 'q') { const it = getCard(a); if (!it || answeredOn(a, todayK())) return; const pick = c != null && c !== '' ? +c : it.correct; const r = answerCard(a, pick, 'popup'); const set = String(b2 || '').replace(/~/g, '|'), CS = D.settings.cardSets || {};
     if (CS[set]) { D.settings.cardSets = { ...CS, [set]: { ...CS[set], ans: { ...CS[set].ans, [a]: { i: pick, ok: !!r?.ok } } } }; saveSettings({ cardSets: D.settings.cardSets }); } return; }
   if (t === 'p') { const pk = { ...(D.settings.prayed || {}) }, L = new Set(pk[b2] || []); L.add(a); pk[b2] = [...L]; D.settings.prayed = pk; saveSettings({ prayed: pk }); }
   if (t === 'v') { overlayMark(+a, +b2); }

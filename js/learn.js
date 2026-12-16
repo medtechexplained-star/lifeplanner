@@ -92,12 +92,13 @@ async function load() {
     const keys = Object.fromEntries(D.sources.filter(s => s.kind === 'deck').map(s => [s.id, s.meta?.key]));
     const data = [];
     for (let f = 0; ; f += 1000) { // Supabase returns at most 1000 rows per request
-      const r = await sb.from('content_items').select('id,source_id,seq,topic,front,options,correct,back,explanation,body,meta').in('source_id', Object.keys(keys)).not('options', 'is', null).order('source_id').order('seq').range(f, f + 999);
+      const r = await sb.from('content_items').select('id,source_id,seq,ext_key,topic,front,options,correct,back,explanation,body,meta').in('source_id', Object.keys(keys)).not('options', 'is', null).order('source_id').order('seq').range(f, f + 999);
       if (r.error) throw r.error; data.push(...r.data); if (r.data.length < 1000) break; }
     ITEMS = data.map(x => ({ ...x, deck: keys[x.source_id] })).filter(x => DECKN[x.deck]);
     const pr = [];
     for (let f = 0; ; f += 1000) { const r = await sb.from('progress').select('item_id,status,seen_count,last_seen,next_due,ease,interval_days,last_grade').order('item_id').range(f, f + 999); if (r.error) break; pr.push(...r.data); if (r.data.length < 1000) break; }
     PROG = Object.fromEntries((pr || []).map(p => [p.item_id, p]));
+    LOG = []; for (let f = 0; ; f += 1000) { const r = await sb.from('answer_log').select('item_id,picked,correct,ok,src,at').order('at').range(f, f + 999); if (r.error) break; LOG.push(...r.data); if (r.data.length < 1000) break; }
   }
   ITEMS.forEach(it => { it.chap = chapterOf(it); mix(it); });
   if (ITEMS.some(x => x.deck === 'mc')) { const X = await mcIndex(), N = X.names || {}, so = Object.keys(N.subjects || {});
@@ -111,10 +112,45 @@ function mix(it) { // stable shuffle per card so the right answer isn't always i
   for (let i = idx.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
   const opts = idx.map(i => it.options[i]); it.correct = idx.indexOf(it.correct); it.options = opts;
 }
-function grade(item, ok) {
+// ---- Answer log: every attempt, kept for the copyable report (answer_log table, private to you)
+let LOG = [];
+function logAnswer(item, ok, picked, src) { const row = { id: crypto.randomUUID ? crypto.randomUUID() : 'x' + Date.now() + Math.random(), item_id: String(item.id), picked: picked ?? null, correct: item.correct, ok, src: src || 'education', at: new Date().toISOString() };
+  LOG.push(row); if (!DEMO) put('answer_log', row, 'id'); }
+const optTxt = (it, i) => i == null || !it.options ? '?' : plain(String(it.options[i] ?? '?'));
+// scope: 'all' | 'deck:chap'
+export function answerReport(scope = 'all') {
+  const byId = Object.fromEntries((ITEMS || []).map(x => [String(x.id), x])), per = {};
+  for (const r of LOG) { const it = byId[r.item_id]; if (!it) continue; if (scope !== 'all' && `${it.deck}:${it.chap}` !== scope) continue; (per[r.item_id] ||= { it, rows: [] }).rows.push(r); }
+  const chName = (dk, k) => ((CHAPTERS[dk] || []).find(c => c[0] === k) || [k, k])[1];
+  const cards = Object.values(per).map(c => { const n = c.rows.length, w = c.rows.filter(r => !r.ok).length; return { ...c, n, w, first: c.rows[0].ok, last: c.rows[n - 1].ok }; });
+  const tot = cards.reduce((a, c) => a + c.n, 0), wr = cards.reduce((a, c) => a + c.w, 0), pct = x => tot ? Math.round(100 * x) : 0;
+  const groups = {}; cards.forEach(c => { const g = `${DECKN[c.it.deck]} › ${chName(c.it.deck, c.it.chap)}`; (groups[g] ||= []).push(c); });
+  const d = s => s ? new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+  let t = `LIFEPLANNER ANSWER REPORT · ${scope === 'all' ? 'all chapters' : 'one chapter'} · made ${new Date().toLocaleString('en-GB')}\n`;
+  t += `Attempts: ${tot} · wrong: ${wr} (${tot ? Math.round(100 * wr / tot) : 0}%) · different cards: ${cards.length} · cards ever answered wrong: ${cards.filter(c => c.w).length} · wrong first time: ${cards.filter(c => !c.first).length} · still wrong last time: ${cards.filter(c => !c.last).length}\n`;
+  t += `Note: answers from before ${d(LOG.find(r => r.src !== 'before-log')?.at) || 'today'} were only partly recorded (latest result per card).\n\n== BY CHAPTER (weakest first) ==\n`;
+  const gs = Object.entries(groups).map(([g, cs]) => { const n = cs.reduce((a, c) => a + c.n, 0), w = cs.reduce((a, c) => a + c.w, 0); return { g, cs, n, w, acc: n ? Math.round(100 * (n - w) / n) : 0 }; }).sort((a, b) => a.acc - b.acc || b.w - a.w);
+  gs.forEach(x => { t += `- ${x.g}: ${x.acc}% right · ${x.n} attempts · ${x.w} wrong · ${x.cs.filter(c => c.w).length} of ${x.cs.length} cards missed at least once\n`; });
+  const topics = {}; cards.forEach(c => { const k = c.it.topic || '(no topic)'; const o = (topics[k] ||= { n: 0, w: 0 }); o.n += c.n; o.w += c.w; });
+  const weakT = Object.entries(topics).filter(([, o]) => o.w).sort((a, b) => b[1].w / b[1].n - a[1].w / a[1].n || b[1].w - a[1].w).slice(0, 25);
+  if (weakT.length) { t += `\n== WEAKEST TOPICS (by % wrong) ==\n`; weakT.forEach(([k, o]) => { t += `- ${k}: ${o.w}/${o.n} wrong\n`; }); }
+  t += `\n== EVERY CARD ANSWERED WRONG AT LEAST ONCE ==\n`;
+  gs.forEach(x => { const bad = x.cs.filter(c => c.w).sort((a, b) => b.w - a.w); if (!bad.length) return; t += `\n### ${x.g}\n`;
+    bad.forEach(c => { const it = c.it; t += `\n[${it.ext_key || it.id}]${it.topic ? ' topic ' + it.topic : ''}${it.meta?.level ? ' · level ' + it.meta.level : ''}\nQ: ${plain(it.front)}\nCorrect: ${optTxt(it, it.correct)}\n`;
+      t += `Attempts ${c.n} · wrong ${c.w} · first time ${c.first ? 'right' : 'WRONG'} · last time ${c.last ? 'right' : 'WRONG'}\n`;
+      t += `History: ${c.rows.map(r => `${d(r.at)} ${r.ok ? '✓' : '✗' + (r.picked != null ? ' (chose: ' + optTxt(it, r.picked) + ')' : '')}`).join(' → ')}\n`;
+      if (it.back) t += `Key point: ${plain(it.back)}\n`; }); });
+  const ok1 = cards.filter(c => !c.w); if (ok1.length) t += `\n== RIGHT EVERY TIME: ${ok1.length} cards ==\n${ok1.map(c => `${c.it.ext_key || c.it.id}`).join(', ')}\n`;
+  t += `\nPlease use this to build a focused teaching session on my weakest chapters and topics, explaining why my wrong choices were wrong.\n`;
+  return { text: t, tot, wr, cards: cards.length, missed: cards.filter(c => c.w).length };
+}
+async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) {} const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok; }
+export function reportStats(dk, k) { const ids = new Set((ITEMS || []).filter(x => x.deck === dk && x.chap === k).map(x => String(x.id))); let n = 0, w = 0; LOG.forEach(r => { if (ids.has(r.item_id)) { n++; if (!r.ok) w++; } }); return { n, w }; }
+function grade(item, ok, picked, src) {
+  logAnswer(item, ok, picked, src);
   const p = PROG[item.id] || { ease: 2.5, interval_days: 0, seen_count: 0 };
   let ease = p.ease || 2.5, iv = p.interval_days || 0;
-  if (ok) iv = iv >= 1 ? Math.min(60, Math.round(iv * ease)) : 3; // first correct answer: back in 3 days else { iv = 0.007; ease = Math.max(1.3, +(ease - 0.2).toFixed(2)); }
+  if (ok) iv = iv >= 1 ? Math.min(60, Math.round(iv * ease)) : 3; /* first correct answer: back in 3 days */ else { iv = 0.007; ease = Math.max(1.3, +(ease - 0.2).toFixed(2)); }
   const row = { item_id: item.id, status: ok ? 'learning' : 'again', seen_count: (p.seen_count || 0) + 1, last_seen: new Date().toISOString(), next_due: new Date(Date.now() + iv * 864e5).toISOString(), ease, interval_days: iv, last_grade: ok ? 'got' : 'missed' };
   PROG[item.id] = row; if (!DEMO) put('progress', row, 'user_id,item_id');
 }
@@ -135,13 +171,13 @@ function home() {
     const ci = ITEMS.filter(x => x.deck === dk && x.chap === k), cc = counts(ci);
     const plan = exp ? `<span class="small"><b>${cc.total}/${exp}</b> cards in app${cc.total > exp ? ` (+${cc.total - exp} extra)` : ''} · <b>${cc.known}</b> learnt by you · ${Math.max(0, exp - cc.total)} still to be added</span>` : '';
     return `<div class="ed-ch"><div class="ed-cn"><b>${esc(n)}</b>${plan}<span class="small mute">${cc.total ? `${cc.known} learnt · ${cc.again + cc.due} to review · ${cc.new} new` : 'No cards yet'}</span>
-      <div class="ed-bar"><i style="width:${cc.pct}%"></i><em style="width:${cc.total ? Math.round(100 * (cc.again + cc.due) / cc.total) : 0}%"></em></div></div>
-      <div class="ed-ca">${cc.total ? `<button data-go="study|${dk}|${k}">Study</button><button class="ghost" data-go="browse|${dk}|${k}">Browse</button>` : ''}</div></div>`;
+      <div class="ed-bar"><i style="width:${cc.pct}%"></i><em style="width:${cc.total ? Math.round(100 * (cc.again + cc.due) / cc.total) : 0}%"></em></div>${(() => { const rs = reportStats(dk, k); return rs.n ? `<span class="small">Answered ${rs.n}× · <b class="${rs.w ? 'late' : ''}">${rs.w} wrong</b> · ${Math.round(100 * (rs.n - rs.w) / rs.n)}% right</span>` : ''; })()}</div>
+      <div class="ed-ca">${cc.total ? `<button data-go="study|${dk}|${k}">Study</button>${reportStats(dk, k).n ? `<button class="ghost" data-rep="${dk}:${k}" title="Copy this chapter's answer report">📋 Report</button>` : ''}<button class="ghost" data-go="browse|${dk}|${k}">Browse</button>` : ''}</div></div>`;
   }).join('')).join('');
   return `<div class="ed">${planPanel()}
     <div class="card ed-top">${donut(c.pct)}<div><div class="ed-big">${c.known} of ${c.total} cards learnt</div>
       <div class="small mute">${c.due + c.again} to review · ${c.new} new</div>
-      <div class="row" style="margin-top:10px"><button class="pri" data-go="study|${S.deck}|">Study due &amp; new</button><button data-go="random|${S.deck}|">Random 10</button><button class="ghost" data-go="browse|${S.deck}|">All cards</button></div></div></div>
+      <div class="row" style="margin-top:10px"><button class="pri" data-go="study|${S.deck}|">Study due &amp; new</button><button data-go="random|${S.deck}|">Random 10</button><button class="ghost" data-go="browse|${S.deck}|">All cards</button><button class="ghost" data-rep="all">📋 Full answer report</button></div><div class="small mute" style="margin-top:6px">${(() => { const R = answerReport('all'); return `${R.tot} answers logged · ${R.wr} wrong · ${R.missed} cards to work on`; })()}</div></div></div>
     ${chapRows}
     <p class="small mute mc-note">Green = learnt, amber = to review. Cards come from your Clauder folder: 11 Education Sources › Medicine Cards (one txt per card). ${esc(NOTE)}</p></div>`;
 }
@@ -227,7 +263,8 @@ export function bindCards(el, rerender) {
     if (b.dataset.open) { S.open = b.dataset.open; window.scrollTo(0, 0); return rerender(); }
     if (b.dataset.close !== undefined) { S.open = null; return rerender(); }
     if (b.dataset.retry) { S.screen = 'study'; S.list = [ITEMS.find(x => x.id === b.dataset.retry)]; S.idx = 0; S.picked = null; S.level = 0; return rerender(); }
-    if (b.dataset.mo !== undefined && it && S.picked === null && S.screen === 'study') { S.picked = +b.dataset.mo; S.level = 1; grade(it, S.picked === it.correct); return rerender(); }
+    if (b.dataset.mo !== undefined && it && S.picked === null && S.screen === 'study') { S.picked = +b.dataset.mo; S.level = 1; grade(it, S.picked === it.correct, S.picked, 'education'); return rerender(); }
+    if (b.dataset.rep) { const R = answerReport(b.dataset.rep); copyText(R.text).then(ok => { b.textContent = ok ? `✓ Copied (${R.tot} answers, ${R.missed} weak cards)` : 'Copy failed'; setTimeout(() => { b.textContent = b.dataset.rep === 'all' ? '📋 Full answer report' : '📋 Report'; }, 3500); }); return; }
     if (b.dataset.ml) { S.level = +b.dataset.ml; return rerender(); }
     if (b.dataset.mnext !== undefined) { S.idx++; S.picked = null; S.level = 0; window.scrollTo(0, 0); return rerender(); }
     if (b.dataset.gen) { if (DEMO) return alert('Demo mode'); const [dk, ch] = b.dataset.gen.split('|'); S.busy = b.dataset.gen; rerender();
@@ -277,7 +314,7 @@ export function todayCards(deck, n = 3, skip = []) { // Today/pop-up sessions: a
   for (const x of due.slice(1)) if (out.length < n) out.push(x);
   return out.slice(0, n); }
 export const getCard = id => ITEMS?.find(x => String(x.id) === String(id));
-export function answerCard(id, idx) { const it = ITEMS?.find(x => String(x.id) === String(id)); if (!it) return null; const ok = idx === it.correct; grade(it, ok); return { ok, it }; }
+export function answerCard(id, idx, src = 'today') { const it = ITEMS?.find(x => String(x.id) === String(id)); if (!it) return null; const ok = idx === it.correct; grade(it, ok, idx, src); return { ok, it }; }
 export function cardInline(it, set, picked) {
   const done = picked != null;
   const col = window.TDO?.['q' + it.id] === true;
