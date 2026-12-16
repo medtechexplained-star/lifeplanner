@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perioperative templates · LifePlanner</title>
+<style>
+:root{--bg:#f6f7f8;--sf:#fff;--ink:#1d2329;--mute:#66707a;--line:#dde2e6;--teal:#0f766e;--amber:#b45309;--green:#15803d}
+@media (prefers-color-scheme:dark){:root{--bg:#121619;--sf:#1b2125;--ink:#e7ecef;--mute:#9aa5ad;--line:#2c353b;--teal:#2dd4bf;--amber:#f59e0b;--green:#4ade80}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);background:var(--sf);padding:10px;overflow:auto}
+aside h1{font-size:16px;margin:4px 6px 10px}
+.item{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;color:inherit;padding:8px 10px;border-radius:8px;cursor:pointer;font:inherit}
+.item:hover{background:var(--bg)}.item.on{border-color:var(--teal);background:var(--bg)}
+.item b{display:block;font-weight:600}.badge{font-size:12px;padding:1px 8px;border-radius:10px;display:inline-block;margin-top:2px}
+.b-done{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.b-draft{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
+.b-later{background:var(--bg);color:var(--mute)}
+main{padding:16px 22px;max-width:980px;overflow:auto}
+main h2{margin:0 0 4px}.src{color:var(--mute);font-size:13px;margin-bottom:12px}
+.doc table{border-collapse:collapse;margin:8px 0;font-size:14px;width:100%}.doc th,.doc td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.doc th{background:var(--bg)}.doc ul{padding-left:20px;margin:4px 0}.doc li{margin:3px 0}
+.conf{background:color-mix(in srgb,var(--amber) 22%,transparent);border-radius:4px;padding:0 3px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button.b{border:1px solid var(--line);background:var(--sf);color:inherit;border-radius:8px;padding:6px 14px;font:inherit;cursor:pointer}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+textarea{width:100%;min-height:55vh;font:13px/1.45 ui-monospace,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--sf);color:inherit}
+select{font:inherit;padding:4px;border-radius:6px;border:1px solid var(--line);background:var(--sf);color:inherit}
+.msg{color:var(--mute);font-size:13px}.empty{color:var(--mute);padding:30px}
+.menu{display:none}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}aside{display:none}aside.open{display:block;border-right:0;border-bottom:1px solid var(--line)}.menu{display:inline-block}main{padding:12px}}
+</style></head><body>
+<div class="wrap">
+<aside id="list"><h1>Perioperative templates</h1><div id="items" class="msg">Loading…</div></aside>
+<main id="view"><div class="empty">Choose a template on the left.</div></main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="claude-shim.js"></script>
+<script>
+(async () => {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[(confirm[^\]]*)\]/gi, '<span class="conf">[$1]</span>');
+  function md(t) { // small markdown: tables, bullets, headings, bold
+    const out = []; let list = 0, tbl = null;
+    const endList = () => { while (list) { out.push('</ul>'); list--; } };
+    const endTbl = () => { if (tbl) { out.push('<table>' + tbl.join('') + '</table>'); tbl = null; } };
+    for (const raw of String(t || '').split('\n')) {
+      const line = raw.replace(/\s+$/, '');
+      if (/^\s*\|/.test(line)) { endList(); const cells = line.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+        if (cells.every(c => /^-+$/.test(c))) continue; const tag = tbl ? 'td' : 'th'; (tbl ||= []).push('<tr>' + cells.map(c => `<${tag}>${inline(c)}</${tag}>`).join('') + '</tr>'); continue; }
+      endTbl();
+      const m = line.match(/^(\s*)- (.*)$/);
+      if (m) { const lvl = Math.floor(m[1].length / 2) + 1; while (list < lvl) { out.push('<ul>'); list++; } while (list > lvl) { out.push('</ul>'); list--; } out.push('<li>' + inline(m[2]) + '</li>'); continue; }
+      endList();
+      if (/^#{1,3} /.test(line)) { out.push('<h3>' + inline(line.replace(/^#+ /, '')) + '</h3>'); continue; }
+      if (line.trim()) out.push('<p>' + inline(line) + '</p>');
+    }
+    endList(); endTbl(); return out.join('');
+  }
+  const badge = st => { st = st || ''; const c = /^done/i.test(st) ? 'b-done' : /^draft|^next/i.test(st) ? 'b-draft' : 'b-later'; return `<span class="badge ${c}">${esc(st || '—')}</span>`; };
+
+  const db = await claude.use('db');
+  if (!db) { $('#items').textContent = 'Please sign in to LifePlanner first, then reopen this page.'; return; }
+  const col = db.collection('templates');
+  let docs = {}, sel = location.hash.slice(1) || null, editing = false;
+
+  function drawList() {
+    const idx = docs.index?.items || [];
+    const ids = [...idx.map(i => i.id), ...Object.keys(docs).filter(k => k !== 'index' && !idx.some(i => i.id === k))];
+    $('#items').innerHTML = ids.length ? ids.map(id => { const d = docs[id], i = idx.find(x => x.id === id) || {};
+      const title = d?.title || i.title || id, st = d?.status || i.status;
+      return `<button class="item ${id === sel ? 'on' : ''}" data-id="${esc(id)}"><b>${esc(title)}</b>${badge(d ? st : (i.status || 'not written yet'))}</button>`; }).join('')
+      : '<div class="msg">No templates yet. Ask Claude in an Anaesthesia chat to build one.</div>';
+  }
+  function drawView() {
+    const d = sel && docs[sel];
+    if (!sel) { $('#view').innerHTML = '<button class="b menu" data-menu>☰ Templates</button><div class="empty">Choose a template.</div>'; return; }
+    if (!d) { const i = (docs.index?.items || []).find(x => x.id === sel); $('#view').innerHTML = `<button class="b menu" data-menu>☰ Templates</button><h2>${esc(i?.title || sel)}</h2><div class="empty">Not written yet. Ask Claude to build it; it will appear here.</div>`; return; }
+    if (editing) {
+      $('#view').innerHTML = `<h2>${esc(d.title)}</h2><div class="bar"><label>Status <select id="st">
+        ${['done', 'draft — Mo to confirm', d.status].filter((v, i, a) => v && a.indexOf(v) === i).map(v => `<option ${v === d.status ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label></div>
+        <textarea id="tx">${esc(d.text)}</textarea><div class="bar"><button class="b pri" data-save>Save</button><button class="b" data-cancel>Cancel</button><span class="msg">Edits sync to all devices and to Claude.</span></div>`;
+      return;
+    }
+    $('#view').innerHTML = `<button class="b menu" data-menu>☰ Templates</button><h2>${esc(d.title)}</h2><div>${badge(d.status)}</div>
+      <div class="src">${esc(d.source || '')}${d.updated ? ' · updated ' + new Date(d.updated).toLocaleString('en-GB') : ''}</div>
+      <div class="bar"><button class="b" data-edit>Edit / confirm</button><button class="b" data-copy>Copy text</button><span class="msg" id="cmsg"></span></div>
+      <div class="doc">${md(d.text)}</div>`;
+  }
+  const draw = () => { drawList(); drawView(); };
+  col.onSnapshot(snap => { docs = {}; snap.docs.forEach(x => { docs[x.id] = x.data(); }); if (!editing) draw(); else drawList(); }, e => { $('#items').textContent = 'Could not load: ' + (e?.message || e); });
+
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.id) { sel = b.dataset.id; editing = false; history.replaceState(null, '', '#' + sel); $('#list').classList.remove('open'); draw(); window.scrollTo(0, 0); }
+    if (b.dataset.menu !== undefined) $('#list').classList.toggle('open');
+    if (b.dataset.edit !== undefined) { editing = true; drawView(); }
+    if (b.dataset.cancel !== undefined) { editing = false; drawView(); }
+    if (b.dataset.copy !== undefined) { try { await navigator.clipboard.writeText(docs[sel].title + '\n\n' + docs[sel].text); $('#cmsg').textContent = 'Copied'; } catch (_) { $('#cmsg').textContent = 'Copy failed'; } }
+    if (b.dataset.save !== undefined) {
+      const d = { ...docs[sel], text: $('#tx').value, status: $('#st').value, updated: Date.now(), editedBy: 'mo' };
+      await col.doc(sel).set(d);
+      if (docs.index?.items) { const idx = { ...docs.index, items: docs.index.items.map(i => i.id === sel ? { ...i, status: d.status } : i), updated: Date.now() }; await col.doc('index').set(idx); }
+      editing = false; draw();
+    }
+  });
+})();
+</script>
+</body></html>

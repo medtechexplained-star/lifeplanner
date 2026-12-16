@@ -33,7 +33,7 @@ dayView.setHours(0, 0, 0, 0);
 function route() {
   if (mode === 'signin') { show('signin'); return; }
   const h = location.hash.slice(1).split('/')[0]; if (h === 'books') { location.replace('#edu/read'); return; } if (h === 'shop') { location.replace('#biz/shop'); return; } view = VIEWS.includes(h) ? h : 'today';
-  if (location.hash.startsWith('#anaes/') && location.hash !== '#anaes/llp') { location.replace('#edu'); return; }
+  if (location.hash.startsWith('#anaes/') && !['#anaes/llp', '#anaes/tpl'].includes(location.hash)) { location.replace('#edu'); return; }
   show(view);
 }
 function show(v) {
@@ -116,7 +116,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v51', WEB_AT = '16 Dec 2026, 14:40'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v52', WEB_AT = '16 Dec 2026, 22:15'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -397,8 +397,10 @@ function renderBooksView() { const el = $('v-books'); if (!bBound) { bindBooks(e
 function renderAnaes() {
   const s = $('v-anaes');
   let bar = s.querySelector('.subtabs'); if (!bar) { bar = document.createElement('div'); bar.className = 'subtabs'; s.prepend(bar); }
-  bar.innerHTML = '<b style="align-self:center">LLP logbook</b><a class="small" href="llp/index.html" target="_blank" rel="noopener" style="margin-left:auto;align-self:center;white-space:nowrap">Open in own window ↗</a>';
-  frame(s, 'llp/index.html');
+  const tpl = location.hash === '#anaes/tpl', src = tpl ? 'llp/templates.html' : 'llp/index.html';
+  bar.innerHTML = `<button data-antab="llp" class="${tpl ? '' : 'on'}">LLP logbook</button><button data-antab="tpl" class="${tpl ? 'on' : ''}">Templates</button><a class="small" href="${src}" target="_blank" rel="noopener" style="margin-left:auto;align-self:center;white-space:nowrap">Open in own window ↗</a>`;
+  if (!bar.dataset.bound) { bar.dataset.bound = '1'; bar.addEventListener('click', e => { const b = e.target.closest('[data-antab]'); if (b) location.hash = 'anaes/' + b.dataset.antab; }); }
+  frame(s, src);
 }
 let bizBound = false;
 function renderBiz() {
