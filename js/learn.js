@@ -98,7 +98,7 @@ async function load() {
     const pr = [];
     for (let f = 0; ; f += 1000) { const r = await sb.from('progress').select('item_id,status,seen_count,last_seen,next_due,ease,interval_days,last_grade').order('item_id').range(f, f + 999); if (r.error) break; pr.push(...r.data); if (r.data.length < 1000) break; }
     PROG = Object.fromEntries((pr || []).map(p => [p.item_id, p]));
-    LOG = []; for (let f = 0; ; f += 1000) { const r = await sb.from('answer_log').select('item_id,picked,correct,ok,src,at').order('at').range(f, f + 999); if (r.error) break; LOG.push(...r.data); if (r.data.length < 1000) break; }
+    LOG = []; for (let f = 0; ; f += 1000) { const r = await sb.from('answer_log').select('item_id,picked,correct,ok,src,hints,at').order('at').range(f, f + 999); if (r.error) break; LOG.push(...r.data); if (r.data.length < 1000) break; }
   }
   ITEMS.forEach(it => { it.chap = chapterOf(it); mix(it); });
   if (ITEMS.some(x => x.deck === 'mc')) { const X = await mcIndex(), N = X.names || {}, so = Object.keys(N.subjects || {});
@@ -114,7 +114,7 @@ function mix(it) { // stable shuffle per card so the right answer isn't always i
 }
 // ---- Answer log: every attempt, kept for the copyable report (answer_log table, private to you)
 let LOG = [];
-function logAnswer(item, ok, picked, src) { const row = { id: crypto.randomUUID ? crypto.randomUUID() : 'x' + Date.now() + Math.random(), item_id: String(item.id), picked: picked ?? null, correct: item.correct, ok, src: src || 'education', at: new Date().toISOString() };
+function logAnswer(item, ok, picked, src) { const row = { id: crypto.randomUUID ? crypto.randomUUID() : 'x' + Date.now() + Math.random(), item_id: String(item.id), picked: picked ?? null, correct: item.correct, ok, hints: window.HINTS?.[item.id] || 0, src: src || 'education', at: new Date().toISOString() };
   LOG.push(row); if (!DEMO) put('answer_log', row, 'id'); }
 const optTxt = (it, i) => i == null || !it.options ? '?' : plain(String(it.options[i] ?? '?'));
 // scope: 'all' | 'deck:chap'
@@ -138,7 +138,7 @@ export function answerReport(scope = 'all') {
   gs.forEach(x => { const bad = x.cs.filter(c => c.w).sort((a, b) => b.w - a.w); if (!bad.length) return; t += `\n### ${x.g}\n`;
     bad.forEach(c => { const it = c.it; t += `\n[${it.ext_key || it.id}]${it.topic ? ' topic ' + it.topic : ''}${it.meta?.level ? ' · level ' + it.meta.level : ''}\nQ: ${plain(it.front)}\nCorrect: ${optTxt(it, it.correct)}\n`;
       t += `Attempts ${c.n} · wrong ${c.w} · first time ${c.first ? 'right' : 'WRONG'} · last time ${c.last ? 'right' : 'WRONG'}\n`;
-      t += `History: ${c.rows.map(r => `${d(r.at)} ${r.ok ? '✓' : '✗' + (r.picked != null ? ' (chose: ' + optTxt(it, r.picked) + ')' : '')}`).join(' → ')}\n`;
+      t += `History: ${c.rows.map(r => `${d(r.at)} ${r.ok ? '✓' : '✗' + (r.picked != null ? ' (chose: ' + optTxt(it, r.picked) + ')' : '')}${r.hints ? ' [' + r.hints + ' hint' + (r.hints > 1 ? 's' : '') + ']' : ''}`).join(' → ')}\n`;
       if (it.back) t += `Key point: ${plain(it.back)}\n`; }); });
   const ok1 = cards.filter(c => !c.w); if (ok1.length) t += `\n== RIGHT EVERY TIME: ${ok1.length} cards ==\n${ok1.map(c => `${c.it.ext_key || c.it.id}`).join(', ')}\n`;
   t += `\nPlease use this to build a focused teaching session on my weakest chapters and topics, explaining why my wrong choices were wrong.\n`;
@@ -196,7 +196,7 @@ function cardHTML(it, review) {
   const ans = review || S.picked !== null, ok = S.picked === it.correct, lvl = review ? 3 : S.level;
   return `<div class="card mc-card">
     <div class="mc-tag">${DECKN[it.deck]} · ${esc(chapName(it))}${it.meta?.claude_check === 'auto' ? ' · <span class="mc-auto">not yet hand-checked by Claude</span>' : ''}</div><div class="mc-q">${rich(it.front)}</div>
-    <div class="mc-opts">${it.options.map((o, i) => `<button data-mo="${i}" class="${ans ? (i === it.correct ? 'right' : (!review && i === S.picked) ? 'wrong' : 'dim') : ''}" ${ans ? 'disabled' : ''}><span>${'ABCDE'[i]}</span>${esc(o)}</button>`).join('')}</div>
+    <div class="mc-opts">${it.options.map((o, i) => `<button data-mo="${i}" class="${ans ? (i === it.correct ? 'right' : (!review && i === S.picked) ? 'wrong' : 'dim') : ''}" ${ans ? 'disabled' : ''}><span>${'ABCDE'[i]}</span>${esc(o)}</button>`).join('')}</div>${hintBox(it, !!ans)}
     ${ans ? `${review ? '' : `<div class="mc-fb ${ok ? 'ok' : 'no'}">${ok ? '✓ Correct' : '✗ Not quite: the answer is ' + 'ABCDE'[it.correct]}</div>`}
       <div class="mc-lv"><div class="mc-l"><span class="mc-ln">1 · Short answer</span>${rich(it.back)}</div>
       ${lvl >= 2 ? `<div class="mc-l"><span class="mc-ln">2 · Explained</span>${rich(it.explanation)}</div>` : ''}
@@ -316,10 +316,22 @@ export function todayCards(deck, n = 3, skip = []) { // Today/pop-up sessions: a
   return out.slice(0, n); }
 export const getCard = id => ITEMS?.find(x => String(x.id) === String(id));
 export function answerCard(id, idx, src = 'today') { const it = ITEMS?.find(x => String(x.id) === String(id)); if (!it) return null; const ok = idx === it.correct; grade(it, ok, idx, src); return { ok, it }; }
+// ---- Hints: 3 per card, shown one at a time before answering. ChatGPT's hints (meta.h1–h3) where the card has them;
+// otherwise the app makes them: the topic, then rule out one wrong option, then two (50:50).
+window.HINTS = window.HINTS || {};
+function hintsFor(it) { const m = it.meta || {}; if (m.h1) return [m.h1, m.h2, m.h3].filter(Boolean);
+  const wrong = it.options.map((o, i) => i).filter(i => i !== it.correct); let h = 0; for (const ch of String(it.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const a = wrong[h % wrong.length], rest = wrong.filter(i => i !== a), b = rest.length ? rest[(h >>> 3) % rest.length] : null;
+  return [`Think about: ${it.topic || DECKN[it.deck] || 'this topic'}.`, `It is not ${'ABCDE'[a]}.`, b != null ? `It is not ${'ABCDE'[a]} or ${'ABCDE'[b]}.` : `It is not ${'ABCDE'[a]}.`]; }
+function hintBox(it, done) { if (done) { const n = window.HINTS[it.id] || 0; return n ? `<div class="small mute hn-used">💡 ${n} hint${n === 1 ? '' : 's'} used</div>` : ''; }
+  const H = hintsFor(it), n = window.HINTS[it.id] || 0;
+  return `<div class="hn" data-hid="${esc(it.id)}">${H.map((t, i) => `<div class="hn-t"${i < n ? '' : ' hidden'}><b>Hint ${i + 1}:</b> ${esc(plain(t))}</div>`).join('')}<div class="hn-b">${H.map((t, i) => `<button class="ghost hn-btn" data-hint="${esc(it.id)}|${i + 1}"${i < n ? ' disabled' : ''}>💡 Hint ${i + 1}</button>`).join('')}</div></div>`; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-hint]'); if (!b) return; e.stopPropagation(); const [id, k] = b.dataset.hint.split('|'), box = b.closest('.hn'); window.HINTS[id] = Math.max(window.HINTS[id] || 0, +k);
+  box.querySelectorAll('.hn-t').forEach((t, i) => { t.hidden = i >= window.HINTS[id]; }); box.querySelectorAll('.hn-btn').forEach((x, i) => { x.disabled = i < window.HINTS[id]; }); }, true);
 export function cardInline(it, set, picked) {
   const done = picked != null;
   const col = window.TDO?.['q' + it.id] === true;
-  return `<div class="tc${col ? ' tcol' : ''}" data-cid="${esc(it.id)}"><div class="tc-q"><button class="tgl tct" data-tct="${esc(it.id)}" aria-expanded="${!col}" aria-label="Minimise or expand this card">${col ? '▸' : '▾'}</button>${esc(plain(it.front))}</div><div class="tc-o">${it.options.map((o, i) => `<button data-tcans="${esc(it.id)}|${i}" data-set="${esc(set || '')}"${done ? ` disabled class="${i === it.correct ? 'ok' : i === picked ? 'bad' : ''}"` : ''}>${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div><div class="tc-a"${done ? '' : ' hidden'}><p><b>${esc(it.options[it.correct])}</b></p><p>${esc(it.back || '')}</p><details><summary>Explained</summary>${para(it.explanation)}</details>${it.body ? `<details><summary>Full page</summary>${para(it.body)}</details>` : ''}</div><button class="tgl tct tct-b" data-tct="${esc(it.id)}" aria-label="Minimise this card">▴</button></div>`;
+  return `<div class="tc${col ? ' tcol' : ''}" data-cid="${esc(it.id)}"><div class="tc-q"><button class="tgl tct" data-tct="${esc(it.id)}" aria-expanded="${!col}" aria-label="Minimise or expand this card">${col ? '▸' : '▾'}</button>${esc(plain(it.front))}</div><div class="tc-o">${it.options.map((o, i) => `<button data-tcans="${esc(it.id)}|${i}" data-set="${esc(set || '')}"${done ? ` disabled class="${i === it.correct ? 'ok' : i === picked ? 'bad' : ''}"` : ''}>${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>${hintBox(it, done)}<div class="tc-a"${done ? '' : ' hidden'}><p><b>${esc(it.options[it.correct])}</b></p><p>${esc(it.back || '')}</p><details><summary>Explained</summary>${para(it.explanation)}</details>${it.body ? `<details><summary>Full page</summary>${para(it.body)}</details>` : ''}</div><button class="tgl tct tct-b" data-tct="${esc(it.id)}" aria-label="Minimise this card">▴</button></div>`;
 }
 
 // a card counts as answered today if it was answered anywhere (Today sheet or Education)
