@@ -116,7 +116,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v49', WEB_AT = '16 Dec 2026, 17:50'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v50', WEB_AT = '16 Dec 2026, 18:15'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -499,7 +499,7 @@ function renderMe() {
   const perm = 'Notification' in window ? Notification.permission : 'unsupported';
   const ap = D.settings.look || {}, upd = window.Android?.checkUpdate;
   $('v-me').innerHTML = `<h1>Profile</h1>
-  <div class="card" style="margin:10px 0"><h3 style="margin-top:0">Version</h3><p style="margin:4px 0">Screens running: <b>${WEB_V}</b> · published ${WEB_AT}</p><button data-webcheck>Check for newer screens</button> <span id="webMsg" class="small"></span></div>
+  <div class="card" style="margin:10px 0"><h3 style="margin-top:0">Version</h3><p style="margin:4px 0">${(() => { let v = ''; try { v = window.Android?.appVersion?.() || ''; } catch (e) {} return v ? `Phone app: <b>LifePlanner ${esc(v)}</b><br>` : (window.Android ? 'Phone app: an older build (before v1.0.25): download the latest from Releases<br>' : ''); })()}Screens running: <b>${WEB_V}</b> · published ${WEB_AT}</p><p class="small mute" style="margin:4px 0">The phone app shows these screens from the website, so a new screens version arrives without a new download. Only a new phone-app number needs a fresh APK.</p><button data-webcheck>Check for newer screens</button> <span id="webMsg" class="small"></span></div>
   ${upd ? `<div class="card" style="margin:10px 0"><h3 style="margin-top:0">App update</h3><p class="small mute">The screens update by themselves. This installs a new version of the Android app itself (needed for pop-up changes).</p><button class="pri" data-updcheck>Check for update</button> <span id="updMsg" class="small"></span></div>` : ''}
   <div class="card" style="margin:10px 0"><h3 style="margin-top:0">Appearance</h3>
     <label>Text size <input type="range" min="85" max="135" step="5" value="${ap.size || 100}" data-look="size"> <span class="small mute">${ap.size || 100}%</span></label>
