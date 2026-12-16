@@ -38,6 +38,7 @@ function route() {
 }
 function show(v) {
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  if (v !== 'today') { document.body.classList.remove('trailon'); const tr = $('trail'); if (tr) tr.hidden = true; }
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   $('nav').classList.toggle('hidden', v === 'signin');
   render();
@@ -116,7 +117,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v53', WEB_AT = '16 Dec 2026, 22:45'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v54', WEB_AT = '16 Dec 2026, 23:10'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -203,7 +204,8 @@ function scheduleOverlays(force) {
 }
 let tdReady = false; window.TDO = {}; addEventListener('lp-rerender', () => render()); setPrayerClock(d => dayPlan(d).prayers);
 document.addEventListener('toggle', e => { const k = e.target.dataset?.tdk; if (k) window.TDO[k] = e.target.open; }, true);
-function renderToday() {
+function renderToday() { renderToday0(); buildTodayRail(); }
+function renderToday0() {
   if (!tdReady && (DEMO || D.user)) { tdReady = true; Promise.all([quranReady(), cardsReady()]).then(() => { render(); drainOverlay(); }); }
   if (tdReady) setTimeout(scheduleOverlays, 500);
   const k = ymd(dayView), isT = k === todayK(), day = dayPlan(dayView), rota = engineInput().settings.week[dayView.getDay()];
@@ -597,3 +599,30 @@ if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('sw.
   if (location.hash.includes('access_token')) history.replaceState(null, '', location.pathname + '#today');
   route(); scheduleReminders(); flush();
 })();
+
+
+// ---------- Today: left navigation panel (one button per session, colour-coded, pressed-in = where you are) ----------
+const TR_COL = { prayer: '#0f8a6d', cards: '#7c3aed', meals: '#d97706', work: '#2563eb', other: '#64748b' };
+function buildTodayRail() {
+  const sec = $('v-today'); if (!sec) return;
+  let nav = $('trail'); if (!nav) { nav = document.createElement('nav'); nav.id = 'trail'; nav.className = 'trail'; nav.setAttribute('aria-label', 'Sessions'); document.body.appendChild(nav);
+    nav.addEventListener('click', e => { const b = e.target.closest('button[data-ti]'); if (!b) return; const li = document.getElementById(b.dataset.ti); if (li) { try { li.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) { li.scrollIntoView(); } } }); }
+  const rows = [...sec.querySelectorAll('ol.tl > li')];
+  const on = view === 'today' && rows.length > 0; nav.hidden = !on; document.body.classList.toggle('trailon', on); if (!on) return;
+  const keep = nav.scrollTop;
+  nav.innerHTML = rows.map((li, i) => { li.id = 'tl-' + i;
+    const t = (li.querySelector('.t')?.childNodes[0]?.textContent || '').trim().slice(0, 5);
+    const nm = (li.querySelector('.nm')?.textContent || '').replace(/[▸▾]/g, '').trim();
+    const g = li.dataset.g, c = li.style.getPropertyValue('--c') || (/\bwork|theatre|list|on-call/i.test(nm) && g === 'other' ? TR_COL.work : TR_COL[g] || TR_COL.other);
+    li.style.setProperty('--rc', c);
+    const short = nm.replace(/^(R1 \+ R2 verses · before |Cards after )/, (m) => m.startsWith('R1') ? 'V·' : 'C·').slice(0, 7);
+    return `<button type="button" data-ti="tl-${i}" style="--rc:${c}" class="${li.classList.contains('done') ? 'dn' : ''}" title="${esc(t + ' ' + nm)}"><b>${esc(t || '·')}</b><span>${esc(short)}</span></button>`; }).join('');
+  nav.scrollTop = keep; spyToday();
+}
+function spyToday() {
+  const nav = $('trail'); if (!nav || nav.hidden) return; const btns = [...nav.querySelectorAll('button[data-ti]')]; let cur = null, first = null;
+  for (const b of btns) { const li = document.getElementById(b.dataset.ti); if (!li) continue; const r = li.getBoundingClientRect(); if (!r.height) continue; if (!first) first = b; if (r.top <= 120) cur = b; }
+  cur = cur || first; btns.forEach(b => b.classList.toggle('spy', b === cur));
+  if (cur) { const br = cur.getBoundingClientRect(), nr = nav.getBoundingClientRect(); if (br.top < nr.top + 4 || br.bottom > nr.bottom - 4) nav.scrollTop += br.top - nr.top - nr.height / 2; }
+}
+let trRaf = 0; addEventListener('scroll', () => { if (trRaf) return; trRaf = requestAnimationFrame(() => { trRaf = 0; spyToday(); }); }, { passive: true, capture: true });
