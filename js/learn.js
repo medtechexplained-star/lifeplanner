@@ -145,6 +145,7 @@ export function answerReport(scope = 'all') {
   return { text: t, tot, wr, cards: cards.length, missed: cards.filter(c => c.w).length };
 }
 async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) {} const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok; }
+export function answersOn(k) { let n = 0, w = 0; LOG.forEach(r => { if (r.src === 'before-log') return; const d = new Date(r.at), kk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (kk === k) { n++; if (!r.ok) w++; } }); return { n, w }; }
 export function reportStats(dk, k) { const ids = new Set((ITEMS || []).filter(x => x.deck === dk && x.chap === k).map(x => String(x.id))); let n = 0, w = 0; LOG.forEach(r => { if (ids.has(r.item_id)) { n++; if (!r.ok) w++; } }); return { n, w }; }
 function grade(item, ok, picked, src) {
   logAnswer(item, ok, picked, src);

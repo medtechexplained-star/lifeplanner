@@ -1,7 +1,7 @@
 import { ymd, parseYmd, addDays, hm, toMin, weekStart, planWeek } from './engine.js';
 import { threadFor, renderQuran as drawQuran, bindQuran, quranReady, prayerVerses, quranDaySummary, quranAdvanceBox, toggleWird, setPrayerClock, overlayVerseCards, overlayMark, quranMeaningReady } from './quran.js';
 import { renderBooks, bindBooks, SUBJECTS } from './books.js';
-import { renderCards, bindCards, setDeck, cardsReady, todayCards, answerCard, cardInline, getCard, answeredOn, dayTarget, nextDeck } from './learn.js';
+import { renderCards, bindCards, setDeck, cardsReady, todayCards, answerCard, cardInline, getCard, answeredOn, dayTarget, nextDeck, answersOn } from './learn.js';
 import { D, DEMO, start, onChange, engineInput, doneMap, sessionAt, upsert, remove, saveSettings, signIn, signOut, flush, verifyCode, signInPassword, setPassword } from './store.js';
 import { initAssist } from './assist.js';
 import { renderShop, shopClick, shopDate, shopDue } from './shop.js';
@@ -80,12 +80,36 @@ function dayFees(d) { // -> {rows:{key:£}, units:{p:£}, total}
   day.items.forEach(b => { const kind = feeKind(b); if (!kind) return; const st = slotStatus(k, b), end = dayEnd;
     if (st === 'done' || end <= s0) return; if (end <= now) add('t' + b.tid + b.s, FEE[kind]); });
   return f; }
+// ---- Weekly report: everything planned vs done for the week containing d (any week, past or future), copyable
+function weekReport(d) {
+  const ws = weekStart(d), tk = todayK(), L = [], tot = { pr: 0, prN: 0, t: 0, tN: 0, cards: 0, wrong: 0, meals: 0, units: 0, fee: 0 };
+  const days = weekPlan(d);
+  days.forEach(day => { const k = day.key, past = k <= tk, r = engineInput().settings.week[day.date.getDay()], pd = prayed(k), mk = (D.settings.marks || {})[k] || {}, ML = (D.settings.meals || {})[k] || {};
+    L.push(`\n## ${DAYF[day.date.getDay()]} ${day.date.getDate()} ${MON[day.date.getMonth()]}${k === tk ? ' (today)' : k > tk ? ' (planned)' : ''} · ${r.on ? r.label + ' ' + r.start + '–' + r.end : 'Day off'}`);
+    if (past) { const got = PRN.filter(n => pd.includes(n) || (n === 'Fajr' && pd.includes('Fajr-late'))); tot.pr += got.length; tot.prN += 5;
+      L.push(`Prayers: ${got.length}/5${got.length < 5 ? ' (missed: ' + PRN.filter(n => !got.includes(n)).join(', ') + ')' : ''}${pd.includes('Fajr-late') && !pd.includes('Fajr') ? ' · Fajr late' : ''}`);
+      try { const th = threadFor(day.date), rd = th.filter(x => x.st === 'read').length; tot.units += rd; L.push(`Quran rak'ah verses: ${rd} of ${th.length} read`); } catch (e) {}
+      if (r.on) L.push(`Wake: ${mk.wake ? 'done' : '—'} · Work / list: ${mk.work ? 'done' : 'not ticked'}`);
+      const a2 = answersOn(k); tot.cards += a2.n; tot.wrong += a2.w; L.push(`Cards answered: ${a2.n}${a2.n ? ` (${a2.w} wrong)` : ''}`);
+      const me = Object.values(ML).filter(m => m.done).length; tot.meals += me; const kc = Object.values(ML).reduce((x, m) => x + (m.kc || 0), 0);
+      L.push(`Meals ticked: ${me}/6${kc ? ` · logged ${kc} kcal` : ''}${Object.entries(ML).filter(([, m]) => m.text).map(([s2, m]) => ` · ${s2}: ${m.text}`).join('')}`); }
+    day.all.filter(b => b.kind === 'target' || b.kind === 'fixed').forEach(b => { const st = b.kind === 'target' ? slotStatus(k, b) : null;
+      if (b.kind === 'target' && past) { tot.tN++; if (st === 'done') tot.t++; }
+      L.push(`- ${hm(b.s)} ${b.title}${b.kind === 'fixed' ? ' (fixed)' : ''}: ${!past ? 'planned' : st === 'done' ? '✓ done' : st === 'skipped' ? 'skipped' : b.kind === 'fixed' ? '—' : '✗ not done'}`); });
+    if (past) { const f = dayFees(day.date).total; tot.fee += f; if (f) L.push(`Sadaqah from this day: £${gbp(f)}`); }
+    const note = (D.settings.dayNotes || {})[k]; if (note) L.push(`Note: ${note}`); });
+  const we = addDays(ws, 6), wsK = ymd(ws), weK = ymd(we), sh = (D.settings.shop || []).filter(i => i.last && i.last >= wsK && i.last <= weK);
+  const head = [`LIFEPLANNER WEEK REPORT · week of ${ws.getDate()} ${MON[ws.getMonth()]} – ${we.getDate()} ${MON[we.getMonth()]} ${we.getFullYear()} · made ${new Date().toLocaleString('en-GB')} (${WEB_V})`,
+    `So far: targets done ${tot.t}/${tot.tN} · prayers ${tot.pr}/${tot.prN} · Quran units read ${tot.units} · cards answered ${tot.cards} (${tot.wrong} wrong) · meals ticked ${tot.meals} · sadaqah £${gbp(Math.min(CAP, tot.fee))}`,
+    sh.length ? `Shopping & bills done: ${sh.map(i => i.name + ' (' + i.last.slice(8) + ')').join('; ')}` : 'Shopping & bills done: none ticked'];
+  return head.join('\n') + '\n' + L.join('\n') + '\n'; }
+async function copyStr(t, what) { let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {} if (!ok) { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); } toast(ok ? `Copied ${what}` : 'Copy failed on this device'); }
 function weekFees(d) { const ws = weekStart(d); let t = 0; for (let i = 0; i < 7; i++) { const x = addDays(ws, i); if (x > new Date()) break; t += dayFees(x).total; } return Math.min(CAP, t); }
 const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v46', WEB_AT = '16 Dec 2026, 15:45'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v47', WEB_AT = '16 Dec 2026, 16:20'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -251,7 +275,7 @@ function renderToday() {
   const meters = D.targets.filter(t => t.active !== false).map(t => { const d = wk[t.id] || 0, pc = Math.min(100, Math.round(d / t.weekly_minutes * 100)); return `<div class="meter" style="--c:${areaC(t.area)}"><div class="top"><span>${esc(t.title)}</span><span class="mute">${d}/${t.weekly_minutes} min</span></div><div class="bg"><div class="fg" style="width:${pc}%"></div></div></div>`; }).join('');
   $('v-today').innerHTML = `
   <div class="dayhead"><button class="arrow" data-day="-1" aria-label="Previous day">‹</button>
-    <div class="mid"><h1>${isT ? 'Today' : DAYF[dayView.getDay()]}</h1><div class="mute">${DAYF[dayView.getDay()]} ${dayView.getDate()} ${MON[dayView.getMonth()]} · ${rota.on ? esc(rota.label) + ' ' + rota.start + '–' + rota.end : 'Day off'}</div>${isT ? '' : '<button class="ghost" data-day="0">Back to today</button>'}</div>
+    <div class="mid"><h1>${isT ? 'Today' : DAYF[dayView.getDay()]}</h1><div class="mute">${DAYF[dayView.getDay()]} ${dayView.getDate()} ${MON[dayView.getMonth()]} · ${rota.on ? esc(rota.label) + ' ' + rota.start + '–' + rota.end : 'Day off'}</div>${isT ? '' : '<button class="ghost" data-day="0">Back to today</button>'}<button class="ghost" data-wkcopy="today">📋 Copy this week</button></div>
     <button class="arrow" data-day="1" aria-label="Next day">›</button></div>
   ${isT ? `<div class="now" style="margin-top:14px">${card('Now', cur)}${card('Next', next)}</div>` : ''}
   <div class="prs">${['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map(n => `<span class="${n === nextPr ? 'nx' : ''}">${n} <b>${hm(P[n])}</b></span>`).join('')}</div>
@@ -286,6 +310,7 @@ async function copyView(design) {
 document.addEventListener('click', e => {
   const x = e.target.closest('button'); if (!x) return;
   { const L = shopClick(x, D.settings, todayK()); if (L) { D.settings.shop = L; saveSettings({ shop: L }); toast(x.dataset.shadd !== undefined ? 'Added' : 'Updated'); render(); return; } }
+  if (x.dataset.wkcopy) { copyStr(weekReport(x.dataset.wkcopy === 'plan' ? weekView : dayView), 'the week report'); return; }
   if (x.dataset.mealsrc !== undefined) { const v2 = (D.settings.mealSrc || 'mine') === 'mine' ? 'ideas' : 'mine'; D.settings.mealSrc = v2; saveSettings({ mealSrc: v2 }); render(); return; }
   if (x.dataset.mealadd || x.dataset.mealclr) { const [slot, fid] = (x.dataset.mealadd || x.dataset.mealclr).split('|'), f = fid && MYF && MYF.foods.find(z => z.id === fid), k2 = ymd(dayView), M = { ...(D.settings.meals || {}) }, mm = { ...(M[k2] || {}) }, cur2 = { ...(mm[slot] || {}) };
     if (f) { cur2.kc = (cur2.kc || 0) + f.kcal; cur2.pr = (cur2.pr || 0) + f.protein_g; cur2.text = (cur2.text ? cur2.text + ', ' : '') + f.name; cur2.done = true; toast(`+${f.kcal} kcal · ${f.name}`); } else { cur2.kc = 0; cur2.pr = 0; }
@@ -428,7 +453,7 @@ function renderPlan() {
     <td><input data-f="title" value="${esc(c.title)}"></td><td><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label>${DAYN[i][0]}<input type="checkbox" data-wdx="${i}" ${(c.weekdays || []).includes(i) ? 'checked' : ''} aria-label="${DAYF[i]}"></label>`).join('')}</div></td>
     <td><input type="time" data-f="start_time" value="${String(c.start_time).slice(0, 5)}"></td><td><input type="time" data-f="end_time" value="${String(c.end_time).slice(0, 5)}"></td><td><button class="ghost" data-del="commitments|${c.id}" aria-label="Delete">✕</button></td></tr>`).join('');
   const dl = D.deadlines.slice().sort((a, b) => a.due.localeCompare(b.due)).map(d => `<tr data-t="deadlines" data-id="${d.id}"><td><input type="checkbox" data-f="done" ${d.done ? 'checked' : ''} aria-label="Done"></td><td><input data-f="title" value="${esc(d.title)}"></td><td><input type="date" data-f="due" value="${d.due}"></td><td><button class="ghost" data-del="deadlines|${d.id}" aria-label="Delete">✕</button></td></tr>`).join('');
-  $('v-plan').innerHTML = `<div class="head"><div><h1>Plan</h1><div class="mute">Week of ${ws.getDate()} ${MON[ws.getMonth()]}</div></div><div class="daynav"><button data-wk="-7" aria-label="Previous week">‹</button><button data-wk="0">This week</button><button data-wk="7" aria-label="Next week">›</button></div></div>
+  $('v-plan').innerHTML = `<div class="head"><div><h1>Plan</h1><div class="mute">Week of ${ws.getDate()} ${MON[ws.getMonth()]}</div></div><div class="daynav"><button data-wk="-7" aria-label="Previous week">‹</button><button data-wk="0">This week</button><button data-wk="7" aria-label="Next week">›</button><button class="ghost" data-wkcopy="plan">📋 Copy week</button></div></div>
   <div class="week" style="margin-top:14px">${wk}</div>
   <h2>Deadlines and countdowns</h2><div class="card scroll"><table class="ed"><thead><tr><th>Done</th><th>Title</th><th>Date</th><th></th></tr></thead><tbody>${dl}</tbody></table><button data-add="deadlines" style="margin-top:8px">Add deadline</button></div>
   <h2>Weekly targets</h2><p class="small mute">Minutes per week. Daily targets get one session every day; the rest are spread over the days left in the week.</p>
