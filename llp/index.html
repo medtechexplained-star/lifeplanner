@@ -89,12 +89,15 @@ body.wide .wrap{max-width:1280px}
 .prail button span{display:block;max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prail button.al{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
 .prail button[aria-current="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.prail button[data-pid]{border:2px solid var(--pc);background:color-mix(in srgb,var(--pc) 20%,var(--bg));transition:transform .12s,box-shadow .12s,background .12s}
+.prail button[data-pid]{border:2px solid var(--pc);background:var(--pl);transition:transform .12s,box-shadow .12s,background .12s}
 .prail button[data-pid].al{box-shadow:inset 4px 0 0 var(--bad)}
 .prail button[data-pid].spy{background:var(--pc);color:#fff;border-color:var(--fg);transform:scale(.88);box-shadow:inset 0 4px 8px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.25)}
 .prail button[data-pid].spy.al{box-shadow:inset 0 4px 8px rgba(0,0,0,.55),inset 4px 0 0 var(--bad)}
-.ptc{box-shadow:inset 7px 0 0 var(--pc)!important;background-color:color-mix(in srgb,var(--pc) 6%,var(--surface))!important}
+.ptc{box-shadow:inset 7px 0 0 var(--pc)!important;background-image:linear-gradient(var(--pt),var(--pt))!important}
+.ptc:not(tr)::before{content:attr(data-pno);display:block;width:max-content;max-width:100%;margin:0 0 8px;padding:3px 12px;border-radius:7px;background:var(--pc);color:#fff;font-weight:700;font-size:14px;letter-spacing:.2px}
 tr.ptc>td:first-child{box-shadow:inset 7px 0 0 var(--pc)}
+tr.ptc>td{background-image:linear-gradient(var(--pt),var(--pt))}
+tr.hsrow.ptc>td>*{border-left:4px solid var(--pc)}
 body.railon{padding-left:max(60px,env(safe-area-inset-left,0px))}
 [id^="pt-"]{scroll-margin-top:170px}
 .ticks{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
@@ -2087,7 +2090,7 @@ function renderPreop(){
           b.onclick=()=>{const np={...(e.prep||{})};if(on)delete np[p];else np[p]=true;patch(e,{prep:np})};tk.appendChild(b)});td.appendChild(tk)}
       tr.appendChild(td)});
     tb.appendChild(tr);
-    const sr=document.createElement("tr");sr.className="hsrow";const sc=document.createElement("td");sc.colSpan=visCols().length+1;sc.innerHTML=huddleBlock(e);sr.appendChild(sc);tb.appendChild(sr)});
+    const sr=document.createElement("tr");sr.className="hsrow";sr.dataset.ptfor=e.id;const sc=document.createElement("td");sc.colSpan=visCols().length+1;sc.innerHTML=huddleBlock(e);sr.appendChild(sc);tb.appendChild(sr)});
   t.appendChild(tb);wrap.appendChild(t);box.appendChild(wrap);
 }
 function tableRows(d){const list=dayCases(d);
@@ -2683,18 +2686,20 @@ function renderRail(){const nav=$("#prail");if(!nav)return;const on=["preop","ls
   list.forEach((e,i)=>{const h=e.hud||{},a=String(h.allergies||"").trim(),al=!!a&&!/^(nkda|no known)/i.test(a);
     const b=document.createElement("button");b.type="button";if(al)b.className="al";b.title=[h.initials,opName(e),al?"Allergy: "+a:""].filter(Boolean).join(" · ");
     b.setAttribute("aria-label","Patient "+(patNo(e)||i+1)+" "+b.title);if(railFocus===e.id)b.setAttribute("aria-current","true");
-    b.style.setProperty("--pc",PCOL[i%PCOL.length]);b.dataset.pid=e.id;b.innerHTML=`<b>${patNo(e)||i+1}</b><span>${esc(h.initials||((String(e.fields.age||"").match(/\d+/)||[""])[0]+(h.sex||"")))}</span>`;
+    b.style.setProperty("--pc",PCOL[i%PCOL.length]);b.style.setProperty("--pl",prgba(PCOL[i%PCOL.length],.22));b.dataset.pid=e.id;b.dataset.pno="Patient "+(patNo(e)||i+1)+(h.initials?" · "+h.initials:"");b.innerHTML=`<b>${patNo(e)||i+1}</b><span>${esc(h.initials||((String(e.fields.age||"").match(/\d+/)||[""])[0]+(h.sex||"")))}</span>`;
     b.onclick=()=>{if(focusable){railFocus=e.id;rerenderTab();renderRail()}
       const t=document.getElementById("pt-"+e.id);if(t){try{t.scrollIntoView({block:"start"})}catch(x){}}else{try{window.scrollTo(0,0)}catch(x){}}
       if(!focusable){$$("#prail button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true")}};nav.appendChild(b)});
   setTimeout(paintPts,60);setTimeout(paintPts,500)}
 // ---------- patient colours + "you are here" marker on the rail (scroll-spy) ----------
 const PCOL=["#2563eb","#d97706","#16a34a","#9333ea","#db2777","#0891b2","#92400e","#475569"];
-function paintPts(){const btns=[...document.querySelectorAll("#prail button[data-pid]")];
-  document.querySelectorAll(".ptc").forEach(t=>{if(!btns.some(b=>t.id==="pt-"+b.dataset.pid))t.classList.remove("ptc")});
-  btns.forEach(b=>{const t=document.getElementById("pt-"+b.dataset.pid);if(t){t.style.setProperty("--pc",b.style.getPropertyValue("--pc"));t.classList.add("ptc")}});spyRail(btns)}
-function spyRail(btns){if(!btns.length)return;let cur=null,first=null;const lim=190;
-  for(const b of btns){const t=document.getElementById("pt-"+b.dataset.pid);if(!t)continue;const r=t.getBoundingClientRect();if(!r.height)continue;if(!first)first=b;if(r.top<=lim)cur=b}
+function prgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+function paintPts(){const btns=[...document.querySelectorAll("#prail button[data-pid]")],byId={};btns.forEach(b=>byId["pt-"+b.dataset.pid]=b);
+  const key=t=>t.id||("pt-"+t.dataset.ptfor);
+  document.querySelectorAll(".ptc").forEach(t=>{if(!byId[key(t)])t.classList.remove("ptc")});
+  document.querySelectorAll('[id^="pt-"],[data-ptfor]').forEach(t=>{const b=byId[key(t)];if(!b)return;const c=b.style.getPropertyValue("--pc");t.style.setProperty("--pc",c);t.style.setProperty("--pt",prgba(c.trim(),.08));t.dataset.pno=b.dataset.pno;t.classList.add("ptc")});spyRail(btns,byId)}
+function spyRail(btns,byId){if(!btns.length)return;let cur=null,first=null;const lim=190;
+  document.querySelectorAll(".ptc").forEach(t=>{const b=byId[t.id||("pt-"+t.dataset.ptfor)];if(!b)return;const r=t.getBoundingClientRect();if(!r.height)return;if(!first)first=b;if(r.top<=lim)cur=b});
   cur=cur||first;btns.forEach(b=>b.classList.toggle("spy",b===cur));
   const nav=document.getElementById("prail");if(cur&&nav){const br=cur.getBoundingClientRect(),nr=nav.getBoundingClientRect();if(br.top<nr.top||br.bottom>nr.bottom)nav.scrollTop+=br.top-nr.top-40}}
 let spyRaf=0;const spyKick=()=>{if(spyRaf)return;spyRaf=requestAnimationFrame(()=>{spyRaf=0;paintPts()})};

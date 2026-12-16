@@ -117,7 +117,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v54', WEB_AT = '16 Dec 2026, 23:10'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v55', WEB_AT = '16 Dec 2026, 23:45'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -602,6 +602,7 @@ if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('sw.
 
 
 // ---------- Today: left navigation panel (one button per session, colour-coded, pressed-in = where you are) ----------
+const TR_SEQ = ['#2563eb', '#d97706', '#16a34a', '#9333ea', '#db2777', '#0891b2', '#92400e', '#475569'];
 const TR_COL = { prayer: '#0f8a6d', cards: '#7c3aed', meals: '#d97706', work: '#2563eb', other: '#64748b' };
 function buildTodayRail() {
   const sec = $('v-today'); if (!sec) return;
@@ -613,10 +614,10 @@ function buildTodayRail() {
   nav.innerHTML = rows.map((li, i) => { li.id = 'tl-' + i;
     const t = (li.querySelector('.t')?.childNodes[0]?.textContent || '').trim().slice(0, 5);
     const nm = (li.querySelector('.nm')?.textContent || '').replace(/[▸▾]/g, '').trim();
-    const g = li.dataset.g, c = li.style.getPropertyValue('--c') || (/\bwork|theatre|list|on-call/i.test(nm) && g === 'other' ? TR_COL.work : TR_COL[g] || TR_COL.other);
-    li.style.setProperty('--rc', c);
+    const c = TR_SEQ[i % TR_SEQ.length];
+    li.style.setProperty('--rc', c); const n = parseInt(c.slice(1), 16), tint = `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},.2)`; li.style.setProperty('--rt', `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},.06)`);
     const short = nm.replace(/^(R1 \+ R2 verses · before |Cards after )/, (m) => m.startsWith('R1') ? 'V·' : 'C·').slice(0, 7);
-    return `<button type="button" data-ti="tl-${i}" style="--rc:${c}" class="${li.classList.contains('done') ? 'dn' : ''}" title="${esc(t + ' ' + nm)}"><b>${esc(t || '·')}</b><span>${esc(short)}</span></button>`; }).join('');
+    return `<button type="button" data-ti="tl-${i}" style="--rc:${c};--rl:${tint}" class="${li.classList.contains('done') ? 'dn' : ''}" title="${esc(t + ' ' + nm)}"><b>${esc(t || '·')}</b><span>${esc(short)}</span></button>`; }).join('');
   nav.scrollTop = keep; spyToday();
 }
 function spyToday() {
