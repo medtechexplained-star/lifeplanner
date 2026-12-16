@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flashcards</title>
+<style>
+:root{color-scheme:light dark;--sf:light-dark(#fff,#172026);--ink:light-dark(#16202a,#e6ecef);--mute:light-dark(#5b6873,#93a2ac);--line:light-dark(#d5dbdf,#2a363e);--teal:#0f6e74}
+html,body{margin:0;height:100%;font-family:system-ui,sans-serif;color:var(--ink)}
+body{background:light-dark(#f3f5f6,#0f1519);display:flex;flex-direction:column}
+body.ov{background:rgba(0,0,0,.55);justify-content:center}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 6px}
+body.ov header{color:#fff}
+header a,header button{color:#fff;background:var(--teal);text-decoration:none;border:0;font:600 14px system-ui;padding:8px 12px;border-radius:16px}
+.stage{padding:10px 14px 20px;max-width:560px;width:100%;box-sizing:border-box;margin:0 auto}
+.card{background:var(--sf);border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.18);min-height:260px;display:flex;flex-direction:column;gap:12px;touch-action:pan-y;transition:transform .2s}
+.tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
+.q{font-size:21px;font-weight:700;line-height:1.35}
+.a{font-size:17px;line-height:1.55;border-top:1px dashed var(--line);padding-top:12px}
+.s{font-size:14px;color:var(--mute);line-height:1.5}
+.reveal{margin-top:auto;min-height:48px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--teal);font:700 16px system-ui}
+.row{display:flex;gap:10px;margin-top:12px}.row button{flex:1;min-height:50px;border-radius:12px;border:0;font:700 16px system-ui}
+.again{background:light-dark(#f3e1e1,#3a2020);color:light-dark(#9b1c1c,#f2a7a7)}.got{background:var(--teal);color:#fff}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:10px}body.ov .meta{color:#e6ecef}
+.note{font-size:12px;color:var(--mute);margin-top:12px}body.ov .note{display:none}
+</style>
+</head>
+<body>
+<header><b id="ttl">Flashcards</b><span><a id="full" href="cards.html" hidden>Open in app</a> <a id="back" href="index.html#books">← Learn</a><button id="close" hidden>Close</button></span></header>
+<div class="stage">
+  <div class="card" id="card"><div class="tag" id="tag"></div><div class="q" id="q"></div><div class="a" id="a" hidden></div><div class="s" id="s" hidden></div><button class="reveal" id="rev">Show answer</button></div>
+  <div class="row"><button class="again" id="again">Again ↺</button><button class="got" id="got">Got it ✓</button></div>
+  <div class="meta"><span id="pos"></span><span id="today"></span></div>
+  <div class="note" id="note"></div>
+</div>
+<script>
+const A=window.Android||{},q=new URLSearchParams(location.search),ov=q.has('overlay');const $=id=>document.getElementById(id);
+if(ov){document.body.classList.add('ov');$('back').hidden=true;$('close').hidden=false;$('full').hidden=false}
+$('close').onclick=()=>A.closeOverlay&&A.closeOverlay();
+$('full').onclick=e=>{if(A.openFull){e.preventDefault();A.openFull('cards')}};
+const LS='cards:v1';let D=null,st={i:0,seen:0,days:{}};
+function load(){try{st=JSON.parse(A.cardsState?A.cardsState():localStorage.getItem(LS))||st}catch(e){}}
+function save(){if(A.cardsSave)A.cardsSave(JSON.stringify(st));else try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}}
+const day=()=>new Date().toISOString().slice(0,10);
+function show(){const c=D.cards[st.i%D.cards.length];$('tag').textContent=c.t;$('q').textContent=c.q;$('a').textContent=c.a;$('s').textContent=c.s||'';
+  $('a').hidden=$('s').hidden=!ov&&!q.has('open');$('rev').hidden=!$('a').hidden;
+  $('pos').textContent='Card '+(st.i%D.cards.length+1)+' of '+D.cards.length;$('today').textContent=(st.days[day()]||0)+' today · '+st.seen+' total'}
+function next(counted){if(counted){st.seen++;st.days[day()]=(st.days[day()]||0)+1}st.i=(st.i+1)%D.cards.length;save();
+  const el=$('card');el.style.transform='translateX(-110%)';setTimeout(()=>{show();el.style.transition='none';el.style.transform='translateX(110%)';requestAnimationFrame(()=>{el.style.transition='';el.style.transform=''})},180)}
+$('rev').onclick=()=>{$('a').hidden=$('s').hidden=false;$('rev').hidden=true};
+$('got').onclick=()=>next(true);$('again').onclick=()=>{const c=st.i;next(false)};
+let x0=null;$('card').addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+$('card').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)next(dx<0)},{passive:true});
+fetch('cards/anaesthesia.json').then(r=>r.json()).then(d=>{D=d;$('ttl').textContent=d.title;$('note').textContent=d.note;load();show()});
+</script>
+<script>
+(function(){if(!window.Android)return;const T=[['Day','/index.html'],['Plan','/index.html#plan'],['Quran','/diary/index.html#quran'],['Learn','/diary/index.html#books'],['Cards','/diary/cards.html'],['Library','/diary/reader.html'],['الورد','/diary/wird.html'],['Mentor','/diary/index.html#mentor'],['Week','/diary/index.html#week'],['Money','/diary/index.html#money'],['LLP','https://claude.ai/artifact/FHzNwA4Whhd8G6kuj4Aw69'],['Settings','/index.html#settings']];
+  const here=location.pathname+location.hash;const n=document.createElement('nav');n.className='lpstrip';
+  n.innerHTML=T.map(([t,h])=>`<a href="${h}" class="${h===here||(h.endsWith(location.pathname)&&!location.hash)?'on':''}">${t}</a>`).join('');
+  const st=document.createElement('style');st.textContent='.lpstrip{position:sticky;top:0;z-index:60;display:flex;gap:8px;overflow-x:auto;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:light-dark(#f3f5f6,#0f1519);border-bottom:1px solid light-dark(#d5dbdf,#2a363e);scrollbar-width:none}.lpstrip a{flex:0 0 auto;padding:8px 14px;border-radius:20px;border:1px solid light-dark(#d5dbdf,#2a363e);background:light-dark(#fff,#172026);color:light-dark(#1d4ed8,#93c5fd);font:600 15px system-ui,sans-serif;text-decoration:none}.lpstrip a.on{background:#16202a;color:#fff}.appnav{display:none!important}body{padding-bottom:0!important}header a[href*="index.html"]{display:none}';
+  document.head.appendChild(st);document.body.prepend(n);addEventListener('hashchange',()=>n.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===location.pathname+location.hash)));
+  n.querySelector('.on')&&n.querySelector('.on').scrollIntoView({inline:'center'})})();
+</script>
+</body>
+</html>

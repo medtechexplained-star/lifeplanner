@@ -1,0 +1,1174 @@
+{
+ "note": "Written by Claude from standard UK guidance (Association of Anaesthetists, RCoA, NICE, Resuscitation Council UK). Always check your local and current guidelines.",
+ "decks": [
+  {
+   "key": "anaes",
+   "title": "Anaesthesia essentials",
+   "area": "clinical",
+   "cards": [
+    {
+     "k": "an-lido-max",
+     "topic": "Local anaesthetics",
+     "q": "What is the usual maximum dose of lidocaine with adrenaline?",
+     "o": [
+      "3 mg/kg",
+      "5 mg/kg",
+      "7 mg/kg",
+      "10 mg/kg"
+     ],
+     "c": 2,
+     "l1": "7 mg/kg with adrenaline; 3 mg/kg plain.",
+     "l2": "Adrenaline causes local vasoconstriction, which slows absorption of lidocaine into the circulation, so the peak plasma level is lower and a larger total dose can be given: about 7 mg/kg with adrenaline against 3 mg/kg plain. These are guide figures, not hard limits: the site matters (intercostal and caudal blocks give the highest plasma levels), and so do the patient's age, liver function, heart failure and timing of repeat doses. Always use lean body weight in obesity.",
+     "l3": "Lidocaine is an amide local anaesthetic with a fast onset and intermediate duration. Toxicity depends on the peak plasma concentration, which depends on the dose, the speed of absorption from the site, and the patient's ability to clear it.\n\nAbsorption from the site follows a well-known order, from highest to lowest plasma level: intercostal > caudal > epidural > brachial plexus > subcutaneous. The same dose that is safe subcutaneously can be toxic in an intercostal block. Adrenaline (usually 1:200,000, 5 micrograms/mL) slows absorption and prolongs the block, which is why the guide maximum rises from about 3 mg/kg to 7 mg/kg.\n\nPatients at higher risk include the elderly, those with heart failure or liver disease (reduced clearance), pregnancy (increased sensitivity), and anyone with low protein binding. Use lean body weight in obesity. Remember that doses add up: lidocaine for the skin, a block, and any IV lidocaine all count together.\n\nEarly signs of toxicity are central: perioral tingling, tinnitus, light-headedness, agitation, then seizures. Cardiovascular collapse can follow, sometimes without warning signs, especially with bupivacaine. Stop injecting, call for help, give 100% oxygen, treat seizures, and start lipid emulsion if there is cardiovascular instability (see the LAST card).\n\nPractical points: aspirate before injecting, inject in small increments, watch the patient and the ECG, and work out the maximum dose in mg and mL before you start."
+    },
+    {
+     "k": "an-bupi-max",
+     "topic": "Local anaesthetics",
+     "q": "What is the usual maximum single dose of plain bupivacaine?",
+     "o": [
+      "1 mg/kg",
+      "2 mg/kg",
+      "4 mg/kg",
+      "7 mg/kg"
+     ],
+     "c": 1,
+     "l1": "About 2 mg/kg (commonly capped at 150 mg as a single dose).",
+     "l2": "Bupivacaine is more cardiotoxic than lidocaine: it binds cardiac sodium channels strongly and leaves them slowly, so toxicity can present as arrhythmias or cardiac arrest that is hard to treat. The guide maximum is about 2 mg/kg, often capped at 150 mg, and adding adrenaline raises it only slightly. Levobupivacaine (the S-enantiomer) is a little less cardiotoxic and is used with similar dose limits.",
+     "l3": "Bupivacaine is a long-acting amide local anaesthetic used for spinal, epidural and peripheral nerve blocks. Its long action comes from high lipid solubility and protein binding.\n\nIts main danger is cardiotoxicity. Bupivacaine enters cardiac sodium channels quickly and leaves them slowly ('fast-in, slow-out'), so it depresses conduction and can cause ventricular arrhythmias and asystole. In toxicity, cardiovascular collapse can occur at doses close to those causing seizures, so warning signs may be brief or absent. Resuscitation can be prolonged; lipid emulsion is the specific treatment.\n\nThe usual guide maximum is about 2 mg/kg, commonly capped at 150 mg as a single dose. With adrenaline some sources allow up to about 2.5 mg/kg. Levobupivacaine has a slightly better safety margin and similar dosing. For spinal anaesthesia the doses are far smaller (for example 0.5% heavy bupivacaine 2.5–3 mL), so the systemic maximum is mostly relevant to peripheral blocks, wound infiltration and epidurals.\n\nIn practice: calculate the maximum in mg and mL for the patient before the block, add up every source of local anaesthetic (surgeon's infiltration counts), inject in increments with aspiration, and keep lipid emulsion available wherever blocks are done."
+    },
+    {
+     "k": "an-last-lipid",
+     "topic": "Emergencies",
+     "q": "In local anaesthetic systemic toxicity with cardiovascular collapse, what is the initial dose of 20% lipid emulsion?",
+     "o": [
+      "0.5 mL/kg over 5 min",
+      "1.5 mL/kg over 1 min",
+      "5 mL/kg over 1 min",
+      "15 mL/kg over 1 min"
+     ],
+     "c": 1,
+     "l1": "20% lipid emulsion 1.5 mL/kg IV over 1 minute, then an infusion of 15 mL/kg/h.",
+     "l2": "The Association of Anaesthetists LAST guideline: give 20% lipid emulsion 1.5 mL/kg IV over 1 minute and start an infusion at 15 mL/kg/h. If the circulation is still not restored after 5 minutes, give up to two further boluses of 1.5 mL/kg at 5-minute intervals and double the infusion to 30 mL/kg/h. Do not exceed a cumulative 12 mL/kg. Continue CPR throughout if in arrest; recovery may take over an hour.",
+     "l3": "Local anaesthetic systemic toxicity (LAST) happens when the plasma level of local anaesthetic rises too high, usually after accidental intravascular injection or a dose too large for the site.\n\nRecognition: central signs (sudden agitation, confusion, loss of consciousness, seizures) and cardiovascular signs (bradycardia, conduction block, ventricular arrhythmias, asystole). Symptoms can appear during injection or be delayed.\n\nImmediate management: stop injecting, call for help, maintain the airway and give 100% oxygen, confirm or establish IV access, and control seizures with a benzodiazepine, thiopental or propofol in small doses.\n\nLipid emulsion: 20% lipid emulsion 1.5 mL/kg over 1 minute, then an infusion of 15 mL/kg/h. After 5 minutes, if stability is not restored, give a second bolus and double the infusion to 30 mL/kg/h; a third bolus may be given after another 5 minutes. Maximum cumulative dose 12 mL/kg. For a 70 kg adult the first bolus is about 100 mL.\n\nIn cardiac arrest, follow ALS while giving lipid, using smaller doses of adrenaline (1 microgram/kg or less) and avoiding lidocaine as an anti-arrhythmic. Resuscitation can take over an hour, so consider cardiopulmonary bypass where available.\n\nAfterwards: arrange ICU care, check amylase for pancreatitis (from the lipid), report the event, and tell the patient. Every theatre and block area should have lipid emulsion and the guideline visible."
+    },
+    {
+     "k": "an-mh-dantro",
+     "topic": "Emergencies",
+     "q": "What is the initial IV dose of dantrolene in malignant hyperthermia?",
+     "o": [
+      "1 mg/kg",
+      "2.5 mg/kg",
+      "5 mg/kg",
+      "10 mg/kg"
+     ],
+     "c": 1,
+     "l1": "2.5 mg/kg IV, then 1 mg/kg boluses as needed, up to 10 mg/kg.",
+     "l2": "Malignant hyperthermia is a genetic disorder of skeletal muscle calcium handling (often RYR1) triggered by volatile anaesthetics and suxamethonium. Stop all triggers, call for help, hyperventilate with 100% oxygen at high flow, and give dantrolene 2.5 mg/kg IV immediately, then 1 mg/kg every 5 minutes until the signs settle, up to 10 mg/kg. Actively cool, treat hyperkalaemia and arrhythmias, and plan ICU care.",
+     "l3": "Malignant hyperthermia (MH) is a pharmacogenetic disorder of skeletal muscle. In susceptible people (mostly RYR1 or CACNA1S variants), volatile anaesthetics and suxamethonium cause uncontrolled calcium release from the sarcoplasmic reticulum, producing a hypermetabolic crisis.\n\nEarly signs: an unexplained rise in end-tidal CO2 despite more ventilation, tachycardia, and muscle rigidity (masseter spasm after suxamethonium can be an early warning). Later: rising temperature, metabolic and respiratory acidosis, hyperkalaemia, arrhythmias, rhabdomyolysis with myoglobinuria, and DIC.\n\nManagement (Association of Anaesthetists MH guideline): stop volatile agents and switch to TIVA; call for help and the MH kit; hyperventilate with 100% oxygen at high fresh gas flow (activated charcoal filters on the breathing system if available); give dantrolene 2.5 mg/kg IV, then 1 mg/kg boluses every 5 minutes as needed, up to 10 mg/kg. Dantrolene acts on the ryanodine receptor to reduce calcium release. Newer preparations dissolve faster; older vials need large volumes of water and extra hands.\n\nSupportive care: active cooling (stop when below 38.5 °C), treat hyperkalaemia (insulin and glucose, calcium), treat arrhythmias (avoid calcium channel blockers with dantrolene), maintain urine output against myoglobinuria, check CK, clotting and gases, and transfer to ICU.\n\nAfterwards: refer the patient and first-degree relatives to the UK MH Investigation Unit in Leeds, give a written explanation and an alert, and report the event."
+    },
+    {
+     "k": "an-sugam-imm",
+     "topic": "Neuromuscular block",
+     "q": "What dose of sugammadex is used for immediate reversal after rocuronium 1.2 mg/kg?",
+     "o": [
+      "2 mg/kg",
+      "4 mg/kg",
+      "8 mg/kg",
+      "16 mg/kg"
+     ],
+     "c": 3,
+     "l1": "16 mg/kg IV.",
+     "l2": "Sugammadex encapsulates rocuronium (and vecuronium) in plasma. The dose depends on the depth of block: 2 mg/kg when there are at least two twitches on train-of-four, 4 mg/kg for deep block (1–2 post-tetanic counts), and 16 mg/kg for immediate reversal straight after 1.2 mg/kg rocuronium, for example in a can't-intubate situation. Dose by actual body weight.",
+     "l3": "Sugammadex is a modified gamma-cyclodextrin. It forms a tight 1:1 complex with rocuronium (and, slightly less tightly, vecuronium), removing free drug from plasma so that drug moves away from the neuromuscular junction and the block reverses.\n\nDosing follows the depth of block on quantitative or careful qualitative monitoring:\n- Moderate block (reappearance of T2): 2 mg/kg.\n- Deep block (1–2 post-tetanic counts): 4 mg/kg.\n- Immediate reversal 3 minutes after rocuronium 1.2 mg/kg: 16 mg/kg.\nUse actual body weight. Giving too little can lead to recurarisation, so monitor after reversal.\n\nThe 16 mg/kg dose belongs in airway planning: after a rocuronium RSI, reversal is possible, but it does not guarantee a rescue. In a can't-intubate, can't-oxygenate situation the patient may still have airway obstruction, so follow the DAS algorithm and do not delay front-of-neck access while waiting for reversal.\n\nCautions: anaphylaxis to sugammadex is recognised; bradycardia can occur; it binds progestogens, so advise patients on hormonal contraception to use extra precautions for 7 days; it is not recommended in severe renal impairment. If rocuronium is needed again within 24 hours of sugammadex, onset can be unreliable; consider a benzylisoquinolinium drug.\n\nAlways confirm full recovery (train-of-four ratio 0.9 or above) before extubation."
+    },
+    {
+     "k": "an-anaph-adr",
+     "topic": "Emergencies",
+     "q": "During anaesthesia, what IV adrenaline bolus is recommended for an adult with anaphylaxis (not in cardiac arrest)?",
+     "o": [
+      "10 micrograms",
+      "50 micrograms",
+      "500 micrograms",
+      "1 mg"
+     ],
+     "c": 1,
+     "l1": "50 micrograms IV, repeated as needed (IM 500 micrograms if no IV access).",
+     "l2": "In perioperative anaphylaxis (Association of Anaesthetists and NAP6), remove the likely trigger, call for help, give 100% oxygen, raise the legs, give rapid IV fluid, and give adrenaline 50 micrograms IV (0.5 mL of 1:10,000), titrated and repeated. Start an adrenaline infusion if more than three boluses are needed. In cardiac arrest, follow ALS with 1 mg doses.",
+     "l3": "Perioperative anaphylaxis is uncommon but serious. NAP6 found the commonest triggers in the UK to be antibiotics (especially teicoplanin and co-amoxiclav), neuromuscular blockers, chlorhexidine and patent blue. Hypotension is the commonest, and sometimes the only, presenting sign; bronchospasm and rash may be absent.\n\nImmediate actions: call for help and note the time; remove all possible triggers (including chlorhexidine-coated lines); maintain the airway and give 100% oxygen; elevate the legs if there is hypotension; give a rapid IV fluid challenge (20 mL/kg crystalloid, repeated).\n\nAdrenaline: in the anaesthetised, monitored adult, give 50 micrograms IV (0.5 mL of 1:10,000) and titrate to effect. If more than three doses are needed, start an infusion. Without IV access, give 500 micrograms IM (0.5 mL of 1:1000). In cardiac arrest, start CPR and follow ALS with 1 mg adrenaline.\n\nRefractory cases: consider glucagon if on beta-blockers, vasopressin or noradrenaline, and treat bronchospasm with salbutamol or magnesium. Chlorphenamine and hydrocortisone are second-line and not life-saving.\n\nInvestigation: take mast cell tryptase as soon as possible after resuscitation starts, at 1–2 hours and at 24 hours or later. Report to the MHRA, refer to an allergy clinic, document clearly, and tell the patient and their GP."
+    },
+    {
+     "k": "an-pdph-needle",
+     "topic": "Neuraxial",
+     "q": "Which spinal needle choice most reduces the risk of post-dural puncture headache?",
+     "o": [
+      "Large-gauge cutting needle",
+      "Small-gauge pencil-point needle",
+      "Tuohy needle",
+      "Bevel inserted perpendicular to the dural fibres"
+     ],
+     "c": 1,
+     "l1": "A small-gauge, pencil-point (atraumatic) needle, such as a 25–27G Whitacre or Sprotte.",
+     "l2": "Post-dural puncture headache comes from CSF leak through the dural hole. Pencil-point needles separate rather than cut the dural fibres, and smaller gauges leave smaller holes, so 25–27G pencil-point needles give low PDPH rates. The typical headache is postural (worse sitting or standing, better lying), usually starts within 72 hours, and may come with neck stiffness, tinnitus or photophobia.",
+     "l3": "Post-dural puncture headache (PDPH) follows a puncture of the dura, either deliberately in spinal anaesthesia or accidentally with an epidural (Tuohy) needle. CSF leaks through the hole, CSF pressure falls, intracranial structures sag, and cerebral vessels dilate in compensation, causing the headache.\n\nRisk factors: young age, female sex, pregnancy, low BMI, previous PDPH, larger needle size, cutting needle tips, and multiple punctures. Needle choice is the main factor we control: small-gauge pencil-point needles (for example 25–27G Whitacre or Sprotte) have much lower rates than cutting (Quincke) needles. With an accidental puncture by a 16–18G Tuohy needle, more than half of patients get a headache.\n\nFeatures: a frontal or occipital headache that is worse within minutes of sitting or standing and better lying flat, usually beginning within 72 hours. It may come with neck stiffness, nausea, tinnitus, hearing change, photophobia or, rarely, cranial nerve palsy (often the sixth nerve).\n\nManagement: explain and reassure, give simple analgesia, fluids and caffeine; bed rest does not prevent it. An epidural blood patch is the definitive treatment for a significant headache, with a high success rate, though it may need repeating. Always consider other diagnoses, especially when the headache is not postural or there are neurological signs: subdural haematoma, cerebral venous sinus thrombosis, meningitis and pre-eclampsia.\n\nFollow-up matters: document the puncture, inform the patient, and make sure they know how to get help after discharge."
+    },
+    {
+     "k": "an-sux-hyperk",
+     "topic": "Neuromuscular block",
+     "q": "In which patient can suxamethonium cause dangerous hyperkalaemia?",
+     "o": [
+      "A fit patient for elective surgery",
+      "A patient with major burns 5 days ago",
+      "A patient with a burn sustained 30 minutes ago",
+      "A patient with well-controlled asthma"
+     ],
+     "c": 1,
+     "l1": "Patients with major burns (from about 24–48 hours after injury), and others with upregulated acetylcholine receptors.",
+     "l2": "Suxamethonium normally raises potassium by about 0.5 mmol/L. After burns, denervation, spinal cord injury, prolonged immobility or critical illness, extra immature acetylcholine receptors spread across the muscle membrane, and suxamethonium can then release enough potassium to cause cardiac arrest. The risk starts about 24–48 hours after injury and lasts for months, so suxamethonium is safe immediately after a burn but should be avoided after that window.",
+     "l3": "Suxamethonium is a depolarising neuromuscular blocker. It binds acetylcholine receptors and depolarises the muscle membrane, which normally releases a small amount of potassium, raising plasma K+ by about 0.5 mmol/L.\n\nIn some conditions the muscle grows extra acetylcholine receptors, including immature (fetal-type) and alpha-7 receptors spread across the whole membrane, not just the end-plate. Suxamethonium then depolarises much more of the muscle at once, and potassium can rise sharply enough to cause ventricular arrhythmias or cardiac arrest.\n\nHigh-risk situations: major burns (risk from roughly 24–48 hours after injury, lasting until the wounds heal and beyond), upper or lower motor neurone lesions including spinal cord injury and stroke with paralysis (after the first day or two), prolonged immobilisation, critical illness myopathy and polyneuropathy, crush injuries, and some muscular dystrophies (especially in boys with undiagnosed Duchenne, causing hyperkalaemic arrest with rhabdomyolysis). Existing hyperkalaemia is also a reason to avoid it.\n\nIn the first hours after a burn or spinal injury the receptors have not yet increased, so suxamethonium can still be used for RSI if needed.\n\nAlternatives: rocuronium 1.0–1.2 mg/kg gives intubating conditions in about 60 seconds, with sugammadex available for reversal.\n\nOther suxamethonium issues to remember: bradycardia (especially in children and with repeat doses), myalgia, raised intraocular and intragastric pressure, MH triggering, and prolonged block with butyrylcholinesterase deficiency."
+    },
+    {
+     "k": "an-airway-001",
+     "topic": "airway",
+     "o": [
+      "Three attempts, with a fourth only by a more experienced operator",
+      "Two attempts in total",
+      "Five attempts if SpO2 stays above 90%",
+      "Unlimited attempts while oxygenation is maintained"
+     ],
+     "q": "During a rapid sequence induction, the first attempt at laryngoscopy fails and SpO2 is 93%. According to DAS 2015, what is the maximum number of intubation attempts (including one by a more experienced colleague) before moving to Plan B?",
+     "l1": "Plan A allows up to three attempts (plus one by a more experienced colleague, i.e. maximum 3+1), then declare failed intubation and go to Plan B (SGA).",
+     "l2": "Each attempt causes airway trauma and swelling, making later attempts and mask ventilation harder. DAS limits attempts, insists each attempt is optimised (position, BURP, bougie, videolaryngoscope) and that failure is declared out loud so the team moves to a second-generation supraglottic airway with 100% oxygen.",
+     "l3": "DAS 2015 UNANTICIPATED DIFFICULT INTUBATION\nPlan A: facemask ventilation and tracheal intubation. Optimise head and neck position, preoxygenate (consider high-flow nasal oxygen), full neuromuscular block, maximum 3 attempts (4th by more experienced operator). Use videolaryngoscopy early.\nPlan B: second-generation SGA, maximum 3 insertion attempts. If oxygenation works: stop and think (wake, intubate through SGA with fibrescope, or proceed).\nPlan C: facemask ventilation; if possible, wake the patient (sugammadex 16 mg/kg if rocuronium).\nPlan D: CICO: declare, scalpel-bougie-tube cricothyroidotomy (size 10 blade, bougie, 6.0 cuffed tube).\nKey behaviours: call for help early, declare each failure, maintain oxygenation, avoid fixation.",
+     "c": 0
+    },
+    {
+     "k": "an-airway-002",
+     "topic": "airway",
+     "o": [
+      "A beard",
+      "Mallampati class 2",
+      "Thyromental distance of 7 cm",
+      "Interincisor gap of 4 cm"
+     ],
+     "q": "Which finding at preoperative assessment is the strongest single predictor of difficult facemask ventilation?",
+     "l1": "Beard is one of the classic predictors of difficult mask ventilation (with obesity, age >55, edentulousness, snoring/OSA, neck radiation).",
+     "l2": "Difficult mask ventilation predictors (Langeron, Kheterpal): BMI >26–30, beard, edentulous, age >55, history of snoring or OSA, neck radiation changes, Mallampati 3–4, limited jaw protrusion. A beard prevents the mask seal; trimming or applying a clear dressing/gel can help. The other options are normal values.",
+     "l3": "PREDICTING DIFFICULT AIRWAYS\nMask ventilation (OBESE mnemonic): Obese, Bearded, Elderly, Snorer, Edentulous. Also neck radiation, male, Mallampati 3–4.\nLaryngoscopy: Mallampati 3–4, thyromental distance <6.5 cm, interincisor gap <3 cm, poor jaw protrusion, limited neck extension, previous difficult airway.\nSGA: small mouth opening, upper airway pathology, rigid cervical spine.\nFront of neck access: obesity, radiation, neck masses, tracheal deviation.\nCombined predictors matter more than any single test; most difficult airways are unpredicted, so prepare a strategy (Plans A–D) for every patient.",
+     "c": 0
+    },
+    {
+     "k": "an-airway-003",
+     "topic": "airway",
+     "o": [
+      "Scalpel cricothyroidotomy: size 10 blade, bougie, size 6.0 cuffed tube",
+      "Needle cricothyroidotomy with jet ventilation from a wall-oxygen source",
+      "Formal surgical tracheostomy by the anaesthetist",
+      "Retrograde intubation via the cricothyroid membrane"
+     ],
+     "q": "In a can't intubate, can't oxygenate (CICO) emergency in an adult, what is the DAS-recommended technique for emergency front of neck access?",
+     "l1": "DAS 2015: scalpel–bougie–tube through the cricothyroid membrane (\"stab, twist, bougie, tube\").",
+     "l2": "Narrow-bore cannula techniques have high failure and barotrauma rates (NAP4). The scalpel technique uses equipment available everywhere, gives a cuffed tube that protects the airway and allows normal ventilation and capnography. If the membrane is impalpable, use an 8–10 cm vertical skin incision then blunt dissection to identify it.",
+     "l3": "SCALPEL CRICOTHYROIDOTOMY (DAS 2015)\nDeclare CICO. Full neuromuscular blockade. Extend the neck.\nPalpable membrane: stand on the patient's left (right-handed operator); stabilise larynx with left hand; transverse stab incision through the membrane with a size 10 blade, cutting edge towards you; rotate the blade 90° so the sharp edge points caudally; pull the blade towards you to open the incision; slide a bougie along the blade into the trachea; railroad a lubricated 6.0 cuffed tube; inflate cuff; ventilate; confirm with capnography; secure.\nImpalpable membrane: 8–10 cm vertical midline incision, blunt dissection with fingers to find the larynx, then proceed as above.\nTraining on manikins at least annually is recommended.",
+     "c": 0
+    },
+    {
+     "k": "an-airway-004",
+     "topic": "airway",
+     "o": [
+      "25° head-up (ramped) position with high-flow nasal oxygen continued during apnoea",
+      "Supine with 3 tidal breaths of 21% oxygen",
+      "Head-down position to aid venous return",
+      "Facemask 6 L/min for 1 minute"
+     ],
+     "q": "An obese patient (BMI 45) is to have rapid sequence induction. Which preoxygenation strategy best prolongs safe apnoea time?",
+     "l1": "Head-up/ramped positioning plus high-flow nasal oxygen (apnoeic oxygenation) extends time to desaturation.",
+     "l2": "Obesity reduces FRC and increases oxygen consumption, so desaturation is rapid. Ramping (ear level with sternal notch) and 25–30° head-up improve FRC and laryngoscopy view. Aim end-tidal O2 >0.9 with a tight-fitting facemask, then high-flow nasal oxygen (up to 70 L/min) during apnoea to provide apnoeic oxygenation. CPAP/PEEP during preoxygenation further helps.",
+     "l3": "PREOXYGENATION AND APNOEIC OXYGENATION\nGoal: fill FRC with oxygen (end-tidal O2 ≥0.9).\nTechniques: 3 minutes tidal breathing, or 8 vital capacity breaths in 60 s, with a well-sealed facemask at high flow.\nPosition: head-up 20–30°, ramped in obesity.\nHigh-flow nasal oxygen (THRIVE): humidified, up to 70 L/min; continue after induction to extend safe apnoea.\nAdd CPAP 5–10 cmH2O in obese/hypoxaemic patients.\nSafe apnoea (to SpO2 90%): healthy adult ~8 min; obese ~2–3 min; children and pregnant women even less.\nMonitor: SpO2, end-tidal O2 and CO2 throughout.",
+     "c": 0
+    },
+    {
+     "k": "an-pharm-001",
+     "topic": "pharm",
+     "o": [
+      "4 mg/kg (280 mg)",
+      "2 mg/kg (140 mg)",
+      "16 mg/kg (1120 mg)",
+      "0.5 mg/kg (35 mg)"
+     ],
+     "q": "A 70 kg patient has residual neuromuscular block after rocuronium with a train-of-four count of 0 and a post-tetanic count of 2. What dose of sugammadex is recommended?",
+     "l1": "Deep block (PTC 1–2, TOF 0): sugammadex 4 mg/kg. Moderate block (TOF count 2 reappears): 2 mg/kg. Immediate reversal after 1.2 mg/kg rocuronium: 16 mg/kg.",
+     "l2": "Sugammadex encapsulates aminosteroid relaxants (rocuronium > vecuronium). Dosing is by depth of block measured by quantitative or qualitative monitoring and by actual body weight. Under-dosing risks recurarisation. Neostigmine cannot reverse deep block.",
+     "l3": "REVERSAL OF NEUROMUSCULAR BLOCK\nMonitoring: quantitative TOF ratio ≥0.9 at adductor pollicis before extubation (Association of Anaesthetists 2021 monitoring standards recommend quantitative monitoring).\nSugammadex: 2 mg/kg if TOF count ≥2; 4 mg/kg if PTC 1–2; 16 mg/kg for immediate reversal (CICO/can't intubate). Use actual body weight. Rare anaphylaxis and bradycardia; interacts with hormonal contraception (equivalent to missing a pill dose: use extra precautions 7 days).\nNeostigmine 50 mcg/kg (max 5 mg) with glycopyrronium 10 mcg/kg: only when TOF count ≥2–4; ceiling effect; muscarinic side effects.\nResidual block causes hypoxaemia, aspiration and pulmonary complications.",
+     "c": 0
+    },
+    {
+     "k": "an-pharm-002",
+     "topic": "pharm",
+     "o": [
+      "Sevoflurane",
+      "Propofol",
+      "Rocuronium",
+      "Remifentanil"
+     ],
+     "q": "A patient with a history of malignant hyperthermia susceptibility needs general anaesthesia. Which drug must be avoided?",
+     "l1": "All volatile agents and suxamethonium are MH triggers; use a trigger-free technique (TIVA, non-depolarising relaxant).",
+     "l2": "MH is a pharmacogenetic disorder (RYR1/CACNA1S) in which triggers cause uncontrolled calcium release from sarcoplasmic reticulum. Safe drugs include propofol, opioids, non-depolarising relaxants, local anaesthetics, nitrous oxide and benzodiazepines. Prepare the machine (charcoal filters or flush per manufacturer), have dantrolene available, and refer suspected cases to the UK MH Unit (Leeds).",
+     "l3": "MALIGNANT HYPERTHERMIA\nTriggers: volatile agents, suxamethonium.\nSigns: unexplained rising EtCO2, tachycardia, masseter spasm, rigidity, hyperthermia (often late), hyperkalaemia, metabolic acidosis, rising CK, myoglobinuria, arrhythmias.\nManagement (AAGBI 2020 MH guideline): stop triggers, call for help, 100% O2 high flow, switch to TIVA, change to clean breathing system with charcoal filters; dantrolene 2.5 mg/kg IV, then 1 mg/kg repeated until resolution (up to 10 mg/kg); active cooling; treat hyperkalaemia, arrhythmias (avoid calcium channel blockers), acidosis; monitor urine output and CK; ICU.\nAfterwards: refer patient and family to Leeds MH Unit for in-vitro contracture testing/genetics.",
+     "c": 0
+    },
+    {
+     "k": "an-pharm-003",
+     "topic": "pharm",
+     "o": [
+      "Inherited plasma cholinesterase deficiency",
+      "Malignant hyperthermia",
+      "Hyperkalaemia",
+      "Opioid overdose"
+     ],
+     "q": "A 30-year-old receives suxamethonium and has prolonged apnoea for 2 hours. What is the most likely cause?",
+     "l1": "Suxamethonium apnoea from atypical plasma cholinesterase (butyrylcholinesterase) genes or acquired deficiency.",
+     "l2": "Suxamethonium normally lasts 5–10 minutes because plasma cholinesterase hydrolyses it. Homozygous atypical variants cause apnoea for hours. Management: keep the patient sedated and ventilated until recovery (confirmed with nerve stimulator), then test patient and family (dibucaine and fluoride numbers) and issue an alert card. Acquired causes: pregnancy, liver disease, malnutrition, cardiopulmonary bypass, drugs (neostigmine, ecothiopate).",
+     "l3": "SUXAMETHONIUM\nDose 1–1.5 mg/kg IV (2 mg/kg infants), onset 30–60 s.\nSide effects: hyperkalaemia (rise ~0.5 mmol/L; massive in burns >24 h, denervation, crush, prolonged immobility), bradycardia (especially repeat doses and children), myalgia, raised intraocular/intragastric pressure, MH trigger, anaphylaxis (a common cause in NAP6 era alongside antibiotics), prolonged block in cholinesterase deficiency.\nContraindications: MH susceptibility, hyperkalaemia risk, known cholinesterase deficiency, some myopathies.\nRocuronium 1.2 mg/kg with sugammadex available is a common alternative for RSI.",
+     "c": 0
+    },
+    {
+     "k": "an-pharm-004",
+     "topic": "pharm",
+     "o": [
+      "Potentiation of GABA-A receptor chloride currents",
+      "NMDA receptor antagonism",
+      "Alpha-2 adrenoceptor agonism",
+      "Sodium channel blockade"
+     ],
+     "q": "What is the principal mechanism by which propofol produces hypnosis?",
+     "l1": "Propofol acts mainly as a positive allosteric modulator of the GABA-A receptor.",
+     "l2": "Ketamine is an NMDA antagonist, dexmedetomidine an alpha-2 agonist, and local anaesthetics block sodium channels. Propofol's GABA-A effect increases chloride conductance and hyperpolarises neurones. It also causes vasodilatation and myocardial depression, explaining hypotension on induction.",
+     "l3": "PROPOFOL\nPresentation: 1% or 2% lipid emulsion (soya oil, egg lecithin).\nInduction 1.5–2.5 mg/kg (less in elderly); maintenance by TCI (Marsh, Schnider, Eleveld models).\nEffects: hypotension, apnoea, anti-emetic, reduced airway reflexes (good for SGA), pain on injection (lidocaine helps).\nKinetics: rapid redistribution; high clearance exceeding hepatic blood flow (extrahepatic metabolism).\nPropofol infusion syndrome: prolonged high-dose infusion (>4 mg/kg/h for >48 h): metabolic acidosis, rhabdomyolysis, hyperkalaemia, arrhythmias, cardiac failure; risk factors include young age, catecholamines, steroids, low carbohydrate intake.\nEgg/soya allergy is not a contraindication per current UK advice.",
+     "c": 0
+    },
+    {
+     "k": "an-regional-001",
+     "topic": "regional",
+     "o": [
+      "2 mg/kg (about 150 mg)",
+      "7 mg/kg",
+      "0.5 mg/kg",
+      "10 mg/kg"
+     ],
+     "q": "What is the maximum recommended dose of plain levobupivacaine for a single injection in an adult?",
+     "l1": "Bupivacaine and levobupivacaine: about 2 mg/kg (max ~150 mg) as a single dose; lidocaine 3 mg/kg plain, 7 mg/kg with adrenaline; ropivacaine 3 mg/kg.",
+     "l2": "Maximum doses are guides; toxicity depends on site (intercostal > caudal > epidural > brachial plexus > subcutaneous), speed of absorption, patient factors (elderly, cardiac, hepatic impairment, pregnancy) and whether adrenaline is added. Use lean body weight in obesity.",
+     "l3": "LOCAL ANAESTHETIC DOSES (adult guide)\nLidocaine: 3 mg/kg plain, 7 mg/kg with adrenaline.\nPrilocaine: 6 mg/kg (8 with felypressin); methaemoglobinaemia above ~600 mg.\nBupivacaine/levobupivacaine: 2 mg/kg (max 150 mg single dose; 400 mg/24 h).\nRopivacaine: 3 mg/kg.\nChloroprocaine: 11 mg/kg.\nReduce in elderly, frail, hepatic or cardiac failure, and for blocks with high vascular absorption. Combine fractions when mixing agents (they are additive).\nSafety: ultrasound guidance, aspiration, incremental injection, monitoring, Intralipid immediately available, Stop Before You Block.",
+     "c": 0
+    },
+    {
+     "k": "an-regional-002",
+     "topic": "regional",
+     "o": [
+      "20% lipid emulsion 1.5 mL/kg bolus over 1 minute, then infusion 15 mL/kg/h",
+      "Lidocaine 1 mg/kg IV",
+      "Vasopressin 40 units IV",
+      "Phenytoin 15 mg/kg IV"
+     ],
+     "q": "A patient becomes agitated, then has a seizure and broad-complex bradycardia after an interscalene block. After calling for help and securing the airway, what specific treatment should be given?",
+     "l1": "Local anaesthetic systemic toxicity (LAST): give Intralipid 20% 1.5 mL/kg bolus then 15 mL/kg/h (Association of Anaesthetists 2010 guideline).",
+     "l2": "Up to two further boluses can be given at 5-minute intervals, and the infusion doubled to 30 mL/kg/h if instability persists (maximum cumulative 12 mL/kg). Treat seizures with a benzodiazepine, thiopental or propofol (small doses). CPR may need to be prolonged (>1 h). Avoid lidocaine as an antiarrhythmic; reduce adrenaline doses (<1 mcg/kg).",
+     "l3": "LAST MANAGEMENT\nRecognise: perioral tingling, metallic taste, agitation, seizures, loss of consciousness, then arrhythmias (bradycardia, broad QRS, VF, asystole). Can be delayed after blocks.\nImmediate: stop injection, call for help, airway with 100% O2, hyperventilate slightly (alkalosis reduces toxicity), IV access, control seizures.\nLipid: Intralipid 20% 1.5 mL/kg over 1 min; infusion 15 mL/kg/h; repeat bolus twice at 5-min intervals if needed; double infusion; max 12 mL/kg.\nCardiac arrest: start CPR (ALS); lipid as above; consider cardiopulmonary bypass.\nReport to MHRA and the LipidRescue registry; Datix.",
+     "c": 0
+    },
+    {
+     "k": "an-regional-003",
+     "topic": "regional",
+     "o": [
+      "72 hours",
+      "12 hours",
+      "24 hours",
+      "7 days"
+     ],
+     "q": "A patient on apixaban 5 mg twice daily with normal renal function is listed for elective surgery under spinal anaesthesia. How long before the spinal should the last dose be taken (ASRA/RA-UK guidance)?",
+     "l1": "Apixaban (treatment dose): stop 72 hours before neuraxial block (ASRA 2018); restart ≥6 hours after puncture or catheter removal.",
+     "l2": "DOAC timings depend on renal function and dose. Rivaroxaban 72 h, dabigatran 72–120 h depending on CrCl, edoxaban 72 h. Prophylactic LMWH 12 h, treatment LMWH 24 h. Aspirin alone is not a contraindication. Clopidogrel 5–7 days, ticagrelor 5 days, prasugrel 7 days.",
+     "l3": "ANTICOAGULANTS AND NEURAXIAL BLOCK (ASRA 2018 / ESRA / RA-UK)\nStop before block:\nProphylactic LMWH 12 h; treatment LMWH 24 h.\nUFH SC prophylactic 4–6 h; IV infusion 4–6 h with normal APTT.\nWarfarin: INR <1.4 (ideally ≤1.2 for some guidance).\nApixaban, rivaroxaban, edoxaban: 72 h.\nDabigatran: 72 h (CrCl ≥80), up to 120 h with renal impairment.\nClopidogrel 5–7 d; prasugrel 7 d; ticagrelor 5 d; aspirin/NSAIDs alone OK.\nPlatelets: commonly ≥75–80 × 10⁹/L for neuraxial if stable.\nAfter removal: LMWH prophylaxis ≥4 h after puncture/catheter removal (12 h if traumatic per some guides), DOAC ≥6 h.\nNeuro observations; urgent MRI if haematoma suspected (decompression within 8 h).",
+     "c": 0
+    },
+    {
+     "k": "an-regional-004",
+     "topic": "regional",
+     "o": [
+      "Epidural blood patch with 15–20 mL autologous blood",
+      "Further IV fluids for 3 days",
+      "Sumatriptan 6 mg SC",
+      "Lumbar MRI before any treatment"
+     ],
+     "q": "After an uneventful spinal, a patient has a positional, fronto-occipital headache on day 2 that resolves lying flat. Conservative measures have failed for 48 hours. What is the most effective treatment?",
+     "l1": "Post-dural puncture headache: epidural blood patch (about 20 mL) has the highest success rate (~70–90%).",
+     "l2": "PDPH from CSF leak causes intracranial hypotension. Conservative: analgesia, fluids, caffeine. If it persists or is severe, a blood patch at the same or one level below is effective. Red flags (fever, focal signs, non-positional headache, seizures) need imaging to exclude subdural haematoma, meningitis or venous sinus thrombosis. Sphenopalatine ganglion block is an alternative with weaker evidence.",
+     "l3": "POST-DURAL PUNCTURE HEADACHE\nIncidence: spinal with 25–27G pencil-point <1%; accidental dural puncture with 16–18G epidural needle ~50–80%.\nFeatures: within 72 h, postural (worse within 15 min of sitting), occipital/frontal, neck stiffness, tinnitus, diplopia (CN VI).\nManagement (OAA 2018 for obstetrics): explain, simple analgesia, fluids, caffeine (limited evidence); epidural blood patch with up to 20 mL of sterile autologous blood, lie flat 1–2 h; may repeat once.\nFollow up all patients; warn of subdural haematoma; document; give written information.",
+     "c": 0
+    },
+    {
+     "k": "an-periop-001",
+     "topic": "periop",
+     "o": [
+      "Defer surgery until dual antiplatelet therapy can be safely completed (ideally 6–12 months)",
+      "Stop both antiplatelets 7 days before surgery and proceed",
+      "Proceed while stopping aspirin only",
+      "Bridge with LMWH and stop antiplatelets"
+     ],
+     "q": "A patient with a drug-eluting coronary stent placed 2 months ago for an acute coronary syndrome needs elective hernia repair. What is the most appropriate plan?",
+     "l1": "Early stent thrombosis risk is high; defer elective non-cardiac surgery until DAPT duration is complete (minimum 6 months for elective, 12 for ACS), discussing with cardiology.",
+     "l2": "Stopping DAPT soon after stenting risks catastrophic stent thrombosis (MI, death). LMWH does not protect against stent thrombosis. If surgery cannot wait, continue aspirin and discuss stopping the P2Y12 inhibitor at the latest possible time, ideally in a centre with 24-h PCI.",
+     "l3": "STENTS AND SURGERY (ESC 2022)\nElective non-cardiac surgery: defer until ≥6 months after PCI in stable disease, 12 months after ACS (3 months minimum if time-sensitive surgery and cardiology agree).\nAspirin: continue perioperatively unless bleeding risk prohibits (e.g. intracranial, posterior eye, prostate).\nP2Y12 inhibitors: stop clopidogrel and ticagrelor 5 days before, prasugrel 7 days, only after cardiology discussion.\nNo LMWH bridging for antiplatelets.\nRestart within 24–48 h when haemostasis allows.",
+     "c": 0
+    },
+    {
+     "k": "an-periop-002",
+     "topic": "periop",
+     "o": [
+      "The day before surgery and on the day of surgery (omit for at least 1 day before; 3 days for ertugliflozin)",
+      "Continue it, including the morning of surgery",
+      "Stop it 2 weeks before",
+      "Stop it only if HbA1c is above 69 mmol/mol"
+     ],
+     "q": "A type 2 diabetic on empagliflozin is listed for major elective surgery. When should the empagliflozin be stopped?",
+     "l1": "SGLT2 inhibitors are withheld the day before and the day of surgery (CPOC 2022/MHRA) because of euglycaemic ketoacidosis risk.",
+     "l2": "Euglycaemic DKA can occur with normal glucose, so check ketones perioperatively. Restart once eating and drinking normally and well hydrated. Check capillary ketones if unwell; treat ketosis >1.5 mmol/L with a DKA-type protocol even with normal glucose.",
+     "l3": "DIABETES AND SURGERY (CPOC 2022)\nAim: HbA1c <69 mmol/mol for elective surgery where possible; short starvation; first on list.\nDay before/day of surgery:\nSGLT2 inhibitors: omit day before and day of surgery.\nMetformin: continue unless eGFR <60, contrast or long starvation (omit lunchtime dose if missing >1 meal).\nSulfonylureas: omit on the day.\nGLP-1 agonists: generally continue; weekly injections raise aspiration concern (consider ultrasound gastric assessment/RSI).\nLong-acting insulin: give 80% of usual dose the evening before/morning of surgery.\nVRIII if more than one missed meal or poor control; glucose target 6–10 mmol/L (4–12 acceptable).",
+     "c": 0
+    },
+    {
+     "k": "an-periop-003",
+     "topic": "periop",
+     "o": [
+      "Symptomatic severe stenosis (aortic valve area <1.0 cm², mean gradient >40 mmHg) with syncope",
+      "Asymptomatic mild stenosis with valve area 1.8 cm²",
+      "Ejection systolic murmur with normal echo",
+      "Aortic sclerosis without gradient"
+     ],
+     "q": "Which feature makes a patient with aortic stenosis highest risk for non-cardiac surgery?",
+     "l1": "Symptomatic severe AS (angina, syncope, breathlessness) carries high risk; elective surgery should usually follow valve intervention (TAVI or AVR).",
+     "l2": "Severe AS: AVA <1.0 cm², mean gradient >40 mmHg, peak velocity >4 m/s. Fixed outflow obstruction means hypotension reduces coronary perfusion of a hypertrophied ventricle, producing ischaemia and a downward spiral. Maintain sinus rhythm, normal-slow heart rate, preload and afterload (vasopressors such as metaraminol or phenylephrine).",
+     "l3": "AORTIC STENOSIS AND ANAESTHESIA\nGoals: avoid hypotension, tachycardia and arrhythmias; maintain preload and SVR.\nMonitoring: arterial line before induction in moderate–severe AS; 5-lead ECG.\nTechnique: careful titrated induction; vasopressor infusion ready; avoid large rapid neuraxial sympathectomy (low-dose or unilateral spinal, slow titrated epidural, or GA); treat AF promptly (DC cardioversion if unstable).\nElective surgery: refer symptomatic severe AS for valve assessment first; urgent surgery may proceed with senior anaesthetic and cardiology input.",
+     "c": 0
+    },
+    {
+     "k": "an-periop-004",
+     "topic": "periop",
+     "o": [
+      "Preoperative creatinine >177 µmol/L",
+      "Age over 65",
+      "Atrial fibrillation",
+      "Hypertension"
+     ],
+     "q": "Using the Revised Cardiac Risk Index (Lee), which of the following counts as a risk factor?",
+     "l1": "RCRI factors: high-risk surgery, ischaemic heart disease, heart failure, cerebrovascular disease, insulin-treated diabetes, creatinine >177 µmol/L (2 mg/dL).",
+     "l2": "Each factor adds risk of major cardiac complications (0 factors ~0.4%, 1 ~1%, 2 ~2.4%, ≥3 ~5.4%). Age, AF and hypertension are not RCRI items, although they matter clinically. Functional capacity (≥4 METs) and NT-proBNP refine risk (ESC 2022).",
+     "l3": "CARDIAC RISK ASSESSMENT (ESC 2022)\nStep 1: urgency of surgery.\nStep 2: active cardiac conditions (unstable angina, decompensated HF, significant arrhythmias, severe valve disease).\nStep 3: surgical risk (low <1%, intermediate 1–5%, high >5% such as vascular, major abdominal).\nStep 4: patient risk: RCRI, functional capacity (Duke Activity Status Index), NT-proBNP/BNP and troponin baseline in high-risk patients.\nStep 5: further tests (echo, stress imaging) only if they change management.\nOptimise: continue beta-blockers and statins; don't start high-dose beta-blockers just before surgery.",
+     "c": 0
+    },
+    {
+     "k": "an-emerg-001",
+     "topic": "emerg",
+     "o": [
+      "Adrenaline 50 micrograms IV, repeated as needed",
+      "Adrenaline 1 mg IV bolus",
+      "Chlorphenamine 10 mg IV",
+      "Hydrocortisone 200 mg IV"
+     ],
+     "q": "Ten minutes after induction with propofol, rocuronium and cefazolin, a patient has BP 55/30, HR 130 and bronchospasm. After stopping triggers and calling for help, what is the first-line drug and dose?",
+     "l1": "Suspected anaphylaxis under anaesthesia: adrenaline 50 mcg IV (0.5 mL of 1:10,000), repeat as needed; start an infusion if more than 3 doses are needed.",
+     "l2": "NAP6: the commonest culprits are antibiotics (teicoplanin, co-amoxiclav), NMBAs, chlorhexidine and patent blue. Give rapid crystalloid (20 mL/kg), 100% oxygen, elevate legs. Adrenaline 1 mg IV is only for cardiac arrest. Antihistamines and steroids are no longer first-line (Resuscitation Council UK 2021). Take mast cell tryptase at diagnosis, 1–2 h and >24 h. Refer to an allergy clinic.",
+     "l3": "PERIOPERATIVE ANAPHYLAXIS (AAGBI/NAP6)\nRecognise: hypotension (commonest first sign), bronchospasm, tachy- or bradycardia, rash (may be absent), oedema; may present as PEA.\nImmediate: call for help, stop triggers (including chlorhexidine, colloids), 100% O2, airway, elevate legs, CPR if SBP <50 mmHg.\nAdrenaline IV 50 mcg boluses (or 0.5 mg IM if no IV access); infusion if refractory; consider glucagon in beta-blocked patients; vasopressin/metaraminol for refractory hypotension.\nFluids: 20 mL/kg crystalloid, repeat.\nBronchospasm: salbutamol, magnesium.\nInvestigations: tryptase ×3.\nAfter: ICU, inform patient, report (MHRA Yellow Card), Datix, allergy clinic referral with full drug list and timings.",
+     "c": 0
+    },
+    {
+     "k": "an-emerg-002",
+     "topic": "emerg",
+     "o": [
+      "After the third shock",
+      "Before the first shock",
+      "After the first shock",
+      "Only after 5 shocks"
+     ],
+     "q": "In an adult cardiac arrest with a shockable rhythm, when is amiodarone 300 mg first given (Resuscitation Council UK 2021)?",
+     "l1": "Adrenaline 1 mg and amiodarone 300 mg are given after the third shock; a further amiodarone 150 mg after the fifth.",
+     "l2": "For VF/pVT: shock, 2 min CPR, rhythm check; after 3 shocks give adrenaline 1 mg and amiodarone 300 mg; adrenaline every 3–5 min (alternate cycles) thereafter. Consider reversible causes (4 Hs and 4 Ts). In a monitored arrest (e.g. theatre) up to three stacked shocks can be given first.",
+     "l3": "ADULT ALS (RCUK 2021)\nShockable (VF/pVT): shock → CPR 2 min → check; adrenaline 1 mg + amiodarone 300 mg after 3rd shock; amiodarone 150 mg after 5th; adrenaline every 3–5 min.\nNon-shockable (PEA/asystole): CPR, adrenaline 1 mg as soon as IV/IO access, then every 3–5 min.\nReversible causes: Hypoxia, Hypovolaemia, Hypo/hyperkalaemia/metabolic, Hypothermia; Thrombosis (coronary/pulmonary), Tension pneumothorax, Tamponade, Toxins.\nPerioperative extras: stop surgery/anaesthetic agents, consider anaphylaxis, LAST (lipid), high neuraxial block, gas embolism, haemorrhage, auto-PEEP.\nWaveform capnography confirms tube placement and ROSC; consider ECPR in selected cases.",
+     "c": 0
+    },
+    {
+     "k": "an-emerg-003",
+     "topic": "emerg",
+     "o": [
+      "Red cells to plasma about 1:1, with early platelets and tranexamic acid",
+      "Red cells only until the Hb is below 60 g/L",
+      "Crystalloid 3 L before any blood",
+      "Plasma only, then red cells"
+     ],
+     "q": "During a major haemorrhage after trauma, which component ratio does UK practice target in the initial empirical transfusion pack?",
+     "l1": "Damage control resuscitation: red cells:FFP ~1:1, platelets after ~8 units, cryoprecipitate if fibrinogen <1.5 g/L, tranexamic acid 1 g within 3 h of injury.",
+     "l2": "Avoid large crystalloid volumes (dilutional coagulopathy, acidosis, hypothermia). Use viscoelastic testing (ROTEM/TEG) when available to guide products. Keep calcium (ionised >1.1 mmol/L) and temperature normal. Permissive hypotension (SBP 80–90) until bleeding control, except in head injury.",
+     "l3": "MAJOR HAEMORRHAGE (BSH 2015/NICE NG39)\nActivate the major haemorrhage protocol; one person coordinates; send samples.\nTranexamic acid 1 g IV over 10 min within 3 h, then 1 g over 8 h (CRASH-2).\nProducts: 1:1 red cells:FFP initially; platelets to keep >75 × 10⁹/L (>100 in head injury); fibrinogen >1.5 g/L (cryoprecipitate 2 pools or fibrinogen concentrate).\nTargets: Hb 70–90 g/L; ionised Ca >1.1; temperature >36°C; pH >7.2; lactate falling.\nSource control: surgery or interventional radiology.\nCell salvage where appropriate. Stand down the protocol and return unused products.",
+     "c": 0
+    },
+    {
+     "k": "an-emerg-004",
+     "topic": "emerg",
+     "o": [
+      "Bone cement implantation syndrome",
+      "Malignant hyperthermia",
+      "Anaphylaxis to propofol",
+      "Endobronchial intubation"
+     ],
+     "q": "A patient on a TIVA ventilated list develops sudden hypotension, tachycardia, a fall in end-tidal CO2 from 4.8 to 2.1 kPa and desaturation during hip arthroplasty cementing. What is the most likely diagnosis?",
+     "l1": "Bone cement implantation syndrome: hypoxia, hypotension and fall in EtCO2 (from pulmonary embolisation) at cementing.",
+     "l2": "Embolisation of fat, marrow and cement particles raises pulmonary vascular resistance and causes right ventricular failure. Risk factors: elderly, ASA 3–4, pulmonary hypertension, cardiac disease, pathological fracture, long-stem prostheses. Joint guidance (AAGBI/BOA/BGS 2015) defines team roles: surgeon washes and dries canal, uses retrograde cementing and vents; anaesthetist maintains BP and watches for early signs.",
+     "l3": "BONE CEMENT IMPLANTATION SYNDROME\nGrades: 1 = SpO2 <94% or SBP fall >20%; 2 = SpO2 <88% or SBP fall >40% or loss of consciousness; 3 = cardiovascular collapse needing CPR.\nPrevention: identify high-risk patients at the team brief; avoid hypovolaemia; FiO2 increase at cementing; invasive BP in high risk; consider uncemented prosthesis.\nManagement: 100% oxygen, fluids, vasopressors (metaraminol, noradrenaline), inotropes for RV failure, CPR if arrest.\nParticularly relevant to hip hemiarthroplasty for fractured neck of femur.",
+     "c": 0
+    },
+    {
+     "k": "an-obs-001",
+     "topic": "obs",
+     "o": [
+      "Magnesium sulfate 4 g IV over 5–15 minutes, then 1 g/h for 24 hours",
+      "Phenytoin 15 mg/kg IV",
+      "Diazepam 10 mg IV followed by an infusion",
+      "Levetiracetam 1 g IV"
+     ],
+     "q": "A woman at 38 weeks with severe pre-eclampsia (BP 170/115) is having a seizure. What is the first-line anticonvulsant regimen?",
+     "l1": "Eclampsia: MgSO4 4 g loading over 5–15 min, then 1 g/h; a further 2–4 g for recurrent seizures (Collaborative Eclampsia Trial; NICE NG133).",
+     "l2": "Magnesium is superior to diazepam and phenytoin for preventing recurrence. Monitor reflexes, respiratory rate (>12) and urine output; toxicity causes loss of reflexes, respiratory depression and cardiac arrest (antidote calcium gluconate 10 mL of 10%). Control BP (labetalol, nifedipine, hydralazine) with target <150/100 mmHg.",
+     "l3": "SEVERE PRE-ECLAMPSIA AND ECLAMPSIA (NICE NG133)\nDefinition: hypertension after 20 weeks with proteinuria or organ dysfunction.\nBP control: labetalol (oral/IV), nifedipine, IV hydralazine; target ≤135/85 on treatment; treat ≥160/110 urgently.\nMagnesium: seizure or severe features.\nFluids: restrict to ~80 mL/h (pulmonary oedema risk).\nAnaesthesia: early epidural (platelets ≥75–80 and stable); spinal for caesarean if platelets acceptable; GA risks hypertensive surge at laryngoscopy (use remifentanil/alfentanil, short-acting agents) and difficult airway (oedema).\nDelivery is definitive; monitor HELLP (haemolysis, raised liver enzymes, low platelets).",
+     "c": 0
+    },
+    {
+     "k": "an-obs-002",
+     "topic": "obs",
+     "o": [
+      "Prophylactic phenylephrine infusion titrated to keep SBP ≥90% of baseline",
+      "Ephedrine 30 mg boluses only when SBP falls below 80 mmHg",
+      "No vasopressor; give 3 L crystalloid preload",
+      "Adrenaline infusion"
+     ],
+     "q": "After spinal anaesthesia for caesarean section, what is the recommended first-line vasopressor strategy (international consensus 2018)?",
+     "l1": "Phenylephrine infusion (e.g. 25–50 mcg/min) started with the spinal, aiming for ≥90% of baseline SBP, with crystalloid or colloid co-loading.",
+     "l2": "Hypotension reduces uteroplacental flow and causes nausea, fetal acidosis and maternal collapse. Phenylephrine maintains fetal pH better than ephedrine. Treat bradycardia with glycopyrronium or ephedrine; noradrenaline is an alternative. Left uterine displacement is essential.",
+     "l3": "SPINAL FOR CAESAREAN SECTION\nBlock: hyperbaric bupivacaine 0.5% 2.2–2.8 mL + fentanyl 10–25 mcg ± diamorphine 300–400 mcg (UK) or morphine 100 mcg.\nTarget block: T4 to cold and touch bilaterally; document the test.\nHaemodynamics: left lateral tilt/uterine displacement; prophylactic phenylephrine infusion; co-load; target SBP ≥90% baseline, avoid <80%.\nAntiemetics, antacid prophylaxis (H2 antagonist + sodium citrate for GA).\nOxytocin: 3 units slow IV (or infusion per OAA/RCOG), carbetocin as alternative.\nPost-op: regular paracetamol, NSAID if no contraindication, monitoring after neuraxial opioids.",
+     "c": 0
+    },
+    {
+     "k": "an-obs-003",
+     "topic": "obs",
+     "o": [
+      "Adequate induction dose and early, adequate volatile concentration, avoiding gaps in anaesthetic delivery, with depth monitoring when available",
+      "Using thiopental 2 mg/kg and nitrous oxide only",
+      "Delaying the volatile until delivery of the baby",
+      "Giving a long-acting opioid before induction"
+     ],
+     "q": "What is the most effective way to reduce the risk of awareness during general anaesthesia for emergency caesarean section (NAP5)?",
+     "l1": "NAP5 found obstetric GA had the highest awareness rate; prevent with adequate induction doses (propofol or thiopental), prompt volatile to age-adjusted MAC ≥0.7–1, and a smooth transition.",
+     "l2": "Risk factors: RSI, rapid sequence with low induction doses, neuromuscular block, difficult intubation causing delay in volatile, obesity, haemodynamic instability. Processed EEG monitoring can help, especially with TIVA. Don't reduce volatile for fear of uterine relaxation at the expense of awareness.",
+     "l3": "GA FOR CAESAREAN SECTION (OAA/DAS 2015)\nPreparation: antacid prophylaxis (H2 antagonist, sodium citrate), left uterine displacement, ramped position, preoxygenation to EtO2 >0.9 (HFNO helpful).\nInduction: propofol 2–2.5 mg/kg or thiopental 5–7 mg/kg; rocuronium 1–1.2 mg/kg or suxamethonium 1–1.5 mg/kg; cricoid pressure (release if difficult).\nAirway: videolaryngoscope; follow the OAA/DAS obstetric difficult airway algorithm (consider waking vs proceeding with SGA).\nMaintenance: volatile ≥1 MAC (reduce after delivery to ~0.7 with opioid).\nExtubation awake, lateral or head-up.",
+     "c": 0
+    },
+    {
+     "k": "an-obs-004",
+     "topic": "obs",
+     "o": [
+      "Withdraw the catheter 1–2 cm (keeping at least 4 cm in space) and give a top-up with the woman positioned with the weaker side down",
+      "Replace the epidural immediately",
+      "Give IV morphine and leave the epidural running",
+      "Increase the infusion rate only"
+     ],
+     "q": "An epidural that was working well for labour becomes one-sided. What is the best first step?",
+     "l1": "Unilateral block is often from a catheter in a lateral position; withdraw slightly and top up with the poorly blocked side dependent. Replace if it fails.",
+     "l2": "Check the block to cold, review the infusion and pump, and assess for other causes (bladder distension, malposition, rapid progress). A poorly functioning epidural should be resited early, because it may be needed for urgent caesarean section; a failed top-up for theatre is a common cause of unplanned GA.",
+     "l3": "TROUBLESHOOTING LABOUR EPIDURALS\nAssess: pain score, sensory block (bilateral? height?), motor block, catheter depth at skin.\nInadequate block: top-up (e.g. 10 mL 0.1% bupivacaine + 2 mcg/mL fentanyl or stronger 0.25%), withdraw catheter if one-sided.\nMissed segment: larger-volume top-up, opioid; resite if persistent.\nResite early if top-ups fail, especially in high-risk women.\nConversion to theatre: test block to T4 cold/touch; extend with 2% lidocaine with adrenaline + bicarbonate ± fentanyl, or 0.5% bupivacaine/levobupivacaine.\nComplications: hypotension, high block, accidental dural puncture, LAST, fever.",
+     "c": 0
+    },
+    {
+     "k": "an-paeds-001",
+     "topic": "paeds",
+     "o": [
+      "5.0 mm",
+      "4.0 mm",
+      "6.5 mm",
+      "3.0 mm"
+     ],
+     "q": "What size of uncuffed tracheal tube (internal diameter) is predicted for a healthy 4-year-old?",
+     "l1": "Uncuffed ID = age/4 + 4 = 5.0 mm; cuffed ID = age/4 + 3.5 = 4.5 mm. Oral length = age/2 + 12 = 14 cm.",
+     "l2": "Cuffed tubes are now routine in UK paediatric practice (with cuff pressure ≤20 cmH2O) because they reduce tube changes and leak. Always prepare a half size above and below. Weight estimate (APLS): (age + 4) × 2 for 1–5 years, i.e. 16 kg.",
+     "l3": "PAEDIATRIC FORMULAE (APLS)\nWeight: 0–12 months (0.5 × age in months) + 4; 1–5 years (2 × age) + 8; 6–12 years (3 × age) + 7.\nTube ID: uncuffed age/4 + 4; cuffed age/4 + 3.5. Neonate term 3.0–3.5.\nOral length: age/2 + 12 cm; nasal age/2 + 15 cm.\nFluids: maintenance 4-2-1 mL/kg/h (Holliday–Segar); bolus 10 mL/kg isotonic crystalloid (trauma) or 10 mL/kg in sepsis, reassess.\nGlucose: 2 mL/kg 10% dextrose for hypoglycaemia.\nAdrenaline in arrest: 10 mcg/kg (0.1 mL/kg of 1:10,000).\nDefibrillation: 4 J/kg.",
+     "c": 0
+    },
+    {
+     "k": "an-paeds-002",
+     "topic": "paeds",
+     "o": [
+      "Deepen with propofol (e.g. 1 mg/kg) and, if unresolved, suxamethonium (e.g. 1–2 mg/kg IV or 4 mg/kg IM) with atropine",
+      "Remove all airway devices and wait",
+      "Give salbutamol inhaler",
+      "Give IV hydrocortisone"
+     ],
+     "q": "A 3-year-old has laryngospasm at emergence after tonsillectomy, with SpO2 falling to 80% despite CPAP with 100% oxygen. What is the next step?",
+     "l1": "Laryngospasm algorithm: CPAP/100% O2 and jaw thrust (Larson's point), then propofol, then suxamethonium if persisting with desaturation.",
+     "l2": "Children desaturate quickly. Atropine is given with suxamethonium in young children because of bradycardia risk (especially with hypoxia). Prevent by extubating fully awake or deep, clearing secretions and avoiding stimulation in stage 2. Watch for negative pressure pulmonary oedema afterwards.",
+     "l3": "LARYNGOSPASM (APA guideline)\nRecognition: inspiratory stridor or silent chest, tracheal tug, paradoxical movement, desaturation.\nSteps:\n1. Call for help, stop stimulation, 100% O2 with tight mask and CPAP; jaw thrust with pressure at Larson's point.\n2. Deepen: propofol 0.5–1 mg/kg IV.\n3. If persisting with desaturation: suxamethonium 1–2 mg/kg IV (or 4 mg/kg IM) + atropine 20 mcg/kg; intubate if needed.\n4. Bradycardia: atropine; CPR if severe.\nAfterwards: observe for negative pressure pulmonary oedema; explain to parents; document.",
+     "c": 0
+    },
+    {
+     "k": "an-paeds-003",
+     "topic": "paeds",
+     "o": [
+      "Clear fluids are allowed up to 1 hour before anaesthesia",
+      "6 hours for clear fluids",
+      "4 hours for clear fluids",
+      "No fluids after midnight"
+     ],
+     "q": "A 6-year-old (20 kg) is fasting for day surgery. What are the current UK fasting times for clear fluids?",
+     "l1": "APA/ESAIC 2022 consensus: children may drink clear fluids up to 1 h before; breast milk 4 h; formula/light food 6 h.",
+     "l2": "Prolonged fasting causes thirst, irritability, hypoglycaemia and hypotension at induction without reducing aspiration risk. Units are encouraged to \"sip until send\" or allow clear fluids up to 1 hour. Adults: clear fluids up to 2 hours (many units now allow sips till called).",
+     "l3": "FASTING GUIDANCE\nChildren (APA 2022 consensus): clear fluids 1 h; breast milk 4 h; formula milk and light food 6 h.\nAdults (ASA/AAGBI): clear fluids 2 h (sip till send pathways common); food 6 h; chewing gum not a reason to cancel.\nHigher risk: diabetes with gastroparesis, GLP-1 agonists (consider gastric ultrasound), obesity, bowel obstruction, trauma, labour.\nAvoid unnecessary prolonged fasting (dehydration, ketosis, distress).",
+     "c": 0
+    },
+    {
+     "k": "an-pain-001",
+     "topic": "pain",
+     "o": [
+      "Fentanyl (or alfentanil)",
+      "Morphine",
+      "Codeine",
+      "Pethidine"
+     ],
+     "q": "A patient with severe acute kidney injury (eGFR 15) needs postoperative opioid analgesia. Which opioid is most appropriate?",
+     "l1": "Fentanyl and alfentanil have no clinically important active renal metabolites; avoid morphine (M6G accumulates), codeine and pethidine (norpethidine causes seizures).",
+     "l2": "Oxycodone and hydromorphone can be used cautiously with dose reduction. Tramadol accumulates and lowers seizure threshold. Use multimodal analgesia: paracetamol (dose-adjust if <50 kg), regional techniques; avoid NSAIDs in AKI.",
+     "l3": "OPIOIDS IN RENAL IMPAIRMENT\nAvoid: morphine (M3G/M6G), codeine, dihydrocodeine, pethidine, tramadol (or use with great caution).\nPreferred: fentanyl, alfentanil (no active metabolites; care with accumulation in infusions), buprenorphine transdermal.\nUse cautiously: oxycodone, hydromorphone (reduce dose and frequency).\nMonitoring: sedation score and respiratory rate; naloxone prescribed.\nDialysis: fentanyl is poorly dialysed; morphine metabolites are dialysed but rebound.",
+     "c": 0
+    },
+    {
+     "k": "an-pain-002",
+     "topic": "pain",
+     "o": [
+      "15 mg/kg per dose, maximum 60 mg/kg/day (about 2.7 g/day)",
+      "1 g four times daily (4 g/day)",
+      "2 g twice daily",
+      "30 mg/kg per dose"
+     ],
+     "q": "What is the maximum daily dose of IV paracetamol for a 45 kg adult with no hepatic risk factors?",
+     "l1": "Adults under 50 kg: 15 mg/kg per dose, maximum 60 mg/kg/day (MHRA 2010 after dosing errors).",
+     "l2": "In patients ≥50 kg without risk factors, 1 g up to four times daily (4 g/day). Risk factors for hepatotoxicity (malnutrition, chronic alcohol, low body weight, hepatic impairment, dehydration) warrant 15 mg/kg and max 3 g/day. Prescribe in mg (and mL for children) to avoid tenfold errors.",
+     "l3": "PARACETAMOL\nMechanism: central COX inhibition, serotonergic pathways.\nDoses: adult ≥50 kg 1 g 4–6-hourly, max 4 g/day; <50 kg or risk factors 15 mg/kg, max 60 mg/kg/day (max 3 g); children 15 mg/kg IV (>10 kg), neonates 7.5–10 mg/kg.\nIV paracetamol bolus can cause hypotension in haemodynamically unstable patients.\nOverdose: N-acetylcysteine per the treatment nomogram.",
+     "c": 0
+    },
+    {
+     "k": "an-sedation-001",
+     "topic": "sedation",
+     "o": [
+      "Continuous capnography in addition to pulse oximetry, ECG and BP",
+      "Pulse oximetry alone",
+      "BIS monitoring only",
+      "Visual observation only"
+     ],
+     "q": "According to the Academy of Medical Royal Colleges, which monitoring is mandatory during moderate or deep procedural sedation?",
+     "l1": "Capnography is recommended for all patients receiving moderate or deep sedation (AoMRC 2013; Association of Anaesthetists 2021 standards).",
+     "l2": "Capnography detects apnoea and hypoventilation well before desaturation, especially when supplemental oxygen masks hypoventilation. A dedicated person trained in airway management must monitor the patient. Sedation can easily slide into general anaesthesia, so rescue skills and equipment must be present.",
+     "l3": "SAFE SEDATION PRACTICE (AoMRC 2013, AAGBI 2021)\nLevels: minimal, moderate (conscious), deep, general anaesthesia: a continuum.\nPre-assessment: ASA, airway, fasting, consent.\nMonitoring: SpO2, NIBP, ECG, capnography; dedicated monitor person.\nDrugs: titrate to effect; reduce in elderly; propofol TCI (effect-site 0.5–2 mcg/mL), midazolam, remifentanil, ketamine; avoid stacking.\nReversal agents available: naloxone, flumazenil.\nRecovery and discharge criteria; escort for 24 h after sedation.",
+     "c": 0
+    },
+    {
+     "k": "an-special-001",
+     "topic": "special",
+     "o": [
+      "MAP ≥80 mmHg (CPP ≥60), PaCO2 4.5–5.0 kPa, PaO2 >13 kPa, glucose 6–10 mmol/L, Na 135–145",
+      "MAP 60 mmHg and PaCO2 3.0 kPa",
+      "PaCO2 6.5 kPa to allow permissive hypercapnia",
+      "SBP 90 mmHg and SpO2 88–92%"
+     ],
+     "q": "A patient with a traumatic brain injury is ventilated for transfer. Which physiological targets are recommended (Association of Anaesthetists/NACCS)?",
+     "l1": "Avoid secondary brain injury: normocapnia (4.5–5.0 kPa), good oxygenation, MAP ≥80 (or CPP ≥60), normoglycaemia, normonatraemia, head up 30°, neck neutral.",
+     "l2": "Hypotension and hypoxia double mortality after TBI. Hyperventilation reduces ICP but causes cerebral vasoconstriction and ischaemia, so use only briefly for impending herniation. Treat raised ICP with osmotherapy (hypertonic saline or mannitol), sedation and avoiding venous obstruction (tube ties).",
+     "l3": "TBI TRANSFER (AAGBI/NACCS 2019)\nBefore leaving: secure airway (intubate if GCS ≤8, deteriorating, unprotected airway, seizures, hypoxia or hypercarbia), arterial line, adequate sedation and NMB, cervical spine protection, check CT and neurosurgical acceptance.\nTargets: SpO2 >95%/PaO2 >13 kPa; PaCO2 4.5–5.0 kPa; MAP ≥80 mmHg; glucose 6–10; temperature normal; Na 135–145.\nEquipment and drugs for the journey; communication with receiving team; documentation.",
+     "c": 0
+    },
+    {
+     "k": "an-safety-001",
+     "topic": "safety",
+     "o": [
+      "The refusal is binding; the team must respect it and plan blood-conservation strategies",
+      "Blood can be given if the patient becomes unconscious",
+      "A court order must be sought to override it",
+      "The next of kin can consent on the patient's behalf"
+     ],
+     "q": "An adult patient with capacity refuses a blood transfusion for religious reasons before major surgery. What is the legal position in the UK?",
+     "l1": "A competent adult's refusal (including a valid advance decision) must be respected even if death results.",
+     "l2": "Discuss which products and techniques are acceptable (e.g. cell salvage, albumin, fractions), document clearly, complete an advance decision form, and inform the team at the WHO briefing. Optimise Hb preoperatively (iron), minimise blood loss (TXA, meticulous surgery), and consider whether to proceed if risk is extreme.",
+     "l3": "CONSENT AND REFUSAL (GMC/AAGBI)\nCapacity is decision-specific: understand, retain, weigh, communicate (Mental Capacity Act 2005; NI Mental Capacity Act 2016).\nRefusal by a capacitous adult is binding; coercion is unlawful.\nJehovah's Witnesses: individualise; many accept cell salvage in continuity, some accept fractions (albumin, clotting factors).\nChildren: courts can authorise treatment in a child's best interests.\nEmergency without capacity: act in best interests unless there is a valid, applicable advance decision.\nDocument discussions and decisions.",
+     "c": 0
+    },
+    {
+     "k": "an-pain-003",
+     "topic": "pain",
+     "q": "An adult has bilateral rectus sheath catheters after midline laparotomy. A total of 30 mL levobupivacaine 0.25% was given as the load, with no other local anaesthetic. Two pumps are proposed at 7 mL/hour each of levobupivacaine 0.125%. The local protocol specifies a total maximum of 400 mg in 24 hours. What is the safest decision?",
+     "o": [
+      "Start both pumps as written because each provides only 210 mg in 24 hours.",
+      "Start both pumps as written because the loading dose is separate from the infusion allowance.",
+      "Do not start the proposed rates; recalculate the combined budget, including the load, and agree lower rates or an alternative with the acute pain team.",
+      "Use one pump at 14 mL/hour through a Y-connector to bring the 24-hour dose within the limit."
+     ],
+     "c": 2,
+     "l1": "Count the load and both infusion rates together: this prescription would deliver 495 mg in the first 24 hours.",
+     "l2": "Levobupivacaine 0.25% contains 2.5 mg/mL: the load was 75 mg. The 0.125% solution contains 1.25 mg/mL: the combined rate of 14 mL/hour gives 17.5 mg/hour or 420 mg in 24 hours. The cap applies to the patient, not each pump. A Y-connector does not change the combined dose.",
+     "l3": "RECTUS SHEATH AND ESP CATHETERS: CUMULATIVE LOCAL ANAESTHETIC EXPOSURE\nRectus sheath catheters can cover somatic pain from a midline abdominal incision, but not reliably visceral pain. ESP catheters can be an adjunct in selected patients with rib fractures or thoracic surgery. Do not transfer a bilateral rectus sheath regimen directly to an ESP catheter.\nRecord concentration in mg/mL, the rate at each catheter and the total, all loading doses and surgical infiltration. Account for additive toxicity from other local anaesthetics, review patient factors and use the local acute pain protocol. At a combined 10 mL/hour in this example, 75 mg + (1.25 mg/mL × 10 mL/hour × 24 hours) = 375 mg before further boluses. This is a calculation, not a universal prescription.\nLabel catheters and pumps; review movement pain and inspect sites. Investigate unexpectedly poor analgesia before any extra bolus. New neurological symptoms, seizures, arrhythmia or cardiovascular collapse raise concern for local anaesthetic systemic toxicity (LAST).\nFor suspected severe LAST: stop all local anaesthetic, call for help, obtain the lipid rescue kit and support oxygenation and ventilation. Follow QRH 3-10. It specifies 20% lipid emulsion IV: initial 1.5 mL/kg over 2–3 minutes and infusion 15 mL/kg/hour; escalate per QRH if instability persists. Maximum cumulative lipid dose 12 mL/kg.\nSources: Royal Wolverhampton NHS Trust PRT06 §3.4 (local regimen), https://royalwolverhampton.nhs.uk/wp-content/uploads/2025/12/PRT_06_PUBLIC_Protocol_Printable_Version.pdf#page=4 ; UK levobupivacaine SmPC §4.2, https://www.medicines.org.uk/emc/product/13641/smpc ; Association of Anaesthetists QRH 3-10, https://anaesthetists.org/Guidelines-and-publications/Guidelines/Management-of-severe-local-anaesthetic-toxicity-2023"
+    },
+    {
+     "k": "an-pain-004",
+     "topic": "pain",
+     "q": "An adult has taken modified-release oral morphine 30 mg twice daily for three months and is admitted for major elective abdominal surgery. Preoperative opioid reduction was judged unsuitable. They can take oral medication. Which plan is most appropriate?",
+     "o": [
+      "Hold the regular morphine and use standard opioid-naïve rescue doses until discharge.",
+      "Replace regular morphine with a new fentanyl patch on the morning of surgery for stable background cover.",
+      "Increase the modified-release morphine before surgery and titrate it after surgery to the resting pain score.",
+      "Usually continue the established baseline opioid, add separate multimodal and short-acting rescue analgesia, and involve the acute pain team."
+     ],
+     "c": 3,
+     "l1": "Maintain baseline analgesia where possible; treat new surgical pain separately and plan how to stop additional opioids.",
+     "l2": "Morphine 30 mg twice daily is 60 mg oral morphine equivalent (OME) per day. FPM identifies tolerance as likely at 60 mg OME/day or more for at least seven days. The baseline reduces withdrawal risk but does not cover new pain. A newly initiated patch or routine escalation of modified-release opioids is poorly suited to rapidly changing postoperative analgesic requirements.",
+     "l3": "PERIOPERATIVE ANALGESIA IN THE OPIOID-TOLERANT PATIENT\nReconcile formulation, dose, actual use and timing. Record baseline OME and agree who will manage the prescription. Avoid routine escalation before surgery. Buprenorphine and methadone need individual plans.\nUse multimodal analgesia including regional techniques and non-opioids where appropriate. Standard oral paracetamol example: 500 mg–1 g per dose at intervals of at least four hours; up to four doses and maximum 4 g in 24 hours from all products. Review limits for low body weight or hepatotoxicity risk.\nIf oral therapy is unavailable, obtain a supervised conversion plan. For severe or inadequately controlled acute pain, involve the acute pain service to titrate rescue opioid or devise a PCA prescription if appropriate. There is no universal safe OME ceiling for postoperative rescue in these adults; titrate to function, adverse effects and the monitored setting. Tolerance does not eliminate respiratory depression; monitor sedation and breathing.\nAt discharge, distinguish the baseline prescription from any extra opioid. Specify dose, quantity, duration, review and reduction plan. FPM generally recommends five days and no more than seven days of postoperative opioid supply; do not apply that limit to a pre-existing chronic prescription without an agreed plan.\nSources: FPM Surgery and Opioids Best Practice Guidelines 2021 v1.1, https://fpm.ac.uk/sites/fpm/files/documents/2025-12/surgery%20and%20opioids%202021v1.1.pdf ; UK paracetamol SmPC §4.2, https://www.medicines.org.uk/emc/product/2853/smpc"
+    },
+    {
+     "k": "an-sedation-002",
+     "topic": "sedation",
+     "q": "During sedation for an adult shoulder reduction, the continuous capnography trace disappears and there is no visible chest movement. SpO2 is still 99% on supplemental oxygen. What should the sedationist do next?",
+     "o": [
+      "Stop the procedure and sedative, call for help, open the airway and assist ventilation if breathing does not resume.",
+      "Check the capnography sampling line first and continue if SpO2 stays normal.",
+      "Increase oxygen flow and reassess after the next blood pressure cycle.",
+      "Give the relevant reversal agent first and wait for an effect before supporting ventilation."
+     ],
+     "c": 0,
+     "l1": "Treat absent ventilation immediately; oxygen saturation can lag behind apnoea.",
+     "l2": "Supplemental oxygen can keep saturation normal during early apnoea. A disconnected sampling line can mimic apnoea, but absent chest movement makes that a secondary check. Reversal is an adjunct, not a substitute for ventilation.",
+     "l3": "RECOGNISING AND RESCUING APNOEA UNDER SEDATION\nBefore sedation: agree intended depth and rescue plan; assess the airway, comorbidities and baseline observations. Use a trained team with an assigned sedationist, immediate suction, oxygen, bag-mask and escalation equipment.\nMonitoring: observe chest excursion and responsiveness; monitor ECG, non-invasive BP, SpO2 and continuous waveform capnography in the ED. Continue appropriate monitoring during recovery.\nRescue: stop procedural activity and further sedative delivery, summon help, reposition/jaw thrust, clear visible obstruction or secretions, use airway adjuncts as needed and support ventilation with oxygen. Escalate promptly if ventilation remains inadequate.\nSources: RCoA, GPAS Chapter 7, Non-theatre Environment, https://www.rcoa.ac.uk/chapter-7 ; RCEM, Procedural Sedation in the ED, https://www.rcemlearning.org/foamed/procedural-sedation-in-the-emergency-department-guideline/"
+    },
+    {
+     "k": "an-sedation-003",
+     "topic": "sedation",
+     "q": "A frail 76-year-old with ASA III cardiorespiratory disease chooses IV conscious sedation for colonoscopy. Which midazolam strategy is most appropriate if sedation proceeds?",
+     "o": [
+      "Give the usual healthy-adult loading dose and reduce later increments only if hypotension occurs.",
+      "Start at half or less of the usual healthy-adult dose; allow time for effect and use smaller increments only if needed.",
+      "Give the normal midazolam dose if the opioid dose is halved.",
+      "Give a reduced initial dose, then repeat at one minute if the patient is still fully alert."
+     ],
+     "c": 1,
+     "l1": "Reduce the starting dose and titrate slowly with smaller increments, especially when using an opioid.",
+     "l2": "Older, frail and comorbid adults have increased sensitivity and can have slower clearance. Opioids and midazolam potentiate respiratory depression. Repeating doses before maximal effect risks unintended deep sedation.",
+     "l3": "MIDAZOLAM TITRATION IN OLDER AND FRAIL ADULTS\nDiscuss no-sedation options, baseline respiratory status, sleep apnoea and drug interactions; consider enhanced monitoring and anaesthetic support according to risk.\nUse low-strength midazolam 1 mg/mL. The UK SmPC suggests 0.5–1 mg IV initially for adults over 60, debilitated or chronically ill, then 0.5–1 mg IV increments only if needed. Use the low end or less with frailty and opioid co-administration, according to local protocol. Peak effect may take 5–10 minutes. A total above 3.5 mg is usually unnecessary in this group; for GI endoscopy over age 70, JAG advises extreme caution above 2.5 mg total, especially with an opioid. These are caution thresholds, not target doses or permission to escalate.\nMonitor ventilation, oxygenation and responsiveness during sedation and recovery; have reversal agents and airway equipment available.\nSources: BSG, Sedation in gastrointestinal endoscopy, https://gut.bmj.com/content/73/2/1 ; Midazolam 1 mg/mL UK SmPC §4.2, https://www.medicines.org.uk/emc/product/6419/smpc"
+    },
+    {
+     "k": "an-sedation-004",
+     "topic": "sedation",
+     "q": "An 8-year-old needs dissociative ketamine sedation for fracture reduction. An experienced ED team, full monitoring and resuscitation equipment are ready, and IV access is in place. Which IV regimen matches RCEM guidance?",
+     "o": [
+      "Ketamine 1 mg/kg over 5–10 seconds; repeat 1 mg/kg at two minutes if responses persist.",
+      "Ketamine 0.25 mg/kg slowly; begin the painful procedure immediately once the child is drowsy.",
+      "Ketamine 1 mg/kg over at least 60 seconds; if inadequate, give 0.5 mg/kg slowly after 5–10 minutes.",
+      "Ketamine 1 mg/kg slowly; repeat 0.5 mg/kg at one minute if nystagmus or purposeless movement persists."
+     ],
+     "c": 2,
+     "l1": "Give 1 mg/kg IV slowly and reassess before giving a 0.5 mg/kg supplemental dose.",
+     "l2": "Rapid IV injection increases respiratory risk. Nystagmus and occasional purposeless movement can accompany adequate dissociation and are not, on their own, reasons to give more ketamine. Confirm effect before starting.",
+     "l3": "IV KETAMINE DISSOCIATION FOR CHILDREN IN THE ED\nConsider local/regional analgesia or other alternatives. RCEM requires separate staff for sedation/airway, procedure and patient monitoring. Record ECG, BP, respirations, oxygen saturation, capnography and depth of dissociation. Assess fasting in the context of urgency and comorbidity.\nDose: 1 mg/kg IV over at least 60 seconds; 0.5 mg/kg slow IV supplemental dose after 5–10 minutes if required. The total after one top-up is 1.5 mg/kg, not a universal maximum. If still inadequate, reassess rather than automatically redosing; follow the local paediatric protocol. For intractable vomiting after the procedure RCEM suggests ondansetron 0.1 mg/kg slowly IV, maximum 4 mg.\nBe ready for obstruction, apnoea and laryngospasm. Continue direct observation in a monitored area until pre-sedation consciousness/function and age-appropriate observations have returned.\nSources: RCEM, Ketamine Procedural Sedation for Children in the ED, https://rcem.ac.uk/wp-content/uploads/2025/05/RCEM_BPC_Ketamine_Kids_27012020.pdf ; NICE CG112, https://www.nice.org.uk/guidance/cg112"
+    },
+    {
+     "k": "an-sedation-005",
+     "topic": "sedation",
+     "q": "An adult develops significant respiratory depression after IV midazolam alone. The procedure has stopped and the team is supporting ventilation. There is no chronic benzodiazepine use or seizure indication. If reversal is appropriate, what is the best plan?",
+     "o": [
+      "Give naloxone and monitor until the pulse oximeter has normalised.",
+      "Give 1 mg flumazenil as a single first bolus and discharge once alert.",
+      "Avoid flumazenil because its shorter duration makes it inappropriate after any procedural sedation.",
+      "Give flumazenil 200 micrograms IV over 15 seconds, titrate as needed, and continue monitoring for re-sedation."
+     ],
+     "c": 3,
+     "l1": "Titrate flumazenil after airway support and observe for recurrent sedation or respiratory depression.",
+     "l2": "Flumazenil antagonises benzodiazepines, not opioids. It may wear off before midazolam, so initial improvement is not a discharge criterion. Do not use it to speed routine recovery.",
+     "l3": "FLUMAZENIL AFTER PROCEDURAL SEDATION\nPriorities: oxygenation, ventilation and escalation first. Review which agents were given. Be particularly cautious with benzodiazepine dependence or proconvulsant co-ingestion, and do not reverse benzodiazepines being used to control a life-threatening condition.\nAdult anaesthetic reversal per named UK SmPC: 200 micrograms (0.2 mg) IV over 15 seconds. If the desired effect is not achieved after 60 seconds, give 100 micrograms (0.1 mg) IV at 60-second intervals as needed, up to 1 mg total for this indication. Do not substitute dosing for ICU intoxication.\nKeep IV access and continue respiratory, cardiovascular and consciousness monitoring until sustained recovery. BSG suggests an extended observation period (e.g. two hours longer than usual) after flumazenil for GI endoscopy. Escalate if hypoventilation recurs.\nSources: Flumazenil 100 micrograms/mL UK SmPC §§4.2–4.4, https://www.medicines.org.uk/emc/medicine/20954 ; BSG, https://gut.bmj.com/content/73/2/1"
+    },
+    {
+     "k": "an-special-002",
+     "topic": "special",
+     "q": "An older adult with a hip fracture has severe pain on movement despite regular paracetamol and a carefully titrated opioid. Surgery is scheduled for tomorrow morning. What is the best next analgesic step?",
+     "o": [
+      "Add regular ibuprofen before further review.",
+      "Ask a trained clinician to provide an appropriate fascia iliaca or femoral nerve block without delaying surgery.",
+      "Escalate systemic opioid as the sole strategy and reserve a block for after surgery.",
+      "Switch to a regular opioid infusion and defer reconsidering regional analgesia until the next day."
+     ],
+     "c": 1,
+     "l1": "Consider a nerve block for inadequate analgesia or to limit opioid use; it does not replace early surgery.",
+     "l2": "Movement analgesia helps imaging, nursing care and positioning. NICE recommends considering a block when paracetamol and opioids are insufficient or when reducing opioid exposure is desirable. Trained staff should deliver it without delaying planned surgery.",
+     "l3": "HIP FRACTURE ANALGESIA AND EARLY SURGERY\nTreat pain immediately, including in cognitive impairment; reassess after initial treatment and during preoperative care. Use regular paracetamol unless contraindicated, with a titrated opioid as needed. NSAIDs are not recommended in the NICE hip fracture pathway.\nDose example for adults of usual weight and without risk factors: paracetamol 1 g orally every 6 hours; maximum 4 g in 24 hours from all routes and products. Check a lower dose/maximum for low weight, frailty with poor nutrition, or hepatic risk according to product and local policy.\nBefore a block, check prior blocks, local anaesthetic exposure, anticoagulants and relevant local guidance. Document agent, concentration, dose in mg, time and cumulative exposure before repeat dosing.\nAim for surgery on the day of or day after admission. Treat correctable problems promptly rather than delaying routinely.\nSources: NICE CG124 §§1.2–1.3, https://www.nice.org.uk/guidance/cg124/chapter/recommendations ; RCoA GPAS Chapter 16, https://www.rcoa.ac.uk/gpas/chapter-16 ; UK paracetamol 500 mg tablet SmPC §4.2, https://www.medicines.org.uk/emc/product/5164/smpc"
+    },
+    {
+     "k": "an-special-003",
+     "topic": "special",
+     "q": "During shared-airway laser microlaryngoscopy with a tracheal tube in situ, the surgeon sees flames in the airway. What is the immediate team response?",
+     "o": [
+      "Increase oxygen to 100% and ventilate through the existing tube while inspecting it.",
+      "Stop laser use and pass a bronchoscope through the tube before altering ventilation.",
+      "Stop the laser, ventilation and gas flow; coordinate immediate removal of burning material and extinguish with sterile saline or water.",
+      "Turn off the laser but keep fresh gas flowing until an exchange catheter is in position."
+     ],
+     "c": 2,
+     "l1": "Stop the ignition and gas flow; promptly remove burning material and extinguish the fire.",
+     "l2": "The fire triangle is ignition, fuel and oxidiser. Continuing ventilation or fresh gas flow feeds a fire. Coordinate the immediate actions aloud, call for help, and restore airway control and oxygenation once the fire is out.",
+     "l3": "AIRWAY FIRE DURING SHARED-AIRWAY ENT SURGERY\nPrevention: agree a shared-airway ventilation and fire plan, laser-on/laser-off communication and rescue access. Where a tube is used, choose one rated for the specific laser wavelength; no tube is fireproof. Use the lowest tolerated FiO2 during laser use, avoid nitrous oxide and have sterile saline immediately available.\nFire: announce it and stop the laser; stop ventilation and fresh gas flow and disconnect the circuit. Remove the burning tube and other burning material and flood the area with sterile saline or water. Coordinate these actions immediately; use the local checklist. Once the fire is out, restart ventilation with air initially if feasible, then titrate oxygen to clinical need.\nAfterwards: re-establish the airway, inspect the removed tube for missing fragments, consider bronchoscopy and assess thermal injury; plan monitored critical care when indicated.\nSources: RCoA GPAS Chapter 12, https://www.rcoa.ac.uk/gpas/chapter-12-2025 ; Association of Anaesthetists (2021), Fire safety and emergency evacuation guidelines, https://doi.org/10.1111/anae.15511"
+    },
+    {
+     "k": "an-special-004",
+     "topic": "special",
+     "q": "An adult taking warfarin presents with a primary intracerebral haemorrhage and deteriorating consciousness. Neurosurgery is preparing for urgent evacuation. INR is 5.2. What is the most appropriate immediate reversal strategy?",
+     "o": [
+      "Give IV vitamin K alone and repeat INR before deciding whether clotting factors are needed.",
+      "Give four-factor prothrombin complex concentrate alone and reserve vitamin K for recurrent INR elevation.",
+      "Use fresh frozen plasma and IV vitamin K first, reserving available prothrombin complex concentrate for persistent bleeding.",
+      "Give four-factor prothrombin complex concentrate and slow IV vitamin K without waiting for theatre transfer."
+     ],
+     "c": 3,
+     "l1": "Reverse warfarin rapidly with four-factor PCC plus IV vitamin K.",
+     "l2": "PCC replaces clotting factors rapidly. Vitamin K supports sustained reversal as infused factors wear off, but alone is too slow for life-threatening intracranial bleeding. Do not delay reversal while organising surgery.",
+     "l3": "URGENT WARFARIN REVERSAL IN INTRACEREBRAL HAEMORRHAGE\nStop warfarin and activate the local neurocritical and anticoagulant reversal pathways. Confirm drug and last dose; send baseline INR and coagulation tests, and involve neurosurgery, haematology and transfusion services promptly.\nDose example for named UK Beriplex P/N: at INR 2.0–3.9 give 25 IU factor IX/kg (maximum 2,500 IU); INR 4.0–6.0 give 35 IU/kg (maximum 3,500 IU); INR above 6.0 give 50 IU/kg (maximum 5,000 IU). The label caps dosing weight at 100 kg. Thus at INR 5.2 a 70 kg adult receives a calculated 2,450 IU before local preparation/rounding. Use the local product and protocol.\nGive IV phytomenadione at the same time: the named Konakion MM SmPC specifies 5–10 mg IV slowly over at least 30 seconds for severe bleeding. The label ceiling is 40 mg IV in 24 hours, not a target or routine repeat. Check INR promptly after PCC under the local pathway and monitor for rebound. Do not repeat PCC automatically; seek haematology guidance and consider thrombotic risk.\nThis regimen is for warfarin; do not apply it to a direct oral anticoagulant.\nSources: NICE NG128 (primary intracerebral haemorrhage), https://www.nice.org.uk/guidance/ng128/chapter/Recommendations ; NICE NG24 (emergency surgery), https://www.nice.org.uk/guidance/ng24/chapter/Prothrombin-complex-concentrate-transfusion ; Beriplex P/N SmPC §4.2, https://www.medicines.org.uk/emc/medicine/20797 ; Konakion MM SmPC §4.2, https://www.medicines.org.uk/emc/product/9755/smpc"
+    },
+    {
+     "k": "an-special-005",
+     "topic": "special",
+     "q": "An adult with BMI 51 kg/m² and obstructive sleep apnoea treated with CPAP has undergone bariatric surgery under general anaesthesia with neuromuscular blockade. What is the safest routine extubation strategy?",
+     "o": [
+      "Extubate awake and head-up after preoxygenation and quantitative confirmation of full reversal; consider extubation directly onto CPAP.",
+      "Extubate awake while supine and rely on a sustained head lift to exclude residual paralysis.",
+      "Extubate deep in the head-up position to avoid coughing, and apply CPAP only if obstruction occurs.",
+      "Extubate once a reversal agent has been administered and spontaneous tidal volumes are adequate, without quantitative confirmation."
+     ],
+     "c": 0,
+     "l1": "Plan head-up awake extubation with quantitative reversal and appropriate respiratory support.",
+     "l2": "People living with obesity desaturate more rapidly and are at higher risk of obstruction at extubation, particularly with obstructive sleep apnoea. Residual paralysis can persist despite apparently adequate spontaneous breathing.",
+     "l3": "BARIATRIC EXTUBATION AND OBSTRUCTIVE SLEEP APNOEA\nInduction: discuss rescue plans and preoxygenate ramped and at least 30° head-up with a high oxygen fraction where feasible. SOBA recommends videolaryngoscopy as first line, with the patient on the operating table in theatre.\nExtubation: plan rescue reintubation, skilled assistance and equipment. Preoxygenate, maintain head-up position and use quantitative monitoring at the adductor pollicis; demonstrate and document a train-of-four ratio above 0.9 before extubation. Extubate awake when the patient can maintain the airway and ventilate adequately.\nRecovery: consider extubation directly onto CPAP (especially for home CPAP users) or high-flow nasal oxygen when appropriate. Plan monitoring and postoperative destination and use opioid-sparing analgesia where practical.\nSources: SOBA/DAS-endorsed airway guidance (2025), https://doi.org/10.1111/anae.16647 ; Association of Anaesthetists monitoring standards, https://doi.org/10.1111/anae.15501"
+    },
+    {
+     "k": "an-safety-002",
+     "topic": "safety",
+     "q": "An adult in a Northern Ireland hospital needs emergency laparotomy for perforation with deteriorating shock. Despite a supported explanation, delirium prevents them from understanding and weighing the decision. There is no known valid applicable refusal, and waiting for recovery would be dangerous. Their spouse offers to sign the consent form. What is the best approach?",
+     "o": [
+      "Ask the spouse to sign on the authority of being next of kin.",
+      "Delay until the patient regains capacity despite the deterioration.",
+      "Authorise the operation under the Mental Capacity Act 2005 and complete that statutory form.",
+      "Document decision-specific incapacity and proceed with immediately necessary treatment in the patient's best interests, consulting the spouse if practicable without unsafe delay."
+     ],
+     "c": 3,
+     "l1": "For this treatment in Northern Ireland, apply common-law best interests; next-of-kin status is not authority to consent.",
+     "l2": "Capacity is specific to the decision and time. Support the patient to decide; delirium alone does not establish incapacity. If capacity is absent, check for a valid applicable prior refusal, ascertain wishes and values as far as practicable, and document why the necessary treatment cannot wait.",
+     "l3": "CONSENT AND DECISION-SPECIFIC CAPACITY IN NORTHERN IRELAND\nPresume capacity; address reversible problems and support communication. Assess ability to understand, retain, use or weigh relevant information and communicate the decision. An unwise choice alone is not incapacity.\nIf the patient has capacity, discuss material risks, benefits, reasonable alternatives including no treatment, and what matters to the patient. A signature is not a substitute for that conversation.\nIf waiting is safe and capacity may return, reconsider after reversible problems are addressed. If delay threatens life or serious deterioration, provide immediately necessary treatment in the patient's best interests. Consider less restrictive effective options; involve the patient and consult those close to them if practicable. Record capacity findings, wishes, urgency, options, people consulted and rationale. Seek senior and medico-legal advice for disputed or unclear cases where time permits.\nNI distinction: the Mental Capacity Act 2005 applies to England and Wales. The Mental Capacity Act (Northern Ireland) 2016 is only partially commenced, principally for deprivation of liberty and related provisions, research, and money/valuables. Authority for routine treatment does not automatically authorise deprivation of liberty; seek Trust advice on safeguards.\nSources: GMC Decision making and consent, https://www.gmc-uk.org/professional-standards/the-professional-standards/decision-making-and-consent ; GMC NI common-law decision-making models, https://www.gmc-uk.org/professional-standards/the-professional-standards/treatment-and-care-towards-the-end-of-life/decision-making-models ; Department of Health NI commencement, https://www.health-ni.gov.uk/articles/mental-capacity-act-background"
+    },
+    {
+     "k": "an-safety-003",
+     "topic": "safety",
+     "q": "At the Time Out for unilateral knee surgery, consent and site marking indicate the left knee but the theatre list shows the right knee. Anaesthesia has started and the surgeon says the list is often wrong. What is the safest next action?",
+     "o": [
+      "Stop before incision, verify the intended side against reliable source records and the responsible team, resolve the discrepancy, then repeat the relevant checks before proceeding.",
+      "Proceed on the marked left side and record the list discrepancy afterwards.",
+      "Accept the operating surgeon's verbal confirmation and repeat the check at Sign Out.",
+      "Ask the coordinator to change the list to match the site mark and proceed."
+     ],
+     "c": 0,
+     "l1": "An unresolved laterality discrepancy is a hard stop, not an administrative correction.",
+     "l2": "A checklist is an active, verbal team confirmation. Disagreement means the team has not verified the patient, procedure and site. No single record or senior person's assurance replaces reconciliation. If unresolved in a non-urgent case, do not proceed.",
+     "l3": "WHO TIME OUT AND WRONG-SITE SURGERY PREVENTION\nSign In: before induction; verify identity, planned procedure, site and consent, then relevant anaesthetic risks and readiness.\nTime Out: immediately before the procedure; confirm patient, procedure and site aloud and discuss critical risks. Resolve anything incompatible with a safe start, document it and repeat the relevant check. Keep the anaesthetised patient safe while investigating.\nSign Out: before leaving the procedure area; confirm the procedure, counts, specimen identification, equipment issues and recovery plan. NatSSIPs 2 adds proportionate invasive-procedure checks and local standards. For regional anaesthesia use the separate point-of-procedure Prep, Stop, Block check.\nReport an intercepted near miss and review why barriers failed. If wrong-site surgery has begun, stop when safe, give clinical care and escalate via the local incident and candour pathways. Check the regional definition; a qualifying Never Event does not require serious harm. A discrepancy alone is not a completed Never Event.\nSources: CPOC NatSSIPs 2 (2023), incorporating the WHO checklist, https://cpoc.org.uk/guidelines-and-resources/guidelines/national-safety-standards-invasive-procedures-natssips ; Department of Health NI HSC (SQSD) 7/21, https://www.health-ni.gov.uk/publications/safety-quality-and-standards-circulars-2021-22"
+    },
+    {
+     "k": "an-safety-004",
+     "topic": "safety",
+     "q": "In a Northern Ireland recovery unit, a medication error causes respiratory depression requiring assisted ventilation and an unplanned overnight stay. The patient is now stable and able to talk. The exact cause is still being reviewed. What should the responsible team do?",
+     "o": [
+      "Explain the observation now but wait for the review before mentioning the error or apologising.",
+      "Speak to the patient promptly, explain what's known and uncertain, apologise, arrange support and follow-up, and document and report the incident.",
+      "Ask governance to notify the patient only if the English statutory harm threshold is met.",
+      "Submit an incident report and discuss the error only if the patient asks directly."
+     ],
+     "c": 1,
+     "l1": "Meet the UK professional duty of candour promptly; do not wait for the investigation.",
+     "l2": "Once the patient can receive the information, the most appropriate clinician should explain the known facts and likely effects, identify uncertainties, apologise sincerely and agree next steps. An incident form does not replace speaking to the patient.",
+     "l3": "PROFESSIONAL DUTY OF CANDOUR IN NORTHERN IRELAND\nMake the patient safe and escalate. Arrange a private discussion with the appropriate clinician; offer a supporter or interpreter. Explain what happened, known and likely effects, what was done to reduce harm and what remains uncertain; do not speculate. Say sorry and offer practical support. An apology is not of itself an admission of legal liability.\nGive a named point of contact, explain the review and arrange follow-up. Record what you discussed and use the Trust's reporting and escalation pathway. Update the patient as findings emerge.\nNI distinction, checked December 2026: the UK professional duty applies; follow the NI Being Open Framework and Trust policy. A separate NI HSC organisational statutory duty of candour was still at draft Bill stage on 8 December 2026. Do not treat England's Regulation 20 thresholds or time limits as NI law. Internal near-miss reporting and patient disclosure are separate decisions; apply GMC guidance.\nSources: GMC/NMC Openness and honesty when things go wrong, https://www.gmc-uk.org/professional-standards/the-professional-standards/candour---openness-and-honesty-when-things-go-wrong/being-open-and-honest-with-patients-in-your-care-and-those-close-to-them-when-things-go-wrong ; Department of Health NI Being Open Framework, https://www.health-ni.gov.uk/publications/being-open-framework-health-and-social-care-northern-ireland ; NI Assembly Official Report 8 December 2026, https://aims.niassembly.gov.uk/officialreport/report.aspx?docID=512210&eveDate=2026-12-08"
+    }
+   ]
+  },
+  {
+   "key": "icu",
+   "title": "ICU",
+   "area": "clinical",
+   "cards": [
+    {
+     "k": "icu-ards-vt",
+     "topic": "Ventilation",
+     "q": "What tidal volume is recommended for lung-protective ventilation in ARDS?",
+     "o": [
+      "4 mL/kg actual body weight",
+      "6 mL/kg predicted body weight",
+      "8 mL/kg actual body weight",
+      "10 mL/kg predicted body weight"
+     ],
+     "c": 1,
+     "l1": "6 mL/kg predicted body weight, keeping plateau pressure at or below 30 cmH2O.",
+     "l2": "Lung-protective ventilation limits overdistension of the 'baby lung' in ARDS. Set tidal volume at 6 mL/kg predicted (ideal) body weight, which depends on height and sex, not actual weight, keep plateau pressure at or below 30 cmH2O and driving pressure as low as possible (ideally under 15 cmH2O), and accept some hypercapnia (permissive hypercapnia) if the pH stays above about 7.2.",
+     "l3": "Acute respiratory distress syndrome (ARDS) is defined (Berlin) by acute onset within a week, bilateral opacities on imaging not fully explained by effusions, collapse or nodules, respiratory failure not fully explained by heart failure or fluid overload, and a P/F ratio of 300 mmHg (40 kPa) or less on PEEP of at least 5 cmH2O.\n\nThe aerated lung in ARDS is small (the 'baby lung'), so normal tidal volumes overstretch it and cause ventilator-induced lung injury. The ARDSNet trial showed lower mortality with 6 mL/kg compared with 12 mL/kg predicted body weight.\n\nPredicted body weight: men 50 + 0.91 × (height in cm − 152.4); women 45.5 + 0.91 × (height in cm − 152.4). A 175 cm man has a PBW of about 70 kg, so a target Vt of about 420 mL.\n\nTargets: plateau pressure 30 cmH2O or less; driving pressure (plateau minus PEEP) as low as possible, ideally under 15; SpO2 88–95% or PaO2 7.3–10.7 kPa (55–80 mmHg); pH above about 7.20 with permissive hypercapnia.\n\nPEEP: use moderate to higher PEEP in moderate to severe ARDS, guided by oxygenation, compliance and haemodynamics.\n\nOther evidence-based measures in moderate to severe ARDS: prone positioning for at least 12–16 hours a day when P/F is under 150 mmHg (20 kPa), conservative fluid strategy once shock resolves, and consideration of ECMO referral in severe refractory hypoxaemia. Treat the underlying cause."
+    },
+    {
+     "k": "icu-qsofa",
+     "topic": "Sepsis",
+     "q": "Which set lists the three qSOFA criteria?",
+     "o": [
+      "Temperature >38 °C, heart rate >90, white cells >12",
+      "Respiratory rate ≥22, altered mentation, systolic BP ≤100 mmHg",
+      "Lactate >2, MAP <65, urine output <0.5 mL/kg/h",
+      "SpO2 <92%, heart rate >130, new confusion"
+     ],
+     "c": 1,
+     "l1": "Respiratory rate ≥22/min, altered mentation, systolic BP ≤100 mmHg.",
+     "l2": "qSOFA is a bedside prompt from the Sepsis-3 definitions: two or more of respiratory rate 22 or above, altered mentation (GCS below 15) and systolic BP 100 mmHg or below suggest a higher risk of poor outcome in suspected infection. It is a risk flag, not a diagnosis: sepsis itself is defined as an acute rise in SOFA score of 2 or more due to infection. In the UK, NICE and NEWS2 are used for initial recognition.",
+     "l3": "Sepsis-3 (2016) defines sepsis as life-threatening organ dysfunction caused by a dysregulated host response to infection. Organ dysfunction is an acute increase of 2 or more points in the SOFA score, which scores respiration (P/F ratio), coagulation (platelets), liver (bilirubin), cardiovascular (MAP and vasopressors), CNS (GCS) and renal (creatinine or urine output).\n\nqSOFA (quick SOFA) needs no blood tests: respiratory rate 22/min or more, altered mentation, and systolic BP 100 mmHg or less. Two or more points in a patient with suspected infection identify higher risk of death or prolonged ICU stay, and should prompt a search for organ dysfunction and escalation.\n\nLimitations: qSOFA has low sensitivity, so a negative score does not rule sepsis out, and it should not delay treatment. In UK practice, NEWS2 (with a score of 5 or more, or 3 in a single parameter, triggering urgent review) and NICE NG51 risk criteria are used for recognition.\n\nSeptic shock: sepsis needing vasopressors to keep MAP at 65 mmHg or more, with lactate above 2 mmol/L despite adequate fluid resuscitation. Mortality is high.\n\nInitial management: cultures before antibiotics where this causes no delay, broad-spectrum antibiotics within an hour for suspected sepsis with shock or high risk, lactate measurement, fluid resuscitation guided by response, vasopressors (noradrenaline first-line) for persistent hypotension, source control, and early critical care involvement."
+    },
+    {
+     "k": "icu-septic-shock",
+     "topic": "Sepsis",
+     "q": "By Sepsis-3, which defines septic shock?",
+     "o": [
+      "Systolic BP <90 mmHg after 1 L of fluid",
+      "Vasopressors needed to keep MAP ≥65 mmHg and lactate >2 mmol/L despite adequate fluids",
+      "Lactate >4 mmol/L alone",
+      "Any infection with heart rate >120"
+     ],
+     "c": 1,
+     "l1": "Sepsis needing vasopressors to keep MAP ≥65 mmHg, with lactate >2 mmol/L despite adequate fluid resuscitation.",
+     "l2": "Septic shock is the subset of sepsis with circulatory and cellular or metabolic abnormalities severe enough to substantially raise mortality. Sepsis-3 defines it clinically as persistent hypotension needing vasopressors to maintain a MAP of 65 mmHg or more, together with a serum lactate above 2 mmol/L, despite adequate fluid resuscitation. Noradrenaline is the first-line vasopressor; vasopressin and hydrocortisone are added in refractory shock.",
+     "l3": "In septic shock, vasodilatation, capillary leak, myocardial depression and impaired cellular oxygen use combine to cause hypotension and tissue hypoperfusion. The Sepsis-3 criteria (vasopressors to keep MAP 65 mmHg or more, and lactate above 2 mmol/L after adequate fluids) identify a group with hospital mortality of roughly 40%.\n\nResuscitation: give fluids in boluses (balanced crystalloids preferred), reassessing response each time by heart rate, BP, capillary refill, urine output, lactate trend and, where available, dynamic measures such as passive leg raise. Avoid both under-resuscitation and fluid overload.\n\nVasopressors: noradrenaline is first-line, targeting MAP 65 mmHg initially (higher may suit chronic hypertension, lower in some older patients, as in the 65 trial). It can be started through a good peripheral cannula while central access is arranged. If needs keep rising, add vasopressin. Consider adrenaline or dobutamine when myocardial dysfunction limits output. Give hydrocortisone 200 mg/day for shock needing ongoing vasopressor support.\n\nSource control and antibiotics: broad-spectrum antibiotics within an hour, adjusted to cultures and local guidance, and early drainage or removal of infected material or devices.\n\nMonitoring: arterial line, central line, urine output, serial lactate, and echocardiography to assess cardiac function. Plan organ support (ventilation, renal replacement) early, and involve critical care from the start."
+    },
+    {
+     "k": "icu-prone",
+     "topic": "Ventilation",
+     "q": "In moderate to severe ARDS, when is prone positioning recommended?",
+     "o": [
+      "P/F ratio below 300 mmHg, for 2 hours a day",
+      "P/F ratio below 150 mmHg, for at least 12–16 hours a day",
+      "Only after ECMO has started",
+      "Only in patients with unilateral lung disease"
+     ],
+     "c": 1,
+     "l1": "When P/F is below 150 mmHg (20 kPa), for at least 12–16 hours a day.",
+     "l2": "Proning improves ventilation-perfusion matching and spreads lung stress more evenly, which reduces ventilator-induced lung injury. The PROSEVA trial showed a large mortality reduction when patients with P/F below 150 mmHg on FiO2 0.6 or more and PEEP 5 or more were proned early for about 16 hours a day. It needs a trained team and checklists for tubes, lines, eyes and pressure areas.",
+     "l3": "Prone positioning is one of the few ARDS treatments with clear mortality benefit. In the supine position, the weight of the heart, abdominal contents and oedematous lung collapses dorsal regions, while blood flow still goes there, worsening shunt. Turning prone makes lung inflation more even, recruits dorsal alveoli, improves V/Q matching, and spreads stress and strain more evenly, so ventilation is less injurious.\n\nEvidence: PROSEVA (2013) enrolled patients with P/F below 150 mmHg on FiO2 0.6 or more, PEEP 5 cmH2O or more and Vt around 6 mL/kg, early in their course. Prone sessions averaged about 17 hours a day. 28-day mortality fell from about 33% to 16%.\n\nPractice: consider proning when P/F stays below 150 mmHg (20 kPa) despite optimised ventilation, ideally within 12–36 hours. Each session should last at least 12–16 hours. Stop when P/F stays above 150 mmHg with PEEP 10 or less and FiO2 0.6 or less, about 4 hours after returning supine.\n\nSafety: use a trained team of five or more with a clear leader and checklist; secure the airway and lines; pre-oxygenate; protect the eyes, face, breasts, genitalia and pressure points; plan enteral feeding; and know how to do CPR in the prone position if needed.\n\nContraindications include an unstable spine, open abdomen or chest, raised intracranial pressure and some pregnancies; several are relative and need a senior risk-benefit judgement."
+    },
+    {
+     "k": "icu-resp-001",
+     "topic": "resp",
+     "o": [
+      "About 400 mL (6 mL/kg predicted body weight, PBW ≈ 66 kg)",
+      "540 mL (6 mL/kg actual weight)",
+      "720 mL (8 mL/kg actual weight)",
+      "900 mL (10 mL/kg actual weight)"
+     ],
+     "q": "A ventilated patient with ARDS (PaO2/FiO2 12 kPa) weighs 90 kg but is 170 cm tall (male). What tidal volume should you set?",
+     "l1": "Lung-protective ventilation uses 6 mL/kg PBW (range 4–8), plateau pressure ≤30 cmH2O, driving pressure ideally <15.",
+     "l2": "Lung size follows height and sex, not weight. PBW (male) = 50 + 0.91 × (height cm − 152.4) = 66 kg, so 6 mL/kg ≈ 400 mL. ARDSNet showed lower mortality with 6 versus 12 mL/kg. Accept permissive hypercapnia (pH ≥7.20–7.25).",
+     "l3": "ARDS VENTILATION (FICM/ICS 2018)\nBerlin definition: acute onset within 1 week, bilateral opacities, not fully explained by cardiac failure, P/F ≤40 kPa on PEEP ≥5 (mild 26.7–40, moderate 13.3–26.7, severe ≤13.3).\nVentilation: VT 6 mL/kg PBW; Pplat ≤30; driving pressure <15; PEEP by FiO2/PEEP table or best compliance.\nModerate–severe: prone position ≥12–16 h/day (PROSEVA), short course NMB if needed, conservative fluids.\nRefractory: consider ECMO referral (P/F <6.7 kPa despite optimisation).\nAvoid routine high-frequency oscillation.",
+     "c": 0
+    },
+    {
+     "k": "icu-resp-002",
+     "topic": "resp",
+     "o": [
+      "Rapid shallow breathing index (RR/VT in litres) above 105",
+      "RSBI of 60",
+      "PaO2/FiO2 of 35 kPa on FiO2 0.3",
+      "Strong cough with minimal secretions"
+     ],
+     "q": "A patient on pressure support passes a spontaneous breathing trial. Which index best predicts failure of extubation?",
+     "l1": "RSBI (f/VT) >105 breaths/min/L predicts weaning failure (Yang–Tobin).",
+     "l2": "Weaning readiness: resolving cause, FiO2 ≤0.4 and PEEP ≤8, haemodynamic stability, awake and following commands, adequate cough and few secretions. A 30–120 minute SBT on low pressure support or T-piece is then performed. High-risk patients (hypercapnic COPD, obesity, cardiac failure) benefit from extubation to NIV or high-flow nasal oxygen.",
+     "l3": "WEANING AND EXTUBATION\nDaily sedation hold plus SBT (\"wake up and breathe\").\nSBT failure signs: RR >35, SpO2 <90%, HR >140 or rise >20%, SBP >180 or <90, agitation, sweating, increased work of breathing.\nExtubation risk factors: weak cough, copious secretions, poor GCS, upper airway oedema (cuff leak test; consider steroids 12–24 h before), age >65, heart failure.\nPost-extubation: HFNO or NIV for high-risk patients; avoid delayed reintubation.\nProlonged weaning: consider tracheostomy (no clear mortality benefit for early tracheostomy, TracMan).",
+     "c": 0
+    },
+    {
+     "k": "icu-sepsis-001",
+     "topic": "sepsis",
+     "o": [
+      "Noradrenaline, targeting MAP 65 mmHg",
+      "Dopamine, targeting MAP 80 mmHg",
+      "Adrenaline, targeting MAP 90 mmHg",
+      "Vasopressin alone, targeting MAP 55 mmHg"
+     ],
+     "q": "A patient with pneumonia has MAP 58 mmHg after 30 mL/kg crystalloid and a lactate of 4.5 mmol/L. What is the first-line vasopressor and the initial MAP target?",
+     "l1": "Septic shock: noradrenaline first-line, MAP ≥65 mmHg (Surviving Sepsis Campaign 2021); add vasopressin if noradrenaline needs are rising (≥0.25 mcg/kg/min).",
+     "l2": "Septic shock = vasopressors needed for MAP ≥65 and lactate >2 despite adequate fluids. Noradrenaline can start peripherally via a good cannula while central access is arranged. Higher targets (75–85) did not improve outcomes except possibly in chronic hypertension (less AKI need for RRT); in the elderly, 60–65 is acceptable (65 trial). Hydrocortisone 200 mg/day if vasopressor needs persist.",
+     "l3": "SEPSIS BUNDLE (SSC 2021 / NICE NG51)\nHour-1: measure lactate (repeat if >2); blood cultures before antibiotics; broad-spectrum antibiotics within 1 h for shock or high likelihood; 30 mL/kg crystalloid for hypotension or lactate ≥4 (balanced crystalloids preferred); vasopressors for MAP <65.\nThen: source control within 6–12 h; reassess fluid responsiveness (passive leg raise, stroke volume); de-escalate antibiotics on culture results; procalcitonin can guide stopping.\nDefinitions (Sepsis-3): infection + acute organ dysfunction (SOFA rise ≥2).",
+     "c": 0
+    },
+    {
+     "k": "icu-sepsis-002",
+     "topic": "sepsis",
+     "o": [
+      "A procalcitonin fall of ≥80% from peak or below 0.5 ng/mL",
+      "A normal white cell count on day 1",
+      "A negative urine dipstick",
+      "Temperature below 38°C for 6 hours"
+     ],
+     "q": "Which test result most strongly supports stopping antibiotics early in a patient whose suspected sepsis has resolved?",
+     "l1": "Procalcitonin-guided discontinuation reduces antibiotic exposure without harming outcomes (SAPS, PRORATA).",
+     "l2": "PCT rises in bacterial infection and falls with successful treatment. It is a support to clinical judgement, not a sole decision tool, and is less reliable after surgery, trauma, burns and in renal failure. Usual courses: 5–7 days for most infections when source is controlled.",
+     "l3": "ANTIMICROBIAL STEWARDSHIP IN ICU\nStart broad and early; take cultures first.\nReview at 48–72 h (Start Smart then Focus): stop, switch IV to oral, change, continue, or OPAT.\nUse local microbiology guidance and MRSA/ESBL risk.\nDose by pharmacokinetics: loading doses for augmented renal clearance; extended infusions of beta-lactams; therapeutic drug monitoring (vancomycin, gentamicin).\nShort courses: CAP 5 days, intra-abdominal 4 days after source control (STOP-IT), VAP 7 days.",
+     "c": 0
+    },
+    {
+     "k": "icu-cvs-001",
+     "topic": "cvs",
+     "o": [
+      "Urgent revascularisation (PCI) with noradrenaline to support pressure and an inotrope such as dobutamine for low output",
+      "2 L fluid bolus and observe",
+      "High-dose beta-blocker to reduce myocardial oxygen demand",
+      "Vasodilator infusion (GTN) despite hypotension"
+     ],
+     "q": "In cardiogenic shock due to acute MI with low cardiac output and hypotension, which approach is most appropriate?",
+     "l1": "Cardiogenic shock after MI: early revascularisation (SHOCK trial), noradrenaline for MAP, inotrope for low output, and consider mechanical support in specialist centres.",
+     "l2": "Cardiogenic shock means low cardiac output with tissue hypoperfusion despite adequate filling. Echo guides therapy. Avoid beta-blockers and vasodilators while hypotensive. Mechanical support (Impella, VA-ECMO) has mixed evidence; DanGer Shock showed benefit of Impella in selected STEMI shock. Intra-aortic balloon pump is no longer routine (IABP-SHOCK II).",
+     "l3": "SHOCK TYPES AND HAEMODYNAMICS\nHypovolaemic: low CVP/PAWP, low CO, high SVR → volume/blood.\nCardiogenic: high CVP/PAWP, low CO, high SVR → revascularise, inotrope, vasopressor.\nDistributive (sepsis, anaphylaxis, neurogenic): low SVR, CO normal/high → vasopressor, treat cause.\nObstructive (PE, tamponade, tension pneumothorax): high CVP, low CO → relieve obstruction.\nAssess: lactate, capillary refill, urine output, mental state, echo (LV/RV function, IVC, pericardial fluid).",
+     "c": 0
+    },
+    {
+     "k": "icu-cvs-002",
+     "topic": "cvs",
+     "o": [
+      "Passive leg raise with real-time measurement of stroke volume or cardiac output",
+      "A single CVP value of 4 mmHg",
+      "Inferior vena cava diameter alone in a spontaneously breathing patient",
+      "Pulse pressure variation in a patient breathing spontaneously with arrhythmia"
+     ],
+     "q": "Which test best predicts fluid responsiveness in a spontaneously breathing ICU patient?",
+     "l1": "Passive leg raising (≈300 mL autotransfusion) with a rise in stroke volume or cardiac output ≥10% predicts fluid responsiveness.",
+     "l2": "Static values (CVP) poorly predict response. Pulse pressure variation is only valid in sinus rhythm, controlled ventilation with VT ≥8 mL/kg and closed chest. PLR is reversible and works in spontaneous breathing and arrhythmias, but must be measured with a flow monitor (echo VTI, pulse contour, end-tidal CO2 rise >5% as a surrogate).",
+     "l3": "FLUID THERAPY PRINCIPLES\nFour phases (ROSE): Resuscitation, Optimisation, Stabilisation, Evacuation (de-resuscitation).\nGive fluid only if likely responsive AND there's a reason (hypoperfusion).\nMini-bolus 100–250 mL with SV measurement.\nBalanced crystalloids preferred over 0.9% saline in large volumes (SMART); avoid starches.\nWatch cumulative fluid balance; positive balance is linked to worse outcomes. Consider diuretics or RRT for overload.",
+     "c": 0
+    },
+    {
+     "k": "icu-renal-001",
+     "topic": "renal",
+     "o": [
+      "Potassium 7.0 mmol/L with ECG changes despite medical treatment",
+      "Urea 18 mmol/L with no symptoms",
+      "Creatinine doubling with normal urine output",
+      "pH 7.31 with stable bicarbonate"
+     ],
+     "q": "In a ventilated patient with AKI, which finding is an accepted indication for urgent renal replacement therapy?",
+     "l1": "Classic indications: refractory hyperkalaemia, severe acidosis (pH <7.15), fluid overload unresponsive to diuretics, uraemic complications (pericarditis, encephalopathy), dialysable toxins.",
+     "l2": "Early RRT in absence of these indications shows no benefit (STARRT-AKI, AKIKI); waiting avoids unnecessary RRT in patients who recover. CVVHDF is preferred in haemodynamically unstable ICU patients; regional citrate anticoagulation is preferred for circuit life.",
+     "l3": "AKI IN ICU (KDIGO 2012)\nStaging: stage 1 creatinine ×1.5–1.9 or rise ≥26.5 µmol/L in 48 h, UO <0.5 mL/kg/h for 6–12 h; stage 2 ×2–2.9, UO <0.5 for ≥12 h; stage 3 ×3, creatinine ≥354, RRT, UO <0.3 for ≥24 h or anuria 12 h.\nPrevent: avoid nephrotoxins, maintain perfusion, avoid fluid overload, review drug doses.\nRRT dose: effluent 20–25 mL/kg/h (RENAL, ATN trials).\nAnticoagulation: citrate (watch ionised calcium, calcium ratio >2.5 suggests accumulation) or heparin.",
+     "c": 0
+    },
+    {
+     "k": "icu-neuro-001",
+     "topic": "neuro",
+     "o": [
+      "CAM-ICU (Confusion Assessment Method for the ICU)",
+      "Glasgow Coma Scale alone",
+      "Mini-Mental State Examination",
+      "Richmond Agitation–Sedation Scale alone"
+     ],
+     "q": "A sedated, ventilated ICU patient develops fluctuating attention and agitation. Which tool is validated to detect delirium in this setting?",
+     "l1": "CAM-ICU (or ICDSC) detects delirium; RASS measures sedation depth and is the first step of CAM-ICU (RASS ≥ −3).",
+     "l2": "CAM-ICU features: acute change or fluctuating mental status, inattention, plus altered level of consciousness or disorganised thinking. Delirium is linked to longer ventilation, higher mortality and long-term cognitive impairment. Non-drug measures are first-line; antipsychotics do not reduce duration (MIND-USA) and are used only for distressing agitation.",
+     "l3": "Family engagement.\nNon-drug: sleep hygiene, orientation, glasses/hearing aids, minimise restraints, early mobility.",
+     "c": 0
+    },
+    {
+     "k": "icu-neuro-002",
+     "topic": "neuro",
+     "o": [
+      "Actively prevent fever (≤37.5°C) for at least 72 hours",
+      "Cool to 33°C for 24 hours in all patients",
+      "No temperature monitoring is needed",
+      "Rewarm to 39°C to improve perfusion"
+     ],
+     "q": "After cardiac arrest with return of spontaneous circulation, the patient remains comatose. What is the current recommended temperature strategy (ERC/ESICM 2021–2025)?",
+     "l1": "Fever prevention (≤37.5°C) for at least 72 hours; TTM2 found no benefit of 33°C over normothermia with fever control.",
+     "l2": "Post-arrest care: secure airway, SpO2 92–98%, normocapnia, MAP ≥65 (higher if needed for urine output and lactate clearance), coronary angiography if ST elevation, glucose control, seizure treatment. Avoid prognosticating before 72 h after normothermia, using multimodal assessment.",
+     "l3": "POST-CARDIAC ARREST CARE (ERC/ESICM 2021)\nOxygen: avoid hypoxia and hyperoxia (SpO2 94–98% or 92–98%).\nCO2: PaCO2 4.5–6.0 kPa.\nHaemodynamics: MAP ≥65; echo; treat cause.\nTemperature: prevent fever ≥72 h.\nSedation and seizure monitoring (EEG).\nPrognostication ≥72 h: two or more poor signs (absent pupillary and corneal reflexes, bilaterally absent N20 SSEP, highly malignant EEG, NSE >60 µg/L at 48–72 h, diffuse anoxic injury on CT/MRI, status myoclonus ≤72 h).",
+     "c": 0
+    },
+    {
+     "k": "icu-gi-001",
+     "topic": "gi",
+     "o": [
+      "Within 24–48 hours, starting at a low (trophic or hypocaloric) rate and building up over 3–7 days",
+      "Only after 7 days of starvation",
+      "Immediately at 100% of calculated energy needs",
+      "Parenteral nutrition on day 1 instead of enteral feeding"
+     ],
+     "q": "When should enteral nutrition usually be started in a critically ill adult who cannot eat?",
+     "l1": "ESPEN 2019: early enteral nutrition within 48 h; avoid early full feeding (hypocaloric <70% in the first week), aim protein 1.3 g/kg/day progressively.",
+     "l2": "Early full feeding causes overfeeding and refeeding problems in the acute phase. Gastric feeding is first-line; use prokinetics (metoclopramide, erythromycin) for intolerance; post-pyloric feeding if persistent. Parenteral nutrition is reserved for when enteral feeding is contraindicated or insufficient after days 3–7. Monitor phosphate, potassium, magnesium (refeeding syndrome).",
+     "l3": "ICU NUTRITION (ESPEN 2019/2023)\nAssess risk: NUTRIC/NRS-2002; malnourished patients need earlier escalation.\nEnergy: indirect calorimetry if available; otherwise 20–25 kcal/kg/day, starting at 70% and progressing.\nProtein: 1.3 g/kg/day built up (EFFORT Protein suggests care with high protein in AKI).\nContraindications to EN: uncontrolled shock, uncontrolled hypoxaemia/acidosis, active upper GI bleeding, bowel ischaemia, obstruction, high-output fistula.\nRefeeding: thiamine before feeding; correct electrolytes; slow increase.",
+     "c": 0
+    },
+    {
+     "k": "icu-haem-001",
+     "topic": "haem",
+     "o": [
+      "70 g/L, aiming for 70–90 g/L",
+      "100 g/L",
+      "120 g/L",
+      "50 g/L"
+     ],
+     "q": "What haemoglobin threshold is recommended for red cell transfusion in most stable critically ill adults without active bleeding or acute coronary syndrome?",
+     "l1": "Restrictive transfusion (Hb <70 g/L) is as safe as liberal (TRICC, TRISS); higher thresholds may be appropriate in acute coronary syndrome (MINT suggested benefit of ~100 g/L).",
+     "l2": "Transfusion carries risks (TACO, TRALI, infection, immunomodulation). Transfuse single units, reassessing after each. In traumatic brain injury, evidence is mixed (HEMOTION/TRAIN suggest a more liberal threshold may help some). Treat iron deficiency and minimise phlebotomy.",
+     "l3": "TRANSFUSION IN ICU (NICE NG24 / BSH)\nRestrictive threshold 70 g/L (target 70–90); ACS 80–100 g/L.\nSingle-unit transfusion and reassessment.\nPlatelets: transfuse if <10 × 10⁹/L, <20 with bleeding risk, <50 before procedures/surgery, <100 for neurosurgery or major bleeding into critical sites.\nFFP: bleeding with coagulopathy; not for correcting INR before minor procedures.\nFibrinogen: keep >1.5 g/L in bleeding (>2 in obstetrics).\nReversal of warfarin: prothrombin complex concentrate + IV vitamin K.",
+     "c": 0
+    },
+    {
+     "k": "icu-proc-001",
+     "topic": "proc",
+     "o": [
+      "Full aseptic technique with maximal barrier precautions and 2% chlorhexidine in 70% alcohol skin preparation",
+      "Routine catheter changes every 3 days",
+      "Prophylactic systemic antibiotics at insertion",
+      "Choosing the femoral site whenever possible"
+     ],
+     "q": "What is the most effective measure to reduce catheter-related bloodstream infection when inserting a central venous catheter?",
+     "l1": "Insertion bundle: hand hygiene, maximal sterile barrier, chlorhexidine-alcohol skin prep, ultrasound guidance, avoid femoral site when possible; remove unnecessary lines daily.",
+     "l2": "The Keystone/Matching Michigan bundles cut CRBSI substantially. Routine line changes and prophylactic antibiotics are not recommended. The subclavian site has the lowest infection rate, but ultrasound-guided internal jugular is usually preferred for safety. Chlorhexidine-impregnated dressings further reduce infection.",
+     "l3": "CVC INSERTION (Association of Anaesthetists 2016 safe vascular access)\nIndications: vasopressors, irritant drugs, TPN, CVP monitoring, poor access, RRT.\nSite: IJ (ultrasound), subclavian (lowest infection, risk of pneumothorax), femoral (quick, higher infection/thrombosis).\nTechnique: ultrasound real-time, Seldinger, confirm venous placement before dilation (ultrasound or pressure transduction), guidewire check after placement, chest X-ray (tip at cavoatrial junction).\nComplications: arterial puncture/dilation (leave and call vascular), pneumothorax, air embolism, arrhythmia, retained guidewire (never event), infection, thrombosis.\nCare bundle daily: need, dressing, site.",
+     "c": 0
+    },
+    {
+     "k": "icu-ethics-001",
+     "topic": "ethics",
+     "o": [
+      "The senior treating clinician, acting in the patient's best interests after consulting family and those close to the patient",
+      "The next of kin alone",
+      "The hospital ethics committee only",
+      "A court in every case"
+     ],
+     "q": "In the UK, who makes the final decision to withdraw life-sustaining treatment in an adult patient who lacks capacity and has no valid advance decision?",
+     "l1": "Treatment decisions for incapacitated adults are made in best interests by the responsible clinician; family are consulted about the patient's wishes and values but don't consent (unless they hold a relevant lasting power of attorney/attorney under NI law).",
+     "l2": "Seek the patient's previous wishes, beliefs and values. Where disagreement cannot be resolved by second opinions, mediation or clinical ethics input, applications to court are possible. GMC Treatment and care towards the end of life (2022), and the Mental Capacity Act (NI) 2016 provide the framework. Withholding and withdrawing are ethically equivalent.",
+     "l3": "END-OF-LIFE CARE IN ICU\nAssess capacity; check advance decisions/ReSPECT form.\nBest-interests meeting: senior clinician, nursing team, family; explain prognosis honestly; agree goals of care; document clearly.\nWithdrawal: plan, comfort measures (opioids and benzodiazepines titrated to symptoms), remove unnecessary monitoring, chaplaincy and family support.\nOrgan donation: refer to the specialist nurse for organ donation when withdrawal is planned (NICE CG135); deemed consent applies in Northern Ireland since 2023.\nDisagreement: second opinion, mediation, clinical ethics committee, court as last resort.",
+     "c": 0
+    },
+    {
+     "k": "icu-renal-002",
+     "topic": "renal",
+     "q": "An adult with type 1 diabetes is receiving fixed-rate IV insulin for diabetic ketoacidosis. Glucose is now 12.8 mmol/L, blood ketones 2.4 mmol/L and venous pH 7.24. What is the next step?",
+     "o": [
+      "Add IV 10% glucose, continue fixed-rate IV insulin and consider reducing its rate.",
+      "Stop IV insulin and continue 0.9% sodium chloride until pH normalises.",
+      "Give subcutaneous rapid-acting insulin only and stop the IV insulin now.",
+      "Switch immediately to a variable-rate IV insulin regimen targeting glucose alone."
+     ],
+     "c": 0,
+     "l1": "At glucose below 14 mmol/L, add IV 10% glucose at 125 mL/hour and consider reducing fixed-rate insulin from 0.1 to 0.05 units/kg/hour.",
+     "l2": "A falling glucose does not mean ketogenesis has resolved. Giving glucose protects against hypoglycaemia while insulin continues to suppress ketone production. Reducing the rate at this point can limit hypoglycaemia and hypokalaemia.",
+     "l3": "ADULT DIABETIC KETOACIDOSIS AND IV INSULIN\nRecognise: diabetes or glucose above 11 mmol/L, ketones at least 3 mmol/L (or urine ketones at least 2+), and venous pH below 7.30 and/or bicarbonate below 15 mmol/L. DKA may be euglycaemic, especially with SGLT2 inhibitors.\nTreat: use IV 0.9% sodium chloride with frequent cardiovascular reassessment; individualise for frailty or renal/cardiac impairment. Start soluble IV insulin at 0.1 units/kg/hour without a routine bolus; continue usual long-acting basal insulin. There is no universal infusion ceiling; seek specialist advice with very low/high weight, poor response or potassium concerns. Add 10% glucose at 125 mL/hour once glucose falls below 14 mmol/L; consider insulin 0.05 units/kg/hour.\nMonitor glucose and ketones hourly and repeat venous gas/electrolytes per pathway. Aim for ketones to fall at least 0.5 mmol/L/hour; replace potassium under protocol and review urgently if K+ is below 3.5 mmol/L. Treat the trigger.\nResolution requires ketones below 0.6 mmol/L and venous pH above 7.3. When eating, overlap IV insulin with the first subcutaneous rapid-acting dose by at least 30 minutes. Get specialist input if ketosis or acidosis persists.\nGuideline: JBDS-IP, Management of Diabetic Ketoacidosis in Adults (2023), https://abcd.care/sites/default/files/site_uploads/JBDS_Guidelines_Current/JBDS_02_Single_page_pathway_March_2023.pdf"
+    },
+    {
+     "k": "icu-renal-003",
+     "topic": "renal",
+     "q": "An adult has a generalised seizure and a serum sodium of 111 mmol/L, with confirmed hypotonic hyponatraemia of unknown duration. After immediate airway and seizure care, which sodium-directed intervention is most appropriate?",
+     "o": [
+      "Restrict fluids and wait for paired urine studies before correcting sodium.",
+      "Infuse 150 mL of 3% sodium chloride IV over 20 minutes in a closely monitored setting, then recheck sodium.",
+      "Infuse 1 litre of 0.9% sodium chloride and defer sodium recheck until the bag finishes.",
+      "Begin continuous 3% sodium chloride aiming for sodium 130 mmol/L in the first few hours."
+     ],
+     "c": 1,
+     "l1": "Give monitored 3% sodium chloride, 150 mL IV over 20 minutes, and reassess immediately.",
+     "l2": "Seizure is a severe manifestation of hyponatraemic cerebral oedema. A limited early rise can reverse life-threatening symptoms. Immediate normalisation is unnecessary and risks osmotic demyelination, especially when chronicity is unknown.",
+     "l3": "SEVERE SYMPTOMATIC HYPONATRAEMIA\nManage ABCs and check blood glucose. Obtain critical care/endocrine support. Give 150 mL of 3% sodium chloride IV over 20 minutes or local equivalent; check serum sodium and symptoms promptly after the bolus. Repeat up to twice in the initial hour if needed to reach an increase of about 5 mmol/L, with monitoring between doses. Persistent symptoms at target need senior reassessment, not automatic continued boluses.\nDo not exceed 10 mmol/L total rise during the first 24 hours or 18 mmol/L over the first 48 hours. Agree a more conservative limit with specialists for high-risk patients, e.g. severe baseline hyponatraemia, malnutrition, alcohol dependence, hypokalaemia or liver disease. Monitor urine output for new water diuresis. If correction is excessive or rising too quickly, stop the hypertonic infusion and seek urgent expert advice about relowering.\nAfter stabilisation assess volume status, medications, serum/urine osmolality, urine sodium and endocrine causes. Investigation must not delay emergency treatment.\nGuideline: Society for Endocrinology, Emergency management of severe and moderately severely symptomatic hyponatraemia (2022), https://www.endocrinology.org/media/xhrhxhxm/emergency-management-of-severe-and-moderately-severely-symptomatic-hyponatraemia-in-adult-patients-2022.pdf"
+    },
+    {
+     "k": "icu-gi-002",
+     "topic": "gi",
+     "q": "An adult with severe acute pancreatitis is stable after initial resuscitation. The gut is usable but oral intake is not possible. What is the preferred nutrition strategy?",
+     "o": [
+      "Start parenteral nutrition first to rest the pancreas.",
+      "Wait for serum lipase to normalise before starting feeds.",
+      "Start enteral nutrition within 72 hours of presentation and progress towards nutritional requirements.",
+      "Withhold all nutrition until the need for intervention is clear."
+     ],
+     "c": 2,
+     "l1": "Use enteral nutrition within 72 hours in moderately severe or severe acute pancreatitis.",
+     "l2": "When the gut is usable, enteral nutrition is preferred. Use parenteral nutrition if enteral feeding fails or is contraindicated. The lipase concentration is not a criterion for starting feeds.",
+     "l3": "ENTERAL NUTRITION IN SEVERE ACUTE PANCREATITIS\nAssess organ dysfunction and suspected causes; give analgesia, titrate fluids to response and reassess for fluid overload. Do not prescribe antibiotics simply because pancreatitis is severe or necrosis is believed to be sterile. Treat proven or strongly suspected infection on its own merits.\nFor moderately severe or severe disease, begin enteral feeding within 72 hours of presentation and work towards nutritional requirements as tolerated. Involve dietetics, screen for refeeding risk and use an individualised feed prescription; there is no universal feed rate or maximum. Do not routinely keep other patients nil by mouth without a clear reason, such as vomiting.\nInvolve the specialist pancreatic service for necrotic, infective or other serious complications. Persistent or worsening organ dysfunction needs critical care reassessment.\nGuideline: NICE NG104, Pancreatitis, https://www.nice.org.uk/guidance/ng104/chapter/recommendations"
+    },
+    {
+     "k": "icu-gi-003",
+     "topic": "gi",
+     "q": "An adult with cirrhosis presents with large-volume haematemesis and shock. Resuscitation and airway assessment are under way. What should be added now for suspected variceal bleeding?",
+     "o": [
+      "Start IV proton-pump inhibitor alone and await endoscopy before giving other treatment.",
+      "Start tranexamic acid routinely and delay endoscopy until the following day.",
+      "Wait for endoscopic proof before terlipressin and give antibiotics only if infection is confirmed.",
+      "Start IV terlipressin and prophylactic antibiotics at presentation, and arrange urgent endoscopy after resuscitation."
+     ],
+     "c": 3,
+     "l1": "Give terlipressin and prophylactic antibiotics at presentation for suspected variceal bleeding, while arranging definitive endoscopic treatment.",
+     "l2": "Treat suspected variceal bleeding before endoscopic confirmation. Terlipressin lowers portal pressure; prophylactic antibiotics reduce infection-related complications. Haemodynamic instability requires endoscopy immediately after resuscitation.",
+     "l3": "SUSPECTED VARICEAL UPPER GI BLEEDING\nABCs, wide-bore IV access, bloods and crossmatch; use local major haemorrhage protocol as indicated. Anticipate aspiration in ongoing massive haematemesis and secure the airway when clinically indicated. Obtain urgent gastroenterology and critical care input.\nFor the named Glypressin formulation, give terlipressin acetate 2 mg IV every four hours initially; after the first dose reduce to 1 mg every four hours if weight below 50 kg or adverse effects occur. The 2 mg regimen provides up to 12 mg/24 hours. Treat until bleeding has been controlled for 24 hours, with an absolute 48-hour limit in this SmPC. Confirm local product, contraindications and monitoring; watch for ischaemia, ECG changes, hypoxia and electrolyte disturbance.\nGive prophylactic antibiotics at presentation following local antimicrobial policy. Use endoscopic band ligation for oesophageal varices; discuss rescue options including TIPS urgently if endoscopic haemostasis fails.\nSources: NICE CG141, https://www.nice.org.uk/guidance/cg141/chapter/Recommendations ; Glypressin UK SmPC §4.2, https://www.medicines.org.uk/emc/product/101175/smpc"
+    },
+    {
+     "k": "icu-haem-002",
+     "topic": "haem",
+     "q": "An immobile, invasively ventilated adult is admitted to ICU with ongoing upper gastrointestinal bleeding. There is no contraindication to intermittent pneumatic compression. What is the appropriate VTE prevention plan today?",
+     "o": [
+      "Use intermittent pneumatic compression while anticoagulant prophylaxis is contraindicated and reassess VTE and bleeding risk at least daily.",
+      "Start standard-dose LMWH immediately because invasive ventilation confers high VTE risk.",
+      "Give reduced-dose LMWH and reassess only if the bleeding worsens.",
+      "Withhold all prophylaxis until the patient can mobilise independently."
+     ],
+     "c": 0,
+     "l1": "Consider mechanical prophylaxis during active bleeding; reassess daily and start pharmacological prophylaxis when safe and indicated.",
+     "l2": "Critical illness and immobility raise thrombosis risk, but active major bleeding can make pharmacological prophylaxis unsafe. Intermittent pneumatic compression (IPC) is an appropriate mechanical option if not contraindicated. Review rather than making the hold permanent.",
+     "l3": "VTE PROPHYLAXIS IN CRITICAL CARE\nReview VTE risk, recent/active bleeding, platelets, procedures, renal function, weight and concurrent anticoagulation. Use suitable IPC sleeves and check the skin. Reassess at least daily, and more often if the condition changes rapidly.\nNICE recommends LMWH for critical care unless contraindicated. A licensed medical-prophylaxis example for a usual-weight adult with adequate renal function is enoxaparin 40 mg SC once daily. The UK Clexane label specifies 20 mg SC once daily at CrCl 15–30 mL/min; below 15 mL/min it is not recommended outside the haemodialysis circuit indication. Use local renal/weight, procedural and neuraxial policies and consider UFH if indicated. These are label regimens, not a universal maximum for all weights or products.\nSources: NICE NG89 §§1.5 and 1.8, https://www.nice.org.uk/guidance/ng89/chapter/Recommendations ; Clexane UK SmPC §4.2, https://www.medicines.org.uk/emc/product/4499/smpc"
+    },
+    {
+     "k": "icu-haem-003",
+     "topic": "haem",
+     "q": "An adult presents with fever and rigors eight days after cytotoxic chemotherapy. The neutrophil count is pending, renal function is normal, and there is no relevant allergy or known resistant colonisation. What is the best initial antibiotic plan?",
+     "o": [
+      "Wait for the full blood count to confirm neutropenia before giving IV antibiotics.",
+      "Take cultures promptly if this does not delay treatment, then give immediate empiric IV piperacillin/tazobactam in line with local policy.",
+      "Start oral ciprofloxacin alone while awaiting sepsis risk assessment.",
+      "Give routine empiric dual therapy with IV piperacillin/tazobactam and gentamicin for all such patients."
+     ],
+     "c": 1,
+     "l1": "Treat suspected neutropenic sepsis immediately; do not wait for the neutrophil count.",
+     "l2": "Deterioration can precede count or culture results. NICE recommends initial beta-lactam monotherapy with piperacillin/tazobactam when IV antibiotics are needed unless local microbiology or a patient-specific contraindication requires a different regimen. Routine initial aminoglycoside addition is not recommended.",
+     "l3": "IMMEDIATE MANAGEMENT OF SUSPECTED NEUTROPENIC SEPSIS\nThink neutropenic sepsis when a patient receiving anticancer treatment becomes unwell, including if afebrile. NICE diagnostic criteria are neutrophils at most 0.5 × 10^9/L with temperature above 38°C or other signs of clinically significant sepsis. Do not wait for confirmation before starting treatment.\nAssess ABCs; send cultures, FBC, renal and liver tests, CRP and lactate without delaying antibiotics. Inform oncology/haematology and escalate promptly if organ dysfunction or shock is present. Use the local alternative for severe allergy or microbiological risk.\nAdult product-label example: piperacillin 4 g plus tazobactam 0.5 g (4.5 g combined) IV over 30 minutes every six hours at CrCl above 40 mL/min. Four doses per 24 hours give maximum 16 g/2 g per 24 hours on this regimen. CrCl 20–40: maximum 4 g/0.5 g every eight hours; CrCl below 20: maximum every 12 hours. Dialysis and critical illness require local antimicrobial/pharmacy input.\nSources: NICE CG151, https://www.nice.org.uk/guidance/cg151/chapter/Recommendations ; Piperacillin/tazobactam UK SmPC §4.2, https://www.medicines.org.uk/emc/product/4726/smpc"
+    },
+    {
+     "k": "icu-ethics-002",
+     "topic": "ethics",
+     "q": "An adult is undergoing a clinical test for diagnosis of death using neurological criteria under the 2025 UK Code. Preconditions are met. Arterial PaCO2 is 5.5 kPa before disconnection. After five minutes there is no respiratory effort, PaCO2 is 8.0 kPa, and pH is 7.24. The patient remains stable. What is the next step?",
+     "o": [
+      "Conclude that the test is complete because end PaCO2 is 8.0 kPa and pH is below 7.30.",
+      "Conclude that the test is complete because five minutes have elapsed and pH is below 7.30 without respiratory effort.",
+      "Continue observing if safe and repeat the arterial blood gas; the PaCO2 rise has not yet reached 2.7 kPa.",
+      "Restart ventilation and proceed to the second set of tests without satisfying the first apnoea test's gas targets."
+     ],
+     "c": 2,
+     "l1": "PaCO2 has only risen by 2.5 kPa. All the apnoea criteria must be met, not just the end PaCO2.",
+     "l2": "The UK Code requires an adequate hypercapnic and acidotic stimulus to interpret absent respiratory effort. Here the starting and absolute end PaCO2, pH and minimum time requirements are met, but not the minimum rise in PaCO2. If safe, continue to observe and resample.",
+     "l3": "DEATH USING NEUROLOGICAL CRITERIA AND APNOEA TESTING\nPreconditions: establish a known sufficient cause of permanent loss of brain function and assess potential for recovery. Use the Code's timing criteria, ensure core temperature at least 36°C and address confounders including sedatives, neuromuscular blockade and major metabolic derangement. Follow the formal competency requirements and local checklist.\nApnoea criteria: start PaCO2 at least 5.3 kPa; observe at least five minutes; no respiratory effort; arterial end PaCO2 at least 8.0 kPa, rise at least 2.7 kPa, and end pH below 7.30. Abort for respiratory effort, significant instability/desaturation despite support or unstable arrhythmia. If testing cannot be completed, discuss ancillary investigation with the appropriate experts rather than assuming a result.\nTwo suitably qualified doctors work together at each set; perform two clinical test sets including two apnoea tests, with baseline physiological parameters restored between tests. In the standard clinical pathway record time of death at completion of the second set; if ancillary testing is needed, follow the Code's separate timing rule. Communicate sensitively with family.\nGuideline: Academy of Medical Royal Colleges, A Code of Practice for the Diagnosis and Confirmation of Death (2025), https://www.aomrc.org.uk/2025-code-of-practice-for-the-diagnosis-and-confirmation-of-death/"
+    }
+   ]
+  }
+ ]
+}

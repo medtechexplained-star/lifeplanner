@@ -1,0 +1,486 @@
+import { ymd, parseYmd, addDays, hm, toMin, weekStart, planWeek } from './engine.js';
+import { threadFor, renderQuran as drawQuran, bindQuran, quranReady, prayerVerses, quranDaySummary, quranAdvanceBox, toggleWird, setPrayerClock, overlayVerseCards, overlayMark, quranMeaningReady } from './quran.js';
+import { renderBooks, bindBooks, SUBJECTS } from './books.js';
+import { renderCards, bindCards, setDeck, cardsReady, todayCards, answerCard, cardInline, getCard, answeredOn } from './learn.js';
+import { D, DEMO, start, onChange, engineInput, doneMap, sessionAt, upsert, remove, saveSettings, signIn, signOut, flush, verifyCode, signInPassword, setPassword } from './store.js';
+import { initAssist } from './assist.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], DAYF = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const AREAS = { quran: ['Quran', '#0f8a6d'], health: ['Health', '#d6455d'], clinical: ['Anaesthesia & ICU', '#2563eb'], portfolio: ['Portfolio Pathway', '#7c5cbf'], people: ['Family & friends', '#be185d'], family: ['Family', '#d97706'], money: ['Finance', '#64748b'], reading: ['Reading', '#0891b2'], study: ['Study', '#0d9488'] };
+const areaC = a => (AREAS[a] || AREAS.reading)[1], areaN = a => (AREAS[a] || [a || 'Other'])[0];
+// Which copy of the app is this? Shown in the corner and in Me, so the installs can't be mixed up.
+export const WHERE = window.Android ? 'LifePlanner Android (overlay app)' : matchMedia('(display-mode: standalone)').matches ? (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner phone (browser install)' : 'LifePlanner desktop (browser install)') : (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner in phone browser' : 'LifePlanner in desktop browser');
+// One icon per kind of session, used on Today and on the phone pop-ups.
+export function iconFor(b) { const t = (b.title || '') + ' ' + (b.dom || '');
+  if (b.kind === 'prayer') return '🕌'; if (b.kind === 'sleep') return '⏰'; if (b.kind === 'work') return '🏥';
+  if (/quran/i.test(t)) return '📖'; if (/squat/i.test(t)) return '🦵'; if (/pull-down|pulldown|exercise|health/i.test(t)) return '💪';
+  if (/portfolio|logbook|llp/i.test(t)) return '💼'; if (/anaes/i.test(t)) return '💉'; if (/icu/i.test(t)) return '🫁';
+  if (/reading|book/i.test(t)) return '📚'; if (/family|wife|call/i.test(t)) return '👨‍👩‍👧'; if (/financ|money/i.test(t)) return '💷';
+  if (/diet|meal|eat/i.test(t)) return '🍽️'; if (/laundry|washing/i.test(t)) return '🧺'; if (/iron/i.test(t)) return '👔';
+  if (/clean|kitchen|bathroom|hoover|vacuum|tidy/i.test(t)) return '🧹'; if (/hair|groom|barber|shave/i.test(t)) return '💈';
+  if (/gas|electric|bill|pay|rent|council/i.test(t)) return '🧾'; return '📌'; }
+const todayK = () => ymd(new Date()), nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
+const VIEWS = ['today', 'quran', 'anaes', 'edu', 'biz', 'plan', 'me'];
+let view = 'today', dayView = new Date(), weekView = new Date(), anTab = 'llp', mode = 'signin'; const bookState = { day: 0 };
+dayView.setHours(0, 0, 0, 0);
+
+// ---------- routing ----------
+function route() {
+  if (mode === 'signin') { show('signin'); return; }
+  const h = location.hash.slice(1).split('/')[0]; if (h === 'books') { location.replace('#edu/read'); return; } view = VIEWS.includes(h) ? h : 'today';
+  if (location.hash.startsWith('#anaes/') && location.hash !== '#anaes/llp') { location.replace('#edu'); return; }
+  show(view);
+}
+function show(v) {
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  $('nav').classList.toggle('hidden', v === 'signin');
+  render();
+}
+addEventListener('hashchange', route);
+
+// ---------- helpers ----------
+function weekPlan(d) { return planWeek(d, engineInput(), doneMap(), todayK()); }
+function dayPlan(d) { const k = ymd(d), day = weekPlan(d).find(x => x.key === k), mv = (D.settings.moves || {})[k];
+  if (!day || !mv) return day;
+  const move = b => { const m = b.kind === 'target' && mv[b.tid + '|' + (b.s0 ?? b.s)]; if (m == null || m === false) return b; const len = b.e - b.s; return { ...b, s0: b.s0 ?? b.s, s: m, e: m + len }; };
+  const all = day.all.map(move).sort((a, b) => (a.kind === 'prayer' ? a.at : a.s) - (b.kind === 'prayer' ? b.at : b.s));
+  return { ...day, all, items: all.filter(b => b.kind === 'target') }; }
+function slotStatus(k, b) { return b.kind === 'target' ? (sessionAt(k, b.tid, b.s) || {}).status : null; }
+function openFor(b) {
+  const t = D.targets.find(x => x.id === b.tid) || {};
+  if (b.dom === 'quran') return ['#quran', 'Open Mushaf'];
+  if (t.slot_type === 'cards' || t.source_id) return ['#anaes/cards', 'Cards'];
+  if (b.dom === 'reading') return ['#books', 'Read'];
+  return null;
+}
+
+// ---------- Today ----------
+// ---------- Sadaqah plan (voluntary; tracked here, paid weekly). Counts only from the moment it was switched on.
+const FEE = { prayer: 5, unit: 2, exercise: 2, portfolio: 2, family: 2 }, CAP = 50, PRN = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+function sqStart() { const d13 = new Date(2026, 11, 13).getTime(); if (!D.settings.sqStart || D.settings.sqStart > d13) { D.settings.sqStart = d13; saveSettings({ sqStart: d13 }); } if (!D.settings.sqStart) { D.settings.sqStart = Date.now(); saveSettings({ sqStart: D.settings.sqStart }); } return D.settings.sqStart; }
+const prayed = k => (D.settings.prayed || {})[k] || [];
+function feeKind(b) { const t = D.targets.find(x => x.id === b.tid) || {};
+  if (b.dom === 'health' || t.slot_type === 'exercise') return 'exercise';
+  if (/portfolio pathway/i.test(b.title)) return 'portfolio';
+  if (b.dom === 'people' || /call .*family|family call/i.test(b.title)) return 'family'; return null; }
+const at = (d, min) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime() + min * 60000; };
+function dayFees(d) { // -> {rows:{key:£}, units:{p:£}, total}
+  const k = ymd(d), day = dayPlan(d), P = day.prayers, now = Date.now(), s0 = sqStart(), f = { rows: {}, units: {}, total: 0 };
+  const add = (key, v) => { f.rows[key] = (f.rows[key] || 0) + v; f.total += v; };
+  // Everything can be logged until midnight; a sadaqah is due only once the day is over. The one exception: Fajr prayed late = half.
+  const dayEnd = at(d, 1440), over = dayEnd <= now && dayEnd > s0;
+  PRN.forEach(n => { if (n === 'Fajr' && prayed(k).includes('Fajr-late') && !prayed(k).includes('Fajr')) { if (dayEnd > s0) add('pFajr', FEE.prayer / 2); return; } if (over && !prayed(k).includes(n)) add('p' + n, FEE.prayer); });
+  if (over) try { threadFor(d).forEach(x => { if (x.st !== 'missed') return; f.units[x.p] = (f.units[x.p] || 0) + FEE.unit; f.total += FEE.unit; }); } catch (e) {}
+  day.items.forEach(b => { const kind = feeKind(b); if (!kind) return; const st = slotStatus(k, b), end = dayEnd;
+    if (st === 'done' || end <= s0) return; if (end <= now) add('t' + b.tid + b.s, FEE[kind]); });
+  return f; }
+function weekFees(d) { const ws = weekStart(d); let t = 0; for (let i = 0; i < 7; i++) { const x = addDays(ws, i); if (x > new Date()) break; t += dayFees(x).total; } return Math.min(CAP, t); }
+const gbp = v => (v % 1 ? v.toFixed(2) : v);
+const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
+
+const CARDS_PER = 3;
+const WEB_V = 'v38', WEB_AT = '15 Dec 2026, 01:30'; // bump with sw.js cache name and content/version.json on every publish
+function potential(k, day, T) { const pr = prayed(k); let v = 0;
+  PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
+  v += T.filter(x => x.st !== 'read').length * FEE.unit;
+  day.items.forEach(b => { const f = feeKind(b); if (f && slotStatus(k, b) !== 'done') v += FEE[f]; }); return v; }
+function dayBox(k, day, FE) {
+  const pr = prayed(k), T = (() => { try { return threadFor(dayView); } catch (e) { return []; } })(), CS = D.settings.cardSets || {}, open = at(dayView, 1440) > Date.now();
+  const done = [], left = [], charged = [];
+  PRN.forEach((n, p) => { const late = n === 'Fajr' && pr.includes('Fajr-late') && !pr.includes(n);
+    if (pr.includes(n)) done.push(`🕌 ${n} prayed`); else if (late) { done.push('🕌 Fajr prayed (late)'); charged.push('Fajr prayed late: £2.50'); }
+    else (open ? left : charged).push(`🕌 ${n} not logged: £${FEE.prayer}`);
+    const unread = T.filter(x => x.p === p && x.st !== 'read').length;
+    if (unread) (open ? left : charged).push(`📖 ${n} verses, ${unread} rak'ah unread: £${unread * FEE.unit}`); else done.push(`📖 ${n} verses read`); });
+  day.items.forEach(b => { const st = slotStatus(k, b), f = feeKind(b), cs = CS[`${k}|${b.tid}|${b.s0 ?? b.s}`];
+    const card = cs ? ` (cards ${Object.values(cs.ans).filter(v => v.ok).length}/${cs.ids.length} right)` : '';
+    if (st === 'done') done.push(`${iconFor(b)} ${b.title}${card}`);
+    else (f ? (open ? left : charged) : left).push(`${iconFor(b)} ${b.title}${st === 'skipped' ? ' (skipped)' : ''}: ${f ? '£' + FEE[f] : 'no sadaqah'}`); });
+  const sum = a => a.reduce((t, x) => t + (+((x.match(/£([\d.]+)/) || [])[1] || 0)), 0);
+  const lines = [`Day summary ${k}`, '', `DONE (${done.length})`, ...done.map(x => '  ✓ ' + x), '',
+    `${open ? 'STILL OPEN before midnight' : 'NOT DONE'} (${left.length}): £${gbp(sum(left))}${open ? ' (log anything you did to clear it)' : ''}`, ...left.map(x => '  • ' + x), '',
+    `SADAQAH DUE TODAY: £${gbp(FE.total)}`, ...charged.map(x => '  £ ' + x)];
+  return `<div class="card" style="margin-top:16px"><h2 style="margin-top:0">End of day</h2><pre id="daySum" class="daysum">${esc(lines.join('\n'))}</pre>
+  <label class="small mute" for="dayNote">Your notes: feedback on the app, the day, anything for Claude to read before tomorrow</label><textarea id="dayNote" rows="4" style="width:100%">${esc((D.settings.dayNotes || {})[k] || '')}</textarea>
+  <div style="display:flex;gap:6px;margin-top:6px"><button class="pri" data-daysave>Save notes</button><button data-daycopy>Copy summary + notes</button></div></div>`;
+}
+window.lpOverlayEvent = (ev, id) => { if (ev !== 'done') return; const [t, a, b2, c] = id.split('|'); if (t === 'x') return;
+  if (t === 'q') { cardsReady().then(() => { const it = getCard(a); if (!it || answeredOn(a, todayK())) return; answerCard(a, it.correct); const set = String(b2 || '').replace(/~/g, '|'), CS = D.settings.cardSets || {};
+    if (CS[set]) { D.settings.cardSets = { ...CS, [set]: { ...CS[set], ans: { ...CS[set].ans, [a]: { i: it.correct, ok: true } } } }; saveSettings({ cardSets: D.settings.cardSets }); } render(); }); return; }
+  if (t === 'p') { const pk = { ...(D.settings.prayed || {}) }, L = new Set(pk[b2] || []); L.add(a); pk[b2] = [...L]; D.settings.prayed = pk; saveSettings({ prayed: pk }); render(); }
+  if (t === 'v') { overlayMark(+a, +b2); render(); }
+  if (t === 't') { const k = todayK(), blk = dayPlan(new Date()).items.find(bb => bb.tid === a && String(bb.s) === b2); const st = new Date(); st.setHours(0, 0, 0, 0); st.setMinutes(+b2);
+    upsert('sessions', { day: k, target_id: a, slot_min: +b2, minutes: +c, title: blk ? blk.title : '', status: 'done', planned_start: st.toISOString() }); } };
+// Android: hand today's and tomorrow's timetable to the phone so cards pop up by themselves.
+let lastSched = '';
+const TESTS = {
+  prayer: () => [{ id: 'x|prayer', kind: 'task', title: '🕌 Test · Dhuhr', body: 'Time for Dhuhr. (Test card: Done here does not log anything.)', rtl: false, meaning: null }],
+  verses: () => { const c = overlayVerseCards(new Date(), null).slice(0, 2).map(x => ({ ...x, id: 'x|' + x.id, title: '📖 Test · ' + x.title })); return c.length ? c : [{ id: 'x|v', kind: 'verses', title: '📖 Test verses', body: 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ', rtl: true, meaning: 'In the name of Allah, the Most Gracious, the Most Merciful.' }]; },
+  wake: () => [{ id: 'x|wake', kind: 'task', title: '⏰ Test · Wake up', body: 'Good morning. Fajr, then your first squat set.', rtl: false, meaning: null }],
+  portfolio: () => [{ id: 'x|pp', kind: 'task', title: '💼 Test · Portfolio Pathway: log a case', body: 'Log one case in the LLP; add a short reflection if it taught you something.', rtl: false, meaning: null }],
+  exercise: () => [{ id: 'x|ex', kind: 'task', title: '🦵 Test · Squats ×25', body: '25 squats now. Then tap Done.', rtl: false, meaning: null }],
+  study: () => [{ id: 'x|st', kind: 'study', title: '💉 Test · Anaesthesia revision', body: 'What is the maximum dose of lidocaine with adrenaline? (Answer: 7 mg/kg)', rtl: false, meaning: null }],
+};
+let testQueue = [], ovAsked = false;
+const plainTxt = v => String(v || '').replace(/\[\[img:[^\]]+\]\]/g, '').trim();
+function revCards(k, b) { // the session's own card set (same as the Today sheet), as question cards for the pop-up
+  const dk = /icu/i.test(b.title) ? 'icu' : /anaes/i.test(b.title) ? 'anaes' : 'all', key = `${k}|${b.tid}|${b.s0 ?? b.s}`, CS = D.settings.cardSets || {};
+  let set = CS[key];
+  if (!set) { const used = Object.entries(CS).filter(([x]) => x.startsWith(k)).flatMap(([, v]) => v.ids), cs = todayCards(dk, CARDS_PER, used);
+    if (!cs.length) { if (!ovAsked) { ovAsked = true; cardsReady().then(ok => ok && scheduleOverlays(true)); } return null; }
+    set = { ids: cs.map(c => String(c.id)), ans: {} }; D.settings.cardSets = { ...CS, [key]: set }; saveSettings({ cardSets: D.settings.cardSets }); }
+  const its = set.ids.map(getCard).filter(it => it && !set.ans[it.id] && !answeredOn(it.id, k));
+  if (!its.length && set.ids.some(id => !getCard(id))) { if (!ovAsked) { ovAsked = true; cardsReady().then(ok => ok && scheduleOverlays(true)); } return null; }
+  return its.map((it, i) => ({ id: `q|${it.id}|${key.replace(/\|/g, '~')}`, kind: 'study', title: `${iconFor(b)} ${hm(b.s)} · ${b.title} · card ${i + 1}/${its.length}`,
+    body: `${plainTxt(it.front)}\n\n${it.options.map((o, j) => 'ABCD'[j] + '. ' + o).join('\n')}\n\nThink first, then tap “? Meaning” for the answer.\n✓ Done = I got it right · Next › = not this time.`,
+    rtl: false, meaning: `Answer ${'ABCD'[it.correct]}: ${it.options[it.correct]}\n\n${plainTxt(it.back)}\n\n${plainTxt(it.explanation)}` }));
+}
+function scheduleOverlays(force) {
+  if (!window.Android?.overlaySchedule) return;
+  const out = [...testQueue.filter(x => x.at > Date.now())], now = Date.now();
+  for (const off of [0, 1]) {
+    const d = addDays(new Date(new Date().setHours(0, 0, 0, 0)), off), k = ymd(d), day = dayPlan(d), P = day.prayers;
+    PRN.forEach((n, p) => { const cards = overlayVerseCards(d, p); if (!prayed(k).includes(n)) cards.unshift({ id: `p|${n}|${k}`, kind: 'task', title: `🕌 ${n} · ${hm(P[n])}`, body: `Time for ${n}. Your two rak'ah units follow: swipe Next ›.`, rtl: false, meaning: null });
+      if (cards.length) out.push({ at: at(d, P[n]) + 60000, cards }); });
+    day.items.forEach(b => { if (!feeKind(b) && !/revision|quran/i.test(b.title)) return; if (slotStatus(k, b) === 'done') return;
+      const rc = /revision/i.test(b.title) ? revCards(k, b) : null;
+      if (rc && rc.length) { out.push({ at: at(d, b.s), cards: [...rc, { id: `t|${b.tid}|${b.s}|${b.e - b.s}`, kind: 'task', title: `${iconFor(b)} ${hm(b.s)} · ${b.title}`, body: 'All cards for this session answered? ✓ Done ticks the session.', rtl: false, meaning: null }] }); return; }
+      out.push({ at: at(d, b.s), cards: [{ id: `t|${b.tid}|${b.s}|${b.e - b.s}`, kind: 'task', title: `${iconFor(b)} ${hm(b.s)} · ${b.title}`, body: /portfolio/i.test(b.title) ? 'Log one case in the LLP; add a short reflection if it taught you something.' : /revision/i.test(b.title) ? 'Open LifePlanner and answer your 3 cards for this session.' : /quran/i.test(b.title) ? 'Quran session: read on, then use “Move thread” in the app.' : b.title, rtl: false, meaning: null }] }); });
+  }
+  const j = JSON.stringify(out.filter(x => x.at > now).sort((a, b) => a.at - b.at));
+  if (force || j !== lastSched) { lastSched = j; try { window.Android.overlaySchedule(j); } catch (e) {} }
+}
+let tdReady = false; window.TDO = {}; addEventListener('lp-rerender', () => render()); setPrayerClock(d => dayPlan(d).prayers);
+document.addEventListener('toggle', e => { const k = e.target.dataset?.tdk; if (k) window.TDO[k] = e.target.open; }, true);
+function renderToday() {
+  if (!tdReady && (DEMO || D.user)) { tdReady = true; Promise.all([quranReady(), cardsReady()]).then(() => render()); }
+  if (tdReady) setTimeout(scheduleOverlays, 500);
+  const k = ymd(dayView), isT = k === todayK(), day = dayPlan(dayView), rota = engineInput().settings.week[dayView.getDay()];
+  const nm = nowMin(), live = day.all.filter(b => b.kind !== 'sleep');
+  const cur = isT ? live.find(b => nm >= b.s && nm < b.e && b.kind !== 'prayer') || live.find(b => b.kind === 'prayer' && nm >= b.s && nm < b.e) : null;
+  const next = isT ? live.find(b => (b.kind === 'prayer' ? b.at : b.kind === 'work' ? b.core[0] : b.s) > nm && b !== cur) : live.find(b => b.kind === 'target');
+  const card = (lbl, b) => b ? `<div class="card" style="--c:${b.kind === 'target' ? areaC(b.dom) : b.kind === 'prayer' ? '#0f8a6d' : b.kind === 'work' ? '#334155' : '#a16207'}"><div class="lbl">${lbl}</div><div class="nm">${esc(b.title)}</div><div class="mute small">${b.kind === 'prayer' ? 'at ' + hm(b.at) : b.kind === 'work' ? hm(b.core[0]) + '–' + (b.core[1] >= 1440 ? '00:00' : hm(b.core[1])) : hm(b.s) + '–' + hm(b.e)}</div></div>` : `<div class="card"><div class="lbl">${lbl}</div><div class="nm">Nothing planned</div></div>`;
+  const P = day.prayers; var nextPr = isT ? ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].find(n => P[n] > nm) : null;
+  const cds = D.deadlines.filter(d => !d.done).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 6)
+    .map(d => { const n = Math.round((parseYmd(d.due) - parseYmd(todayK())) / 864e5); return `<div><b>${n}</b><span class="small">${n === 1 ? 'day' : 'days'} · ${esc(d.title)}</span></div>`; }).join('');
+  const men = D.mentor.find(m => m.day === k) || (isT ? D.mentor[0] : null);
+  const FE = dayFees(dayView);
+  const rows = day.all.map(b => {
+    let t = hm(b.s), sub = hm(b.e), title = iconFor(b) + ' ' + esc(b.title), meta = '', acts = '', cls = 'k-' + b.kind, st = '';
+    if (b.kind === 'sleep') { if (b.s === 0) { t = hm(b.e); sub = ''; title = '⏰ Wake'; } else { sub = ''; title = '🌙 Wind down and sleep'; } }
+    let extra = '';
+    if (b.kind === 'prayer') { t = hm(b.at); sub = ''; meta = `Kept free ${hm(b.s)}–${hm(b.e)}`; extra = prayerVerses(dayView, b.title, isT ? b.title === nextPr || cur === b : b.title === 'Fajr');
+      const pd = prayed(k).includes(b.title), pi = PRN.indexOf(b.title);
+      const late = prayed(k).includes('Fajr-late'), vr = (() => { try { return threadFor(dayView).filter(x => x.p === pi && x.st === 'read').length; } catch (e) { return 0; } })();
+      const vleft = 2 - vr, over = at(dayView, 1440) <= Date.now();
+      const pend = !over ? `${!pd && !(pi === 0 && late) ? `<span class="fee pend" title="Due at midnight only if not logged. Fajr after sunrise: £2.50.">£5 if not prayed</span>` : ''}${vleft > 0 ? `<span class="fee pend" title="£2 for each rak'ah unit still unread at midnight">£${vleft * 2} if verses unread</span>` : ''}` : '';
+      if (pi >= 0) acts = `${pend}${feeTag(FE.rows['p' + b.title])}${FE.units[pi] ? `<span class="fee" title="Missed rak'ah verses">£${FE.units[pi]} verses</span>` : ''}<button class="ghost" data-openv="${b.title}" title="Verses for this prayer">Verses ${vr}/2</button>${window.Android?.overlayShow && vr < 2 ? `<button class="ghost" data-ovp="${pi}" title="Show these verses over other apps">📲</button>` : ''}${pi === 0 && !pd ? `<button data-prayed="Fajr-late" class="${late ? 'on' : ''}" title="After sunrise: half the sadaqah">${late ? '✓ Prayed late' : 'Prayed late'}</button>` : ''}${pi === 0 && late ? '' : `<button data-prayed="${b.title}" class="${pd ? 'on' : 'pri'}">${pd ? '✓ Prayed' : 'Prayed'}</button>`}`; }
+    if (b.kind === 'work') { t = hm(b.core[0]); sub = b.core[1] >= 1440 ? '00:00' : hm(b.core[1]); meta = b.s < b.core[0] ? `Includes ${engineInput().settings.travel} min travel each way` : ''; }
+    if (b.kind === 'fixed') meta = 'Fixed commitment';
+    if (b.kind === 'target') {
+      st = slotStatus(k, b) || ''; meta = `${areaN(b.dom)} · ${b.e - b.s} min`; if (st) cls += ' ' + st;
+      const o = openFor(b), tt = D.targets.find(x => x.id === b.tid) || {};
+      if (/portfolio pathway/i.test(b.title)) extra = `<div class="small">Log one case in the LLP now. If it taught you something, add a short reflection (what happened · what you learnt · what you'll change). <a href="#anaes">Open LLP</a></div>`;
+      if (b.dom === 'quran') { extra = `<div class="small mute">${quranDaySummary(dayView)} · the verses sit under each prayer</div>${quranAdvanceBox()}`; }
+      else if (tt.slot_type === 'cards' || tt.source_id || /anaes|icu|card/i.test(b.title)) { const dk = /icu/i.test(b.title) ? 'icu' : /anaes/i.test(b.title) ? 'anaes' : 'all', key = `${k}|${b.tid}|${b.s0 ?? b.s}`, CS = D.settings.cardSets || {};
+        let set = CS[key];
+        if (!set) { const used = Object.entries(CS).filter(([x]) => x.startsWith(k)).flatMap(([, v]) => v.ids), cs = todayCards(dk, CARDS_PER, used); if (cs.length) { set = { ids: cs.map(c => String(c.id)), ans: {} }; D.settings.cardSets = { ...CS, [key]: set }; saveSettings({ cardSets: D.settings.cardSets }); } }
+        if (set) { const items = set.ids.map(getCard).filter(Boolean), A = Object.fromEntries(set.ids.map(id => [id, set.ans[id] || answeredOn(id, k)]).filter(([, v]) => v)), nA = Object.keys(A).length, nC = Object.values(A).filter(v => v.ok).length;
+          if (nA >= set.ids.length && !slotStatus(k, b) && !b._auto) { b._auto = 1; const st0 = new Date(dayView); st0.setMinutes(b.s); setTimeout(() => upsert('sessions', { day: k, target_id: b.tid, slot_min: b.s, minutes: b.e - b.s, title: b.title, status: 'done', planned_start: st0.toISOString() }), 0); }
+          meta += ` · cards ${nA}/${set.ids.length}${nA ? ` (${nC} right)` : ''}`;
+          extra = `<details class="tdx" data-grp="cards" data-tdk="c${b.s}"${(window.TDO?.['c' + b.s] ?? cur === b) ? ' open' : ''}><summary>${nA}/${set.ids.length} answered · answer here</summary>${items.map(it => cardInline(it, key, set.ans[it.id]?.i ?? (A[it.id] ? -1 : undefined))).join('')}<button class="tgl tgl-b" data-tdclose="c${b.s}" aria-label="Close these cards">▴ Close cards</button></details>`; } }
+      const fv = FE.rows['t' + b.tid + b.s], fk = feeKind(b), pot = fk && !fv && slotStatus(k, b) !== 'done' && at(dayView, 1440) > Date.now() ? `<span class="fee pend" title="Due at midnight only if not done">£${FEE[fk]} if not done</span>` : '';
+      acts = st ? `${feeTag(fv)}${st === 'skipped' ? pot : ''}<span class="small mute">${st === 'done' ? 'Done ✓' : 'Skipped'}</span><button class="ghost" data-undo="${b.tid}|${b.s}">Undo</button>`
+        : (o ? `<a href="${o[0]}"><button class="ghost" tabindex="-1">${o[1]}</button></a>` : '') + feeTag(fv) + pot + `<span class="mvud"><button class="ghost" data-mvup="${b.tid}|${b.s0 ?? b.s}" aria-label="Move ${title} earlier" title="Swap with the session above">▲</button><button class="ghost" data-mvdn="${b.tid}|${b.s0 ?? b.s}" aria-label="Move ${title} later" title="Swap with the session below">▼</button></span><button class="ghost" data-mvbtn aria-label="Set a time for ${title}" title="Set exact time">⏱</button><input type="time" hidden data-mv="${b.tid}|${b.s0 ?? b.s}" value="${hm(b.s)}" aria-label="New start time"><button class="pri" data-done="${b.tid}|${b.s}|${b.e - b.s}|${esc(b.title)}" aria-label="Mark ${title} done">Done</button><button data-skip="${b.tid}|${b.s}|${b.e - b.s}|${esc(b.title)}" aria-label="Skip ${title}">Skip</button>`;
+    }
+    if (b.kind === 'prayer' && (prayed(k).includes(b.title) || (b.title === 'Fajr' && prayed(k).includes('Fajr-late')))) cls += ' done';
+    if (cur === b) cls += ' cur';
+    const rk = 'r' + (b.tid || b.title) + '|' + b.s, col = window.TDO[rk] ?? (/\bdone\b/.test(cls) || st === 'done');
+    if (col) cls += ' col';
+    return `<li class="${cls}" style="${b.kind === 'target' ? '--c:' + areaC(b.dom) : ''}"><div class="t">${t}${sub ? `<small>to ${sub}</small>` : ''}</div><div class="bar"></div><div class="mainc"><div class="nm"><button class="tgl" data-tgl="${esc(rk)}" aria-expanded="${!col}" aria-label="${col ? 'Expand' : 'Minimise'} this session">${col ? '▸' : '▾'}</button>${title}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}${extra}${extra && !col ? `<button class="tgl tgl-b" data-tgl="${esc(rk)}" data-tgscroll="1" aria-label="Minimise this session">▴ Minimise session</button>` : ''}</div><div class="acts">${acts}</div></li>`;
+  }).join('');
+  const nT = day.items.length, nD = day.items.filter(b => slotStatus(k, b) === 'done').length;
+  const dm = doneMap(), ws = weekStart(dayView), wk = {};
+  for (let i = 0; i < 7; i++) { const d = dm[ymd(addDays(ws, i))] || {}; for (const t in d) wk[t] = (wk[t] || 0) + d[t]; }
+  const meters = D.targets.filter(t => t.active !== false).map(t => { const d = wk[t.id] || 0, pc = Math.min(100, Math.round(d / t.weekly_minutes * 100)); return `<div class="meter" style="--c:${areaC(t.area)}"><div class="top"><span>${esc(t.title)}</span><span class="mute">${d}/${t.weekly_minutes} min</span></div><div class="bg"><div class="fg" style="width:${pc}%"></div></div></div>`; }).join('');
+  $('v-today').innerHTML = `
+  <div class="dayhead"><button class="arrow" data-day="-1" aria-label="Previous day">‹</button>
+    <div class="mid"><h1>${isT ? 'Today' : DAYF[dayView.getDay()]}</h1><div class="mute">${DAYF[dayView.getDay()]} ${dayView.getDate()} ${MON[dayView.getMonth()]} · ${rota.on ? esc(rota.label) + ' ' + rota.start + '–' + rota.end : 'Day off'}</div>${isT ? '' : '<button class="ghost" data-day="0">Back to today</button>'}</div>
+    <button class="arrow" data-day="1" aria-label="Next day">›</button></div>
+  ${isT ? `<div class="now" style="margin-top:14px">${card('Now', cur)}${card('Next', next)}</div>` : ''}
+  <div class="prs">${['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map(n => `<span class="${n === nextPr ? 'nx' : ''}">${n} <b>${hm(P[n])}</b></span>`).join('')}</div>
+  ${men ? `<div class="card mentor"><h3>Mentor</h3><p>${esc(men.text)}</p></div>` : ''}
+  ${cds ? `<div class="cds">${cds}</div>` : ''}
+  <div><div class="card"><div class="head"><h2 style="margin:0">${isT ? "Today's sheet" : 'Day sheet'}</h2><span class="tdbar">${window.Android?.overlayShow ? `<button class="ghost" data-ovall>📲 On screen</button>` : ''}${[['all', 'Open all'], ['prayer', 'Prayers & verses'], ['cards', 'Cards'], ['none', 'Close all']].map(([k, l]) => `<button class="ghost" data-tdall="${k}">${l}</button>`).join('')}</span><span class="mute small">${nT ? `${nD} of ${nT} targets done` : ''}${FE.total ? ` · <span class="fee">£${gbp(FE.total)} sadaqah today</span>` : ''}</span></div><ol class="tl">${rows}</ol></div>
+  ${dayBox(k, day, FE)}<div class="card" style="margin-top:16px"><h2 style="margin-top:0">This week</h2>${meters}<p class="small mute">Quran pages read: <b>${D.quranPages}</b> of 604</p><p><b>Sadaqah this week: £${gbp(weekFees(dayView))} due</b>${at(dayView, 1440) > Date.now() ? ` + <b>£${gbp(potential(k, day, (() => { try { return threadFor(dayView); } catch (e) { return []; } })()))}</b> still open today` : ''} <span class="small mute">(cap £${CAP}; pay on Friday). Prayer £5 · rak'ah verses £2 · exercise set, Portfolio, family call £2. A voluntary plan, not a vow.</span></p></div></div>`;
+}
+document.addEventListener('click', e => {
+  const x = e.target.closest('button'); if (!x) return;
+  if (x.dataset.tgl) { const key = x.dataset.tgl; window.TDO[key] = !x.closest('li').classList.contains('col'); render();
+    if (x.dataset.tgscroll) setTimeout(() => document.querySelector(`[data-tgl="${CSS.escape(key)}"]`)?.closest('li')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 30); return; }
+  if (x.dataset.tdclose) { const dt = x.closest('details'); if (dt) { dt.open = false; window.TDO[x.dataset.tdclose] = false; dt.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
+  if (x.dataset.tct) { const tc = x.closest('.tc'), c = !tc.classList.contains('tcol'); tc.classList.toggle('tcol', c); window.TDO['q' + x.dataset.tct] = c; tc.querySelectorAll('[data-tct]').forEach(b => { b.textContent = c ? '▸' : (b.classList.contains('tct-b') ? '▴' : '▾'); b.setAttribute('aria-expanded', String(!c)); }); if (x.classList.contains('tct-b')) tc.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+  if (x.dataset.day !== undefined) { const n = +x.dataset.day; if (!n) { dayView = new Date(); dayView.setHours(0, 0, 0, 0); } else dayView = addDays(dayView, n); render(); }
+  const k = ymd(dayView);
+  for (const kind of ['done', 'skip']) if (x.dataset[kind]) {
+    const [tid, s, min, ...t] = x.dataset[kind].split('|'); const start = new Date(dayView); start.setMinutes(+s);
+    upsert('sessions', { day: k, target_id: tid, slot_min: +s, minutes: +min, title: t.join('|'), status: kind === 'done' ? 'done' : 'skipped', planned_start: start.toISOString() });
+    toast(kind === 'done' ? 'Done ✓' : 'Skipped');
+  }
+  if (x.dataset.prayed) { const pk = { ...(D.settings.prayed || {}) }, L = new Set(pk[k] || []), n = x.dataset.prayed; L.has(n) ? L.delete(n) : L.add(n); pk[k] = [...L]; D.settings.prayed = pk; saveSettings({ prayed: pk }); render(); return; }
+  if (x.dataset.openv) { window.TDO[x.dataset.openv] = true; render(); document.querySelector(`.tdx[data-tdk="${x.dataset.openv}"]`)?.scrollIntoView({ block: 'nearest' }); return; }
+  if (x.dataset.mvup || x.dataset.mvdn) { const k2 = ymd(dayView), its = dayPlan(dayView).items, i = its.findIndex(bb => `${bb.tid}|${bb.s0 ?? bb.s}` === (x.dataset.mvup || x.dataset.mvdn)), j = i + (x.dataset.mvup ? -1 : 1);
+    if (i < 0 || j < 0 || j >= its.length) return; const A = its[i], B = its[j], mv = { ...(D.settings.moves || {}) }, m = { ...(mv[k2] || {}) };
+    const lenA = A.e - A.s, lenB = B.e - B.s; if (x.dataset.mvup) { m[`${A.tid}|${A.s0 ?? A.s}`] = B.s; m[`${B.tid}|${B.s0 ?? B.s}`] = B.s + lenA; } else { m[`${B.tid}|${B.s0 ?? B.s}`] = A.s; m[`${A.tid}|${A.s0 ?? A.s}`] = A.s + lenB; }
+    mv[k2] = m; D.settings.moves = mv; saveSettings({ moves: mv }); render(); return; }
+  if (x.dataset.daysave !== undefined) { const ta = document.getElementById('dayNote'), dn = { ...(D.settings.dayNotes || {}) }; dn[ymd(dayView)] = ta.value; D.settings.dayNotes = dn; saveSettings({ dayNotes: dn }); toast('Saved: Claude reads this before the next day'); return; }
+  if (x.dataset.daycopy !== undefined) { const t = document.getElementById('daySum').innerText + '\n\nNotes:\n' + document.getElementById('dayNote').value; navigator.clipboard?.writeText(t); toast('Copied'); return; }
+  if (x.dataset.ovall !== undefined || x.dataset.ovp) { quranMeaningReady().catch(() => {}).then(() => {
+      const d = dayPlan(dayView), k2 = ymd(dayView), onlyP = x.dataset.ovp ? +x.dataset.ovp : null;
+      const cards = overlayVerseCards(dayView, onlyP);
+      if (onlyP == null) d.items.filter(b => /revision/i.test(b.title) && slotStatus(k2, b) !== 'done').forEach(b => cards.push(...(revCards(k2, b) || [])));
+      if (onlyP == null) d.items.filter(b => feeKind(b) && slotStatus(k2, b) !== 'done').forEach(b => cards.push({ id: `t|${b.tid}|${b.s}|${b.e - b.s}`, kind: 'task', title: `${hm(b.s)} · ${b.title}`, body: /portfolio/i.test(b.title) ? 'Log one case in the LLP; add a short reflection if it taught you something.' : b.title, rtl: false, meaning: null }));
+      if (!cards.length) return toast('Nothing left to show today'); window.Android.overlayShow(JSON.stringify(cards)); }); return; }
+  if (x.dataset.setpw !== undefined) { const v = $('mePw').value; if (v.length < 8) return toast('At least 8 characters'); setPassword(v).then(({ error }) => toast(error ? 'Could not save: ' + error.message : 'Password saved ✓')); return; }
+  if (x.dataset.ovtest) { window.Android.overlayShow(JSON.stringify(TESTS[x.dataset.ovtest]())); return; }
+  if (x.dataset.ovtest1) { testQueue.push({ at: Date.now() + 60000, cards: TESTS[x.dataset.ovtest1]() }); scheduleOverlays(true); toast('Pops up in 1 minute: switch app or lock the phone'); return; }
+  if (x.dataset.updcheck !== undefined) { const m = $('updMsg'); let r = {}; try { r = JSON.parse(window.Android.checkUpdate()); } catch (e) {}
+    if (r.available) { m.innerHTML = 'New version found: installing… (tap Install when Android asks)'; window.Android.updateApp(); const t = setInterval(() => { const st = window.Android.updateStatus?.(); if (st) m.textContent = st; }, 1500); setTimeout(() => clearInterval(t), 120000); }
+    else if (r.error) m.innerHTML = `Can't check from inside the app (${esc(r.error)}). <a href="https://github.com/medtechexplained-star/MoPlanner/releases/tag/latest">Open the download page</a>`;
+    else m.textContent = `You have the latest Android app ✓${r.published ? ' (built ' + new Date(r.published).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ')' : ''}`; return; }
+  if (x.dataset.webcheck !== undefined) { const m = $('webMsg'); m.textContent = 'Checking…';
+    fetch('content/version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => { m.innerHTML = v.v === WEB_V ? `Latest screens ✓ (${esc(v.v)}, ${esc(v.at)})` : `Newer screens on the server: <b>${esc(v.v)}</b> (${esc(v.at)}). <button class="pri" data-webreload>Reload now</button>`; }).catch(() => { m.textContent = 'Could not reach the server (offline?)'; }); return; }
+  if (x.dataset.webreload !== undefined) { (navigator.serviceWorker?.getRegistrations?.() || Promise.resolve([])).then(rs => Promise.all(rs.map(r => r.update()))).finally(() => location.reload()); return; }
+  if (x.dataset.lookreset !== undefined) { saveSettings({ look: {} }); D.settings.look = {}; applyLook(); render(); return; }
+  if (x.dataset.tdall) { const g = x.dataset.tdall; document.querySelectorAll('#v-today .tdx').forEach(d => { window.TDO[d.dataset.tdk] = g === 'all' || d.dataset.grp === g; }); render(); return; }
+  if (x.dataset.mvbtn !== undefined) { const i = x.nextElementSibling; i.hidden = false; i.focus(); i.showPicker?.(); return; }
+  if (x.dataset.wird) { toggleWird(dayView, +x.dataset.wird); render(); return; }
+  if (x.dataset.tcans) { const [id, i] = x.dataset.tcans.split('|'), set = x.dataset.set, r = answerCard(id, +i), box = x.closest('.tc'); if (!r) return;
+    { const tb = x.closest('li')?.querySelector('[data-tgl]'); if (tb) window.TDO[tb.dataset.tgl] = false; const dt = x.closest('details[data-tdk]'); if (dt) window.TDO[dt.dataset.tdk] = true; } // stay open to read the explanation
+    const CS = D.settings.cardSets || {};
+    if (set && CS[set]) { const st2 = { ...CS[set], ans: { ...CS[set].ans, [id]: { i: +i, ok: r.ok } } }; D.settings.cardSets = { ...CS, [set]: st2 }; saveSettings({ cardSets: D.settings.cardSets });
+      const [, tid, s0] = set.split('|'), blk = dayPlan(dayView).items.find(bb => bb.tid === tid && String(bb.s0 ?? bb.s) === s0);
+      if (blk && Object.keys(st2.ans).length >= st2.ids.length && !slotStatus(k, blk)) { const start = new Date(dayView); start.setMinutes(blk.s); upsert('sessions', { day: k, target_id: tid, slot_min: blk.s, minutes: blk.e - blk.s, title: blk.title, status: 'done', planned_start: start.toISOString() }); toast(`Session done ✓ ${Object.values(st2.ans).filter(v => v.ok).length}/${st2.ids.length} right`); }
+      setTimeout(render, 1200); }
+    box.querySelectorAll('.tc-o button').forEach((bb, j) => { bb.disabled = true; bb.classList.toggle('ok', j === r.it.correct); bb.classList.toggle('bad', j === +i && !r.ok); });
+    box.querySelector('.tc-a').hidden = false; return; }
+  if (x.dataset.undo) { const [tid, s] = x.dataset.undo.split('|'); remove('sessions', { day: k, target_id: tid, slot_min: +s }); }
+});
+
+// ---------- Quran / Learn: the diary pages, for now ----------
+const EMBED_CSS = 'header.top,nav.appnav,.lpstrip,a#back{display:none!important}';
+function frame(sec, src) {
+  let f = sec.querySelector('iframe');
+  if (!f) { f = document.createElement('iframe'); f.title = sec.id; sec.appendChild(f); f.addEventListener('load', () => { try { const st = f.contentDocument.createElement('style'); st.textContent = EMBED_CSS; f.contentDocument.head.appendChild(st); } catch (e) {} }); }
+  if (f.dataset.src !== src) { f.dataset.src = src; f.src = src; }
+}
+let qBound = false;
+function renderQuran() { const el = $('v-quran'); if (!qBound) { bindQuran(el, renderQuran); qBound = true; } drawQuran(el).catch(e => console.error(e)); }
+let bBound = false;
+function renderBooksView() { const el = $('v-books'); if (!bBound) { bindBooks(el, bookState, renderBooksView); bBound = true; } renderBooks(el, bookState).catch(e => console.error(e)); }
+function renderAnaes() {
+  const s = $('v-anaes');
+  let bar = s.querySelector('.subtabs'); if (!bar) { bar = document.createElement('div'); bar.className = 'subtabs'; s.prepend(bar); }
+  bar.innerHTML = '<b style="align-self:center">LLP logbook</b><a class="small" href="llp/index.html" target="_blank" rel="noopener" style="margin-left:auto;align-self:center;white-space:nowrap">Open in own window ↗</a>';
+  frame(s, 'llp/index.html');
+}
+let bizBound = false;
+function renderBiz() {
+  const s = $('v-biz'), tab = location.hash.split('/')[1] === 'online' ? 'online' : 'fin', links = (D.settings.biz || {}).links || [];
+  if (!bizBound) { s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.bt) location.hash = 'biz/' + b.dataset.bt;
+      if (b.dataset.badd !== undefined) { const u = s.querySelector('#bizUrl').value.trim(), n = s.querySelector('#bizNote').value.trim(); if (!u && !n) return; saveSettings({ biz: { ...(D.settings.biz || {}), links: [...links, { u, n, d: new Date().toISOString().slice(0, 10) }] } }); }
+      if (b.dataset.bdel) { const l = links.slice(); l.splice(+b.dataset.bdel, 1); saveSettings({ biz: { ...(D.settings.biz || {}), links: l } }); } });
+    bizBound = true; }
+  const fin = `<div class="card" style="padding:18px"><h2>Finance</h2>
+    <p>Planned: your holdings and performance in one place, with Claude's insights on news, concentration and halal screening (Zoya / MSCI Islamic).</p>
+    <ul><li><b>IBKR</b>: can connect through Interactive Brokers' read-only reporting (Flex Queries), or the IBKR connector in Claude chats.</li>
+    <li><b>Revolut</b>: has no public investment API, so holdings come from a monthly statement export (CSV/PDF) dropped into your Clauder folder.</li></ul>
+    <p class="small mute">Insights only, not financial advice. The app will never place trades; buying and selling stays with you in the broker's own app.</p>
+    <div class="row"><a class="btn" href="https://www.interactivebrokers.co.uk/sso/Login" target="_blank" rel="noopener">Open IBKR ↗</a><a class="btn" href="https://app.revolut.com" target="_blank" rel="noopener">Open Revolut ↗</a></div></div>`;
+  const online = `<div class="card" style="padding:18px"><h2>Online business</h2>
+    <p>Planned: a workspace to plan, launch and run an online business with AI agents: idea, market research, offer, site, content and sales, with tasks feeding your Plan.</p>
+    <h3>Videos, links and notes</h3>
+    <div class="row"><input id="bizUrl" placeholder="Paste a video or web link" style="flex:2;min-width:200px"><input id="bizNote" placeholder="Note (optional)" style="flex:2;min-width:160px"><button class="pri" data-badd>Add</button></div>
+    <div class="ed-list">${links.map((l, i) => `<div class="ed-li"><span>${l.u ? `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.u)}</a>` : ''}<span class="small mute">${esc(l.n || '')} · ${l.d}</span></span><button class="ghost" data-bdel="${i}" aria-label="Remove">✕</button></div>`).join('') || '<p class="mute small">Nothing saved yet.</p>'}</div></div>`;
+  s.innerHTML = `<div class="ed-body"><div class="ed-chips"><button class="chip g-humanities ${tab === 'fin' ? 'on' : ''}" data-bt="fin">Finance</button><button class="chip g-explore ${tab === 'online' ? 'on' : ''}" data-bt="online">Online business</button></div>${tab === 'fin' ? fin : online}</div>`;
+}
+let eduBound = false; const edu = { tab: 'all', day: 0, book: null };
+const EDU_TABS = [['all', 'All cards', 'medicine'], ['anaes', 'Anaesthesia', 'medicine'], ['icu', 'ICU', 'medicine'], ['mc', 'Curriculum', 'medicine'], ['read', "Today's reading", 'reading'],
+  ...SUBJECTS.map(([k, n, g]) => [k, n, g]), ['fun', 'Explore', 'explore']];
+function renderEdu() {
+  const s = $('v-edu');
+  if (!eduBound) { s.innerHTML = '<div class="ed-chips" role="tablist"></div><div class="ed-body"></div>';
+    s.querySelector('.ed-chips').onclick = e => { const b = e.target.closest('[data-et]'); if (b) { edu.tab = b.dataset.et; edu.book = null; location.hash = 'edu/' + edu.tab; } };
+    const body = s.querySelector('.ed-body'); bindCards(body, renderEdu); bindBooks(body, edu, renderEdu); eduBound = true; }
+  const h = location.hash.split('/')[1]; if (h && EDU_TABS.some(t => t[0] === h)) edu.tab = h;
+  s.querySelector('.ed-chips').innerHTML = EDU_TABS.map(([k, n, g]) => `<button data-et="${k}" class="chip g-${g} ${edu.tab === k ? 'on' : ''}">${n}</button>`).join('');
+  const body = s.querySelector('.ed-body');
+  if (['all', 'anaes', 'icu', 'mc'].includes(edu.tab)) { setDeck(edu.tab); renderCards(body); return; }
+  if (edu.tab === 'fun') { body.innerHTML = `<div class="card" style="padding:18px"><h2>Explore</h2><p class="mute">Coming later: hand-picked YouTube playlists and shorts, interesting websites, and brain games for when you have a spare moment. Use 📌 Note in the 💬 assistant to suggest things you'd like here.</p></div>`; return; }
+  const subj = SUBJECTS.find(x => x[0] === edu.tab);
+  renderBooks(body, subj ? { areas: subj[3], book: edu.book, subjName: subj[1] } : edu).catch(e => console.error(e));
+}
+
+// ---------- Plan ----------
+function renderPlan() {
+  const days = weekPlan(weekView), ws = weekStart(weekView), tk = todayK();
+  const wk = days.map(d => {
+    const r = engineInput().settings.week[d.date.getDay()];
+    const its = d.all.filter(b => b.kind === 'target' || b.kind === 'fixed').map(b => { const st = b.kind === 'target' ? slotStatus(d.key, b) : ''; return `<div class="it ${st || ''}" style="--c:${b.kind === 'target' ? areaC(b.dom) : '#a16207'}">${hm(b.s)} ${esc(b.title)}</div>`; }).join('');
+    return `<div class="d ${d.key === tk ? 'today' : ''}"><h3>${DAYN[d.date.getDay()]} ${d.date.getDate()}</h3><div class="w">${r.on ? esc(r.label) + ' ' + r.start + '–' + r.end : 'Off'}</div>${its || '<span class="mute">Free</span>'}</div>`;
+  }).join('');
+  const opt = (v, list) => list.map(([k, n]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${n}</option>`).join('');
+  const areaOpts = Object.entries(AREAS).map(([k, v]) => [k, v[0]]);
+  const tg = D.targets.slice().sort((a, b) => (a.priority || 3) - (b.priority || 3) || a.title.localeCompare(b.title)).map(t => `<tr data-t="targets" data-id="${t.id}">
+    <td><input type="checkbox" data-f="active" ${t.active !== false ? 'checked' : ''} aria-label="On"></td><td><input data-f="title" value="${esc(t.title)}"></td>
+    <td><select data-f="area">${opt(t.area, areaOpts)}</select></td><td><input type="number" min="0" step="10" data-f="weekly_minutes" value="${t.weekly_minutes}" style="width:80px"></td>
+    <td><input type="number" min="5" step="5" data-f="session_minutes" value="${t.session_minutes}" style="width:70px"></td>
+    <td><select data-f="preferred">${opt(t.preferred, [['any', 'Any'], ['am', 'Morning'], ['mid', 'Afternoon (12–5)'], ['pm', 'Afternoon/evening'], ['eve', 'Evening (5–8)'], ['late', 'Late (after 8, with Isha)']])}</select></td>
+    <td><select data-f="priority">${opt(t.priority, [[1, '1 top'], [2, '2'], [3, '3'], [4, '4'], [5, '5 low']])}</select></td>
+    <td><input type="checkbox" data-f="daily" ${t.daily ? 'checked' : ''} aria-label="Daily"></td><td><button class="ghost" data-del="targets|${t.id}" aria-label="Delete">✕</button></td></tr>`).join('');
+  const ov = D.settings.dayOverrides || {};
+  const rota = [1, 2, 3, 4, 5, 6, 0].map(i => { const r = D.rota.find(x => x.weekday === i) || { weekday: i }; const o = ov[i] || {}; return `<tr data-t="rota" data-id="${r.id || ''}" data-wd="${i}">
+    <td><b>${DAYF[i]}</b></td><td><input type="checkbox" data-f="on_duty" ${r.on_duty ? 'checked' : ''} aria-label="Working"></td>
+    <td><input type="time" data-f="start_time" value="${(r.start_time || '08:00').slice(0, 5)}"></td><td><input type="time" data-f="end_time" value="${(r.end_time || '18:00').slice(0, 5)}"></td>
+    <td><input data-f="label" value="${esc(r.label || '')}"></td><td><input type="time" data-o="wake" value="${o.wake || ''}"></td><td><input type="time" data-o="sleep" value="${o.sleep || ''}"></td></tr>`; }).join('');
+  const fx = D.commitments.slice().sort((a, b) => (a.weekdays[0] ?? 9) - (b.weekdays[0] ?? 9) || String(a.start_time).localeCompare(b.start_time)).map(c => `<tr data-t="commitments" data-id="${c.id}">
+    <td><input data-f="title" value="${esc(c.title)}"></td><td><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label>${DAYN[i][0]}<input type="checkbox" data-wdx="${i}" ${(c.weekdays || []).includes(i) ? 'checked' : ''} aria-label="${DAYF[i]}"></label>`).join('')}</div></td>
+    <td><input type="time" data-f="start_time" value="${String(c.start_time).slice(0, 5)}"></td><td><input type="time" data-f="end_time" value="${String(c.end_time).slice(0, 5)}"></td><td><button class="ghost" data-del="commitments|${c.id}" aria-label="Delete">✕</button></td></tr>`).join('');
+  const dl = D.deadlines.slice().sort((a, b) => a.due.localeCompare(b.due)).map(d => `<tr data-t="deadlines" data-id="${d.id}"><td><input type="checkbox" data-f="done" ${d.done ? 'checked' : ''} aria-label="Done"></td><td><input data-f="title" value="${esc(d.title)}"></td><td><input type="date" data-f="due" value="${d.due}"></td><td><button class="ghost" data-del="deadlines|${d.id}" aria-label="Delete">✕</button></td></tr>`).join('');
+  $('v-plan').innerHTML = `<div class="head"><div><h1>Plan</h1><div class="mute">Week of ${ws.getDate()} ${MON[ws.getMonth()]}</div></div><div class="daynav"><button data-wk="-7" aria-label="Previous week">‹</button><button data-wk="0">This week</button><button data-wk="7" aria-label="Next week">›</button></div></div>
+  <div class="week" style="margin-top:14px">${wk}</div>
+  <h2>Deadlines and countdowns</h2><div class="card scroll"><table class="ed"><thead><tr><th>Done</th><th>Title</th><th>Date</th><th></th></tr></thead><tbody>${dl}</tbody></table><button data-add="deadlines" style="margin-top:8px">Add deadline</button></div>
+  <h2>Weekly targets</h2><p class="small mute">Minutes per week. Daily targets get one session every day; the rest are spread over the days left in the week.</p>
+  <div class="card scroll"><table class="ed"><thead><tr><th>On</th><th>Target</th><th>Area</th><th>Min/week</th><th>Session</th><th>Time</th><th>Priority</th><th>Daily</th><th></th></tr></thead><tbody>${tg}</tbody></table><button data-add="targets" style="margin-top:8px">Add target</button></div>
+  <h2>Working week (rota)</h2><p class="small mute">Travel time is blocked either side of each shift. Leave wake/sleep blank to use the defaults in Me.</p>
+  <div class="card scroll"><table class="ed"><thead><tr><th>Day</th><th>Working</th><th>Start</th><th>End</th><th>Label</th><th>Wake</th><th>Sleep</th></tr></thead><tbody>${rota}</tbody></table></div>
+  <h2>Fixed commitments</h2><div class="card scroll"><table class="ed"><thead><tr><th>Title</th><th>Days</th><th>Start</th><th>End</th><th></th></tr></thead><tbody>${fx}</tbody></table><button data-add="commitments" style="margin-top:8px">Add commitment</button></div>`;
+}
+$('v-plan').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.wk !== undefined) { weekView = +b.dataset.wk ? addDays(weekView, +b.dataset.wk) : new Date(); render(); }
+  if (b.dataset.add === 'targets') upsert('targets', { title: 'New target', area: 'study', weekly_minutes: 60, session_minutes: 30, preferred: 'any', priority: 3, daily: false, active: true });
+  if (b.dataset.add === 'commitments') upsert('commitments', { title: 'New commitment', weekdays: [], start_time: '12:00', end_time: '12:30', active: true });
+  if (b.dataset.add === 'deadlines') upsert('deadlines', { title: 'New deadline', due: ymd(addDays(new Date(), 30)), done: false });
+  if (b.dataset.del) { const [t, id] = b.dataset.del.split('|'); if (confirm('Delete this row?')) remove(t, { id }); }
+});
+$('v-plan').addEventListener('change', e => {
+  const el = e.target, tr = el.closest('tr[data-t]'); if (!tr) return;
+  const t = tr.dataset.t, val = el.type === 'checkbox' ? el.checked : el.type === 'number' ? +el.value : el.value;
+  if (el.dataset.o) { const ov = JSON.parse(JSON.stringify(D.settings.dayOverrides || {})); (ov[tr.dataset.wd] ||= {})[el.dataset.o] = val || undefined; saveSettings({ dayOverrides: ov }); return; }
+  if (t === 'rota') { const cur = D.rota.find(x => x.weekday === +tr.dataset.wd) || { weekday: +tr.dataset.wd, on_duty: false }; upsert('rota', { ...cur, [el.dataset.f]: val }); return; }
+  const row = D[t].find(x => x.id === tr.dataset.id); if (!row) return;
+  if (el.dataset.wdx !== undefined) { const days = [...tr.querySelectorAll('[data-wdx]')].filter(c => c.checked).map(c => +c.dataset.wdx); upsert(t, { ...row, weekdays: days }); return; }
+  upsert(t, { ...row, [el.dataset.f]: el.dataset.f === 'priority' ? +val : val });
+});
+
+// ---------- Me ----------
+let installEvt = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (view === 'me') render(); });
+function renderMe() {
+  const s = { ...engineInput().settings }, standalone = matchMedia('(display-mode: standalone)').matches;
+  const f = (k, lbl, type = 'time', extra = '') => `<label>${lbl}<input type="${type}" data-s="${k}" value="${s[k]}" ${extra}></label>`;
+  const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  const ap = D.settings.look || {}, upd = window.Android?.checkUpdate;
+  $('v-me').innerHTML = `<h1>Profile</h1>
+  <div class="card" style="margin:10px 0"><h3 style="margin-top:0">Version</h3><p style="margin:4px 0">Screens running: <b>${WEB_V}</b> · published ${WEB_AT}</p><button data-webcheck>Check for newer screens</button> <span id="webMsg" class="small"></span></div>
+  ${upd ? `<div class="card" style="margin:10px 0"><h3 style="margin-top:0">App update</h3><p class="small mute">The screens update by themselves. This installs a new version of the Android app itself (needed for pop-up changes).</p><button class="pri" data-updcheck>Check for update</button> <span id="updMsg" class="small"></span></div>` : ''}
+  <div class="card" style="margin:10px 0"><h3 style="margin-top:0">Appearance</h3>
+    <label>Text size <input type="range" min="85" max="135" step="5" value="${ap.size || 100}" data-look="size"> <span class="small mute">${ap.size || 100}%</span></label>
+    <label style="display:block;margin-top:8px">Accent colour <input type="color" value="${ap.accent || '#0f6e74'}" data-look="accent"></label>
+    <button class="ghost" data-lookreset style="margin-top:6px">Reset</button></div>
+  ${window.Android?.overlayShow ? `<div class="card" style="margin:10px 0"><h3 style="margin-top:0">Pop-up (overlay) test</h3><p class="small mute">Show now, or tap ⏱ and lock the phone / switch app: it pops up in 1 minute. Test cards log nothing.</p>
+    ${[['prayer', '🕌 Prayer'], ['verses', '📖 Verses'], ['wake', '⏰ Wake-up'], ['portfolio', '💼 Portfolio'], ['exercise', '🦵 Exercise'], ['study', '💉 Study card']].map(([k, l]) => `<span style="display:inline-flex;gap:4px;margin:3px 6px 3px 0"><button data-ovtest="${k}">${l}</button><button class="ghost" data-ovtest1="${k}" title="in 1 minute">⏱</button></span>`).join('')}
+    <p class="small" style="margin-bottom:0">Permission: <b>${window.Android.overlayReady?.() ? 'allowed ✓' : 'not yet: tap any test to allow'}</b></p></div>` : ''}
+  ${D.user ? `<div class="card" style="margin:10px 0"><h3 style="margin-top:0">Password for other devices</h3><p class="small mute">Set a password once, then sign in on your phone or another computer with email + password (no sign-in email needed).</p><input id="mePw" type="password" autocomplete="new-password" placeholder="new password (at least 8 characters)" minlength="8"> <button class="pri" data-setpw>Save password</button></div>` : ''}
+  <div class="card"><h3>Account</h3><p><b>This copy: ${esc(WHERE)}</b></p><p class="small">${DEMO ? 'Demo mode (nothing is saved).' : `Signed in as <b>${esc(D.user?.email)}</b>. Phone and computer share this account; a tick on one shows on the other within seconds.`}</p>
+    <p class="small mute">${D.online ? 'Online' : 'Offline: changes are kept on this device and sent when you are back online.'}${D.pending ? ` · ${D.pending} change(s) waiting to sync` : ''}</p>
+    <div class="row">${DEMO ? '' : '<button id="soBtn">Sign out</button>'}<button id="exBtn">Download my data (JSON)</button></div></div>
+  <h2>Day settings</h2><div class="card setgrid">${f('wake', 'Wake (default)')}${f('sleep', 'Sleep (default)')}${f('travel', 'Travel each way (min)', 'number', 'min="0" step="5"')}${f('prayerBuf', 'Time kept around each prayer (min)', 'number', 'min="0" step="5"')}${f('cap', 'Max sessions on a day off', 'number', 'min="1"')}${f('capWork', 'Max sessions on a work day', 'number', 'min="0"')}</div>
+  <h2>Reminders on this computer</h2><div class="card"><p class="small">${standalone ? 'Running as an installed app.' : installEvt ? 'Install LifePlanner as an app for its own window, icon and reminders.' : 'To install: in Chrome or Edge, use the install icon at the right of the address bar (or menu → Install LifePlanner).'}</p>
+    <div class="row">${installEvt && !standalone ? '<button class="pri" id="inBtn">Install as an app</button>' : ''}${perm === 'default' ? '<button id="nfBtn">Allow reminders</button>' : ''}${perm === 'granted' ? '<button id="ntBtn">Send a test reminder</button>' : ''}</div>
+    <label class="small row" style="margin-top:10px"><input type="checkbox" id="prBox" ${D.settings.remindPrayers ? 'checked' : ''}> Also remind me at each prayer time</label>
+    <p class="small mute">Reminders come while LifePlanner is open (it can sit minimised). Phone alarms come with the phone app in session 2.</p></div>
+  <h2>Links</h2><div class="card small"><p><a href="https://claude.ai/artifact/FHzNwA4Whhd8G6kuj4Aw69" target="_blank" rel="noopener">LLP logbook</a> · <a href="https://claude.ai/artifact/5ZwD1aMgqrE2SLL33q62r5" target="_blank" rel="noopener">Old LifePlanner artifact (read-only history)</a></p>
+  <p class="mute">Prayer times: Muslim World League (Fajr 18°, Isha 17°, standard Asr), always UK time. May differ by a few minutes from your masjid.</p></div>`;
+}
+$('v-me').addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.s) saveSettings({ [el.dataset.s]: el.type === 'number' ? +el.value : el.value });
+  if (el.id === 'prBox') { saveSettings({ remindPrayers: el.checked }); scheduleReminders(); }
+});
+$('v-me').addEventListener('click', async e => {
+  const id = e.target.id;
+  if (id === 'soBtn') signOut();
+  if (id === 'inBtn' && installEvt) { installEvt.prompt(); installEvt = null; }
+  if (id === 'nfBtn') { await Notification.requestPermission(); render(); scheduleReminders(); }
+  if (id === 'ntBtn') notify('LifePlanner', 'Reminders are working.');
+  if (id === 'exBtn') { const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), ...D }, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `LifePlanner-${todayK()}.json`; a.click(); }
+});
+
+// ---------- reminders (desktop, while open) ----------
+async function notify(title, body, tag) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const reg = await navigator.serviceWorker?.getRegistration(); const opt = { body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: location.origin + location.pathname + '#today' } };
+  if (reg) reg.showNotification(title, opt); else new Notification(title, opt);
+}
+let timers = [];
+function scheduleReminders() {
+  timers.forEach(clearTimeout); timers = [];
+  if (mode !== 'ready' || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const now = new Date(), base = new Date(now); base.setHours(0, 0, 0, 0); const k = ymd(now);
+  for (const b of dayPlan(base).all) {
+    let at, body;
+    if (b.kind === 'target' && !slotStatus(k, b)) { at = b.s; body = `${b.e - b.s} min · ${areaN(b.dom)}`; }
+    else if (b.kind === 'fixed') { at = b.s; body = `${hm(b.s)}–${hm(b.e)}`; }
+    else if (b.kind === 'prayer' && D.settings.remindPrayers) { at = b.at; body = `${b.title} at ${hm(b.at)}`; }
+    else continue;
+    const ms = base.getTime() + at * 6e4 - now.getTime();
+    if (ms > 0 && ms < 864e5) timers.push(setTimeout(() => notify(b.title, body, k + b.title + at), ms));
+  }
+}
+
+// ---------- render ----------
+const R = { today: renderToday, quran: renderQuran, anaes: renderAnaes, edu: renderEdu, biz: renderBiz, books: renderBooksView, plan: renderPlan, me: renderMe };
+let rq = 0;
+function render() {
+  cancelAnimationFrame(rq);
+  rq = requestAnimationFrame(() => {
+    const a = document.activeElement; if (view === 'quran' && a && a.id === 'qSlider') return; if (view === 'plan' && a && a.closest('#v-plan') && a.matches('input,select')) return; // don't redraw under the cursor
+    if (mode !== 'signin') (R[view] || renderToday)();
+    $('sync').textContent = WHERE + ' · ' + (DEMO ? 'Demo mode' : !D.online ? 'Offline · saved on this device' : D.pending ? `Syncing ${D.pending}…` : 'Synced');
+  });
+}
+onChange(() => { render(); clearTimeout(render.r); render.r = setTimeout(scheduleReminders, 1000); });
+setInterval(() => { if (view === 'today') render(); }, 60e3);
+document.addEventListener('change', e => { const i = e.target; if (!i.dataset?.mv) return; const k = ymd(dayView), mv = { ...(D.settings.moves || {}) }; mv[k] = { ...(mv[k] || {}), [i.dataset.mv]: toMin(i.value) }; saveSettings({ moves: mv }); D.settings.moves = mv; toast('Moved to ' + i.value); render(); });
+function applyLook() { const l = D.settings.look || {}, r = document.documentElement.style; r.fontSize = (l.size || 100) + '%'; if (l.accent) r.setProperty('--teal', l.accent); else r.removeProperty('--teal'); }
+document.addEventListener('input', e => { const k = e.target.dataset?.look; if (!k) return; const l = { ...(D.settings.look || {}), [k]: k === 'size' ? +e.target.value : e.target.value }; D.settings.look = l; applyLook(); if (k === 'size') e.target.nextElementSibling.textContent = l.size + '%'; clearTimeout(applyLook.t); applyLook.t = setTimeout(() => saveSettings({ look: l }), 600); });
+onChange(() => applyLook());
+document.addEventListener('focusout', e => { if (e.target.matches?.('input,select,textarea,[contenteditable]')) setTimeout(render, 0); });
+
+// ---------- sign-in ----------
+const siSubmit = async e => {
+  e.preventDefault(); if (e.target.id === 'siPwForm') { const em = $('siEmail').value.trim(); if (!em) { $('siMsg').textContent = 'Type your email above first.'; return; } $('siMsg').textContent = 'Signing in…'; const { error } = await signInPassword(em, $('siPw').value); if (error) $('siMsg').textContent = 'Not accepted: ' + error.message; return; }
+  if (e.target.id === 'siCodeForm') { const em = $('siEmail').value.trim() || localStorage.getItem('lpEmail') || ''; $('siMsg').textContent = 'Checking…'; const { error } = await verifyCode(em, $('siCode').value.trim()); if (error) $('siMsg').textContent = 'Code not accepted: ' + error.message; return; }
+  const em = $('siEmail').value.trim(); $('siMsg').textContent = 'Sending…';
+  const { error } = await signIn(em); $('siMsg').textContent = error ? 'Could not send: ' + error.message : `Link sent to ${em}. Open it on this device (check spam if it is not there in a minute).`;
+};
+$('siForm').addEventListener('submit', siSubmit); $('siCodeForm').addEventListener('submit', siSubmit); $('siPwForm').addEventListener('submit', siSubmit);
+
+// ---------- boot ----------
+const badgeCheck = () => document.body.classList.toggle('nfbadge', !!document.querySelector('#nl-badge-frame,#nl-hud-frame'));
+initAssist(); badgeCheck(); new MutationObserver(badgeCheck).observe(document.body, { childList: true });
+if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('sw.js').catch(() => {});
+(async () => {
+  try { mode = await start(t => toast(t)); } catch (e) { console.error(e); mode = 'signin'; }
+  if (mode === 'offline' || mode === 'demo') mode = 'ready';
+  if (mode === 'signin') $('siEmail').value = localStorage.getItem('lpEmail') || '';
+  if (location.hash.includes('access_token')) history.replaceState(null, '', location.pathname + '#today');
+  route(); scheduleReminders(); flush();
+})();

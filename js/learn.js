@@ -1,0 +1,244 @@
+// Education: Anaesthesia + ICU MCQ cards organised by curriculum chapter, with progress, browse, random and
+// on-demand card generation (via the 'assistant' edge function). Three reading levels per card.
+// Spaced repetition (SM-2 style) per card in `progress`.
+import { D, DEMO, sb, put, SUPABASE_URL } from './store.js';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const para = s => esc(s).split(/\n\n+/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+
+// Chapters follow the RCoA 2021 curriculum clinical areas (anaesthesia) and FICM areas (ICU).
+export const CHAPTERS = {
+  anaes: [
+    ['airway', 'Airway management', /airway|intubat|das\b|laryng|cico|extubat/i],
+    ['pharm', 'General anaesthesia & pharmacology', /pharmac|neuromuscular|induction|volatile|tiva|opioid|reversal|sugammadex|general anaes/i],
+    ['regional', 'Regional & local anaesthesia', /local anaes|regional|neuraxial|spinal|epidural|block|last\b/i],
+    ['periop', 'Perioperative medicine', /periop|pre-?op|assessment|anticoag|diabet|cardiac risk|frailty|perioperative/i],
+    ['emerg', 'Emergencies, resus & transfer', /emergenc|anaphyl|malignant hyper|crisis|resus|transfer|haemorrhage/i],
+    ['obs', 'Obstetric anaesthesia', /obstet|labour|caesar|pregnan/i],
+    ['paeds', 'Paediatric anaesthesia', /paed|child|neonat/i],
+    ['pain', 'Pain medicine', /pain|analges/i],
+    ['sedation', 'Procedural sedation', /sedation/i],
+    ['special', 'Specialty surgery (ortho, neuro, cardiac, ENT…)', /ortho|neuro|cardiac surg|thoracic|ent\b|maxfax|vascular|bariatric|day surg/i],
+    ['safety', 'Safety, QI & professional practice', /safety|quality|consent|capacity|human factors|professional/i],
+  ],
+  icu: [
+    ['assess', 'Whole-patient assessment (Akram course)', /akram|whole-patient|daily review/i],
+    ['resp', 'Respiratory failure & ventilation', /ventilat|ards|oxygen|resp/i],
+    ['sepsis', 'Sepsis & shock', /sepsis|septic|shock/i],
+    ['cvs', 'Cardiovascular & haemodynamics', /cardio|haemodyn|vasopress|inotrop|arrhythm/i],
+    ['renal', 'Renal, fluids & metabolic', /renal|kidney|aki|fluid|electrolyte|acid|metabolic/i],
+    ['neuro', 'Neuro critical care', /neuro|brain|tbi|seizure|icp/i],
+    ['gi', 'GI, liver & nutrition', /liver|gi\b|nutrition|pancrea|bleed/i],
+    ['haem', 'Haematology, transfusion & infection', /transfus|coag|haemat|infection|antibiot/i],
+    ['proc', 'Procedures & organ support', /procedure|line|tracheostomy|rrt|ecmo|organ support/i],
+    ['ethics', 'Ethics, end of life & follow-up', /ethic|end of life|palliat|withdraw|donation|rehab/i],
+  ],
+};
+const DECKN = { anaes: 'Anaesthesia', icu: 'ICU', mc: 'Master Curriculum' };
+CHAPTERS.mc = [];
+let MCX = null; // content/mc/index.json: batches, media, names
+const mcIndex = async () => MCX ||= await fetch('content/mc/index.json').then(r => r.json()).catch(() => ({ batches: [], media: {}, names: {} }));
+async function importMC() { // load any batch not yet in the account; import_cards never deletes and keeps progress
+  const X = await mcIndex(); const { data: done } = await sb.from('card_batches').select('batch'); const have = new Set((done || []).map(r => r.batch));
+  for (const b of X.batches) { const tag = `${b.batch}@${b.rev || 1}`; if (have.has(tag)) continue;
+    const J = await fetch('content/mc/' + b.file).then(r => r.json()); J.batch = tag;
+    const r = await sb.rpc('import_cards', { batch: J }); if (r.error) { console.warn('import', tag, r.error); break; } }
+  const { data: ds } = await sb.from('content_sources').select('id,kind,title,author,area,meta').eq('kind', 'deck'); // a new deck made by the import
+  for (const x of ds || []) if (!D.sources.find(y => y.id === x.id)) D.sources.push(x);
+}
+const plain = s => String(s ?? '').replace(/\[\[img:[^\]]+\]\]/g, '🖼').trim();
+function rich(s) { return String(s ?? '').split(/(\[\[img:[^\]]+\]\])/).map(p => { const m = p.match(/^\[\[img:([^\]]+)\]\]$/); if (!m) return p.trim() ? para(p.trim()) : '';
+  const ext = (MCX?.media || {})[m[1]]; return ext ? `<img class="mc-img" src="content/mc/media/${esc(m[1])}${esc(ext)}" alt="Figure ${esc(m[1])}" loading="lazy">` : `<p class="small mute">🖼 Book figure (${esc(m[1])}): kept private, coming to the app later.</p>`; }).join(''); }
+function chapterOf(it) {
+  if (it.deck === 'mc') return `${it.meta?.subject || 'GEN'}-${it.meta?.system || 'GEN'}`;
+  const list = CHAPTERS[it.deck] || [];
+  const k = list.find(c => c[0] === it.topic || c[1] === it.topic);
+  if (k) return k[0];
+  const m = list.find(c => c[2].test(it.topic || '') || c[2].test(it.front || ''));
+  return m ? m[0] : list[0]?.[0];
+}
+
+let ITEMS = null, PROG = {}, NOTE = '', seeded = false;
+const S = { deck: 'all', screen: 'home', chap: null, list: [], idx: 0, picked: null, level: 0, open: null, busy: '' };
+
+async function seed() {
+  const J = await (await fetch('content/mcq-anaes-icu.json')).json(); NOTE = J.note;
+  if (DEMO) { ITEMS = J.decks.flatMap(d => d.cards.map((c, i) => ({ id: c.k, deck: d.key, seq: i + 1, topic: c.topic, front: c.q, options: c.o, correct: c.c, back: c.l1, explanation: c.l2, body: c.l3 }))); return; }
+  if (seeded) return; seeded = true;
+  try { await importMC(); } catch (e) { console.warn('curriculum import', e); }
+  const uid = D.user.id;
+  for (const d of J.decks) {
+    const src = await deckSource(d.key, d.title, d.area);
+    const { data: have } = await sb.from('content_items').select('ext_key').eq('source_id', src.id).not('ext_key', 'is', null);
+    const got = new Set((have || []).map(x => x.ext_key));
+    let seq = await maxSeq(src.id);
+    const rows = d.cards.filter(c => !got.has(c.k)).map(c => ({ user_id: uid, source_id: src.id, seq: ++seq, ext_key: c.k, topic: c.topic, front: c.q, options: c.o, correct: c.c, back: c.l1, explanation: c.l2, body: c.l3, note: J.note }));
+    if (rows.length) { const r = await sb.from('content_items').insert(rows); if (r.error) console.warn(r.error); }
+  }
+}
+async function deckSource(key, title, area) {
+  let src = D.sources.find(s => s.kind === 'deck' && s.meta?.key === key);
+  if (!src) { const r = await sb.from('content_sources').insert({ user_id: D.user.id, kind: 'deck', title: title || DECKN[key], area: area || 'career', meta: { key } }).select(); if (r.error) throw r.error; src = r.data[0]; D.sources.push(src); }
+  return src;
+}
+async function maxSeq(sid) { const { data } = await sb.from('content_items').select('seq').eq('source_id', sid).order('seq', { ascending: false }).limit(1); return data?.[0]?.seq || 0; }
+async function load() {
+  await seed();
+  if (!DEMO) {
+    const keys = Object.fromEntries(D.sources.filter(s => s.kind === 'deck').map(s => [s.id, s.meta?.key]));
+    const data = [];
+    for (let f = 0; ; f += 1000) { // Supabase returns at most 1000 rows per request
+      const r = await sb.from('content_items').select('id,source_id,seq,topic,front,options,correct,back,explanation,body,meta').in('source_id', Object.keys(keys)).not('options', 'is', null).order('source_id').order('seq').range(f, f + 999);
+      if (r.error) throw r.error; data.push(...r.data); if (r.data.length < 1000) break; }
+    ITEMS = data.map(x => ({ ...x, deck: keys[x.source_id] })).filter(x => DECKN[x.deck]);
+    const pr = [];
+    for (let f = 0; ; f += 1000) { const r = await sb.from('progress').select('item_id,status,seen_count,last_seen,next_due,ease,interval_days,last_grade').order('item_id').range(f, f + 999); if (r.error) break; pr.push(...r.data); if (r.data.length < 1000) break; }
+    PROG = Object.fromEntries((pr || []).map(p => [p.item_id, p]));
+  }
+  ITEMS.forEach(it => { it.chap = chapterOf(it); mix(it); });
+  if (ITEMS.some(x => x.deck === 'mc')) { const X = await mcIndex(), N = X.names || {}, so = Object.keys(N.subjects || {});
+    CHAPTERS.mc = [...new Set(ITEMS.filter(x => x.deck === 'mc').map(x => x.chap))].sort((a, b) => (so.indexOf(a.split('-')[0]) - so.indexOf(b.split('-')[0])) || a.localeCompare(b))
+      .map(k => { const [sj, sy] = k.split('-'); return [k, `${(N.subjects || {})[sj] || sj} · ${(N.systems || {})[sy] || sy}`, /$^/]; }); }
+}
+function mix(it) { // stable shuffle per card so the right answer isn't always in the same place
+  if (it._mixed || !Array.isArray(it.options)) return; it._mixed = true;
+  let h = 0; for (const ch of String(it.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const idx = it.options.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  const opts = idx.map(i => it.options[i]); it.correct = idx.indexOf(it.correct); it.options = opts;
+}
+function grade(item, ok) {
+  const p = PROG[item.id] || { ease: 2.5, interval_days: 0, seen_count: 0 };
+  let ease = p.ease || 2.5, iv = p.interval_days || 0;
+  if (ok) iv = iv ? Math.min(60, Math.round(iv * ease)) : 1; else { iv = 0.007; ease = Math.max(1.3, +(ease - 0.2).toFixed(2)); }
+  const row = { item_id: item.id, status: ok ? 'learning' : 'again', seen_count: (p.seen_count || 0) + 1, last_seen: new Date().toISOString(), next_due: new Date(Date.now() + iv * 864e5).toISOString(), ease, interval_days: iv, last_grade: ok ? 'got' : 'missed' };
+  PROG[item.id] = row; if (!DEMO) put('progress', row, 'user_id,item_id');
+}
+const st = it => { const p = PROG[it.id]; if (!p) return 'new'; if (p.last_grade === 'got') return new Date(p.next_due) <= new Date() ? 'due' : 'known'; return 'again'; };
+const inDeck = it => S.deck === 'all' || it.deck === S.deck;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function donut(pct, size = 96) {
+  const r = 40, c = 2 * Math.PI * r, d = (pct / 100) * c;
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${pct}% learnt"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--sf2)" stroke-width="12"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${d} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor">${pct}%</text></svg>`;
+}
+function counts(its) { const c = { new: 0, again: 0, due: 0, known: 0 }; its.forEach(i => c[st(i)]++); c.total = its.length; c.pct = its.length ? Math.round(100 * c.known / its.length) : 0; return c; }
+
+function home() {
+  const its = ITEMS.filter(inDeck), c = counts(its);
+  const decks = S.deck === 'all' ? ['anaes', 'icu', 'mc'] : [S.deck];
+  const chapRows = decks.map(dk => `<h3 class="ed-h">${DECKN[dk]}</h3>` + CHAPTERS[dk].map(([k, n]) => {
+    const ci = ITEMS.filter(x => x.deck === dk && x.chap === k), cc = counts(ci);
+    return `<div class="ed-ch"><div class="ed-cn"><b>${esc(n)}</b><span class="small mute">${cc.total ? `${cc.known} learnt · ${cc.again + cc.due} to review · ${cc.new} new` : 'No cards yet'}</span>
+      <div class="ed-bar"><i style="width:${cc.pct}%"></i><em style="width:${cc.total ? Math.round(100 * (cc.again + cc.due) / cc.total) : 0}%"></em></div></div>
+      <div class="ed-ca">${cc.total ? `<button data-go="study|${dk}|${k}">Study</button><button class="ghost" data-go="browse|${dk}|${k}">Browse</button>` : ''}</div></div>`;
+  }).join('')).join('');
+  return `<div class="ed">
+    <div class="card ed-top">${donut(c.pct)}<div><div class="ed-big">${c.known} of ${c.total} cards learnt</div>
+      <div class="small mute">${c.due + c.again} to review · ${c.new} new</div>
+      <div class="row" style="margin-top:10px"><button class="pri" data-go="study|${S.deck}|">Study due &amp; new</button><button data-go="random|${S.deck}|">Random 10</button><button class="ghost" data-go="browse|${S.deck}|">All cards</button></div></div></div>
+    ${chapRows}
+    <p class="small mute mc-note">Green = learnt, amber = to review. Cards come from your Clauder folder: 11 Education Sources › Medicine Cards (one txt per card). ${esc(NOTE)}</p></div>`;
+}
+
+function pick(mode, deck, chap) {
+  const pool = ITEMS.filter(x => (deck === 'all' || x.deck === deck) && (!chap || x.chap === chap));
+  if (mode === 'random') return shuffle(pool).slice(0, 10);
+  const due = pool.filter(x => ['again', 'due'].includes(st(x))).sort((a, b) => new Date(PROG[a.id].next_due) - new Date(PROG[b.id].next_due));
+  return [...due, ...pool.filter(x => st(x) === 'new')];
+}
+
+function chapName(it) { return (CHAPTERS[it.deck].find(c => c[0] === it.chap) || [, ''])[1]; }
+
+function cardHTML(it, review) {
+  const ans = review || S.picked !== null, ok = S.picked === it.correct, lvl = review ? 3 : S.level;
+  return `<div class="card mc-card">
+    <div class="mc-tag">${DECKN[it.deck]} · ${esc(chapName(it))}${it.meta?.claude_check === 'auto' ? ' · <span class="mc-auto">not yet hand-checked by Claude</span>' : ''}</div><div class="mc-q">${rich(it.front)}</div>
+    <div class="mc-opts">${it.options.map((o, i) => `<button data-mo="${i}" class="${ans ? (i === it.correct ? 'right' : (!review && i === S.picked) ? 'wrong' : 'dim') : ''}" ${ans ? 'disabled' : ''}><span>${'ABCDE'[i]}</span>${esc(o)}</button>`).join('')}</div>
+    ${ans ? `${review ? '' : `<div class="mc-fb ${ok ? 'ok' : 'no'}">${ok ? '✓ Correct' : '✗ Not quite: the answer is ' + 'ABCDE'[it.correct]}</div>`}
+      <div class="mc-lv"><div class="mc-l"><span class="mc-ln">1 · Short answer</span>${rich(it.back)}</div>
+      ${lvl >= 2 ? `<div class="mc-l"><span class="mc-ln">2 · Explained</span>${rich(it.explanation)}</div>` : ''}
+      ${lvl >= 3 ? `<div class="mc-l mc-page"><span class="mc-ln">3 · Full page</span>${rich(it.body)}</div>` : ''}</div>` : ''}
+  </div>`;
+}
+
+function study() {
+  const it = S.list[S.idx];
+  const top = `<div class="ed-nav"><button class="ghost" data-home>← Education</button><span class="small mute">${S.list.length ? `Card ${Math.min(S.idx + 1, S.list.length)} of ${S.list.length}` : ''}</span></div>`;
+  if (!it) return `<div class="ed">${top}<div class="card mc-card"><h2>Set finished ✓</h2><p class="mute">Missed cards come back in about 10 minutes; the rest return on their spaced dates. You can re-read any card under Browse.</p><button class="pri" data-home>Back to Education</button></div></div>`;
+  const ans = S.picked !== null;
+  return `<div class="ed mc">${top}${cardHTML(it, false)}
+    ${ans ? `<div class="row mc-acts">${S.level < 2 ? '<button data-ml="2">Read more</button>' : ''}${S.level === 2 ? '<button data-ml="3">Read the full page</button>' : ''}<button class="pri" data-mnext>Next card →</button></div>` : ''}</div>`;
+}
+
+function browse() {
+  const pool = ITEMS.filter(x => (S.bdeck === 'all' || x.deck === S.bdeck) && (!S.chap || x.chap === S.chap));
+  const icon = { new: '○', again: '↻', due: '↻', known: '✓' };
+  if (S.open) {
+    const it = ITEMS.find(x => x.id === S.open);
+    return `<div class="ed mc"><div class="ed-nav"><button class="ghost" data-close>← Back to list</button></div>${cardHTML(it, true)}
+      <div class="row mc-acts"><button class="pri" data-retry="${it.id}">Try this card again</button></div></div>`;
+  }
+  const title = S.chap ? (CHAPTERS[S.bdeck]?.find(c => c[0] === S.chap) || [, ''])[1] : (S.bdeck === 'all' ? 'All cards' : DECKN[S.bdeck] + ' — all cards');
+  return `<div class="ed"><div class="ed-nav"><button class="ghost" data-home>← Education</button></div><h2>${esc(title)}</h2>
+    <div class="ed-list">${pool.map(x => `<button data-open="${x.id}" class="ed-li ${st(x)}"><span class="ed-ic">${icon[st(x)]}</span><span><b>${esc(plain(x.front))}</b><span class="small mute">${DECKN[x.deck]} · ${esc(chapName(x))}</span></span></button>`).join('') || '<p class="mute">No cards here yet.</p>'}</div>
+    <p class="small mute">✓ learnt · ↻ to review · ○ not tried yet. Tap any card to read all three levels.</p></div>`;
+}
+
+async function generate(deck, chap) {
+  const name = CHAPTERS[deck].find(c => c[0] === chap)[1];
+  const existing = ITEMS.filter(x => x.deck === deck && x.chap === chap).map(x => x.front).slice(-40);
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(SUPABASE_URL + '/functions/v1/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+    body: JSON.stringify({ mode: 'cards', deck: DECKN[deck], chapter: name, n: 5, existing }) });
+  const d = await r.json(); if (!r.ok) throw new Error(d.error || r.status);
+  const cards = d.cards || [];
+  if (!cards.length) throw new Error('no cards returned');
+  const src = await deckSource(deck); let seq = await maxSeq(src.id); const stamp = Date.now().toString(36);
+  const rows = cards.map((c, i) => ({ user_id: D.user.id, source_id: src.id, seq: ++seq, ext_key: `gen-${chap}-${stamp}-${i}`, topic: chap, front: c.q, options: c.o, correct: c.c, back: c.l1, explanation: c.l2, body: c.l3, note: 'Written by Claude on request. Check against current local and national guidance.' }));
+  const ins = await sb.from('content_items').insert(rows).select('id,source_id,seq,topic,front,options,correct,back,explanation,body');
+  if (ins.error) throw ins.error;
+  ins.data.forEach(x => { const it = { ...x, deck, chap }; mix(it); ITEMS.push(it); });
+  return ins.data.length;
+}
+
+export function setDeck(d) { if (S.deck !== d) { S.deck = d; S.screen = 'home'; S.open = null; } }
+export async function renderCards(el) {
+  if (!ITEMS) { el.innerHTML = '<p class="mute" style="padding:16px">Loading cards…</p>'; try { await load(); } catch (e) { el.innerHTML = `<p style="padding:16px">Cards could not load: ${esc(e.message)}</p>`; return; } }
+  el.innerHTML = S.screen === 'study' ? study() : S.screen === 'browse' ? browse() : home();
+}
+export function bindCards(el, rerender) {
+  el.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const it = S.list[S.idx];
+    if (b.dataset.deck) { S.deck = b.dataset.deck; return rerender(); }
+    if (b.dataset.home !== undefined) { S.screen = 'home'; S.open = null; return rerender(); }
+    if (b.dataset.go) { const [mode, deck, chap] = b.dataset.go.split('|');
+      if (mode === 'browse') { S.screen = 'browse'; S.bdeck = deck; S.chap = chap || null; S.open = null; }
+      else { S.screen = 'study'; S.list = pick(mode, deck, chap || null); S.idx = 0; S.picked = null; S.level = 0; }
+      el.scrollTop = 0; window.scrollTo(0, 0); return rerender(); }
+    if (b.dataset.open) { S.open = b.dataset.open; window.scrollTo(0, 0); return rerender(); }
+    if (b.dataset.close !== undefined) { S.open = null; return rerender(); }
+    if (b.dataset.retry) { S.screen = 'study'; S.list = [ITEMS.find(x => x.id === b.dataset.retry)]; S.idx = 0; S.picked = null; S.level = 0; return rerender(); }
+    if (b.dataset.mo !== undefined && it && S.picked === null && S.screen === 'study') { S.picked = +b.dataset.mo; S.level = 1; grade(it, S.picked === it.correct); return rerender(); }
+    if (b.dataset.ml) { S.level = +b.dataset.ml; return rerender(); }
+    if (b.dataset.mnext !== undefined) { S.idx++; S.picked = null; S.level = 0; window.scrollTo(0, 0); return rerender(); }
+    if (b.dataset.gen) { if (DEMO) return alert('Demo mode'); const [dk, ch] = b.dataset.gen.split('|'); S.busy = b.dataset.gen; rerender();
+      try { const n = await generate(dk, ch); S.busy = ''; rerender(); } catch (err) { S.busy = ''; rerender(); alert('Could not write cards: ' + err.message); } }
+  });
+}
+
+// ---- Today sheet: a few cards inline, answered in place ----
+let READY = null;
+export function cardsReady() { return READY ||= load().then(() => true).catch(e => { console.warn(e); READY = null; return false; }); }
+export function todayCards(deck, n = 3, skip = []) { if (!ITEMS) return []; return pick('study', deck).filter(x => !skip.includes(String(x.id))).slice(0, n); }
+export const getCard = id => ITEMS?.find(x => String(x.id) === String(id));
+export function answerCard(id, idx) { const it = ITEMS?.find(x => String(x.id) === String(id)); if (!it) return null; const ok = idx === it.correct; grade(it, ok); return { ok, it }; }
+export function cardInline(it, set, picked) {
+  const done = picked != null;
+  const col = window.TDO?.['q' + it.id] === true;
+  return `<div class="tc${col ? ' tcol' : ''}" data-cid="${esc(it.id)}"><div class="tc-q"><button class="tgl tct" data-tct="${esc(it.id)}" aria-expanded="${!col}" aria-label="Minimise or expand this card">${col ? '▸' : '▾'}</button>${esc(plain(it.front))}</div><div class="tc-o">${it.options.map((o, i) => `<button data-tcans="${esc(it.id)}|${i}" data-set="${esc(set || '')}"${done ? ` disabled class="${i === it.correct ? 'ok' : i === picked ? 'bad' : ''}"` : ''}>${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div><div class="tc-a"${done ? '' : ' hidden'}><p><b>${esc(it.options[it.correct])}</b></p><p>${esc(it.back || '')}</p><details><summary>Explained</summary>${para(it.explanation)}</details>${it.body ? `<details><summary>Full page</summary>${para(it.body)}</details>` : ''}</div><button class="tgl tct tct-b" data-tct="${esc(it.id)}" aria-label="Minimise this card">▴</button></div>`;
+}
+
+// a card counts as answered today if it was answered anywhere (Today sheet or Education)
+export function answeredOn(id, ymdStr) { const p = PROG[id]; if (!p || !p.last_seen) return null; const d = new Date(p.last_seen); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return k === ymdStr ? { ok: p.last_grade === 'got' } : null; }

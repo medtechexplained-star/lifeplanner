@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CB Day Sheet</title>
+<meta name="claude:search" content="A personal life planner and mentor: each day's timeline is built around shifts, sleep and the five prayers, with weekly targets fitted into the gaps and a mentor that briefs the day and reviews it at night. It includes a verse-by-verse Quran reader on mushaf pages where each verse is blurred until a compass-style question is answered, a library that splits uploaded books into paragraphs with your own questions and an exam planner, flashcards and a family budget. Think of it as a timetable, habit coach, Quran companion and study app in one.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar","full-access"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=Amiri+Quran&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet consultant's day sheet with a mentor's voice; calm, honest, never loud.
+   IDEA: the theatre list by the scrub sink for the day; a gilded mushaf for the Quran.
+   PICTURE: today's list with big hanging times; the mushaf page itself in the Quran tab.
+   COLOUR and TYPE: logbook teal on white, status edges; mushaf deep green and gold; Public Sans + Atkinson, Amiri Quran.
+   LAYOUT: teal band with date, next-up and mentor line; tabs; list left, targets right; Quran page and question panel swap sides by page. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f6,#0f1519);--sf:light-dark(#fff,#172026);--sunk:light-dark(#e8ecee,#0b1013);--ink:light-dark(#16202a,#e6ecef);--mute:light-dark(#5b6873,#93a2ac);--line:light-dark(#d5dbdf,#2a363e);--band:light-dark(#0f5a5f,#0b3a3d);--teal:light-dark(#0f6e74,#4fb8bd);--tealS:light-dark(#d8eeee,#163a3d);--gold:light-dark(#9a6b10,#e2b05a);--goldS:light-dark(#fbf0d6,#3a2b10);--warn:light-dark(#8a5200,#f0b65a);--bad:light-dark(#a3262b,#f08a8d);--ok:light-dark(#23703f,#7fd39b);--okS:light-dark(#dff1e5,#163323)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top)}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance;font-weight:800}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(16px,3vw,32px) max(4vw,14px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 15px;border-radius:10px;border:1px solid var(--line);background:var(--sf);cursor:pointer}
+button.pri{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#06272a);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--sf);width:100%}
+textarea{min-height:80px;resize:vertical}
+.ar{font-family:Amiri,serif;font-size:1.3em;direction:rtl;unicode-bidi:plaintext}
+.mute{color:var(--mute)}.small{font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.scroll{overflow-x:auto}.hidden{display:none!important}a{color:var(--teal)}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}@media(max-width:800px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.empty{padding:20px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--sunk)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:14px}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:end}
+.top h1{font-size:clamp(32px,5vw,48px)}.top .sub{opacity:.85;margin-top:6px}
+.daynav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.daynav button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.next{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:14px 16px}
+.next .lbl{font-size:14px;opacity:.8}.next .what{font:800 23px/1.15 "Public Sans",sans-serif;margin:3px 0}
+.next .when{font-variant-numeric:tabular-nums;white-space:nowrap}
+.prs{display:flex;gap:4px 12px;flex-wrap:wrap;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums}.prs b{color:#ffd58a}
+.mline{margin-top:14px;font:400 16px/1.45 "Atkinson Hyperlegible",sans-serif;border-left:3px solid #ffd58a;padding-left:12px;max-width:62ch}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;padding:0 max(4vw,14px)}
+nav.tabs a{flex:none;padding:13px 12px;color:var(--mute);text-decoration:none;font-weight:700;border-bottom:3px solid transparent}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--teal)}
+
+/* App shell: bottom bar on phones, sidebar on desktop */
+.appnav{position:fixed;z-index:20;background:var(--sf);display:flex}
+.appnav a{color:var(--mute);text-decoration:none;font-weight:700;display:flex;align-items:center;gap:12px;border-radius:12px}
+.appnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.appnav a[aria-current=page]{color:var(--teal);background:var(--tealS)}
+.appnav .brand{display:none}.appnav .save{display:none}
+@media(max-width:899px){
+  .appnav{left:0;right:0;bottom:0;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+  .appnav a{flex-direction:column;gap:2px;font-size:12px;padding:6px 10px;min-width:60px;min-height:52px;justify-content:center}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(86px + env(safe-area-inset-bottom))!important}}
+@media(min-width:900px){
+  .appnav{top:0;bottom:0;left:0;width:232px;flex-direction:column;gap:4px;padding:20px 14px;border-right:1px solid var(--line)}
+  .appnav .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;padding:4px 10px 18px;color:var(--teal)}
+  .appnav .brand svg{width:30px;height:30px}
+  .appnav a{padding:12px 14px;font-size:16px}
+  .appnav a:hover{background:var(--sunk)}
+  .appnav .save{display:block;margin-top:auto;padding:10px;font-size:13px;color:var(--mute)}
+  body{padding-left:232px}}
+.subnav{display:inline-flex;background:var(--sunk);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px}
+.subnav a{padding:9px 16px;border-radius:9px;text-decoration:none;color:var(--mute);font-weight:700}
+.subnav a[aria-current=page]{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.top{display:none}.tview .top{display:block}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mcard{display:block;text-decoration:none;color:var(--ink);background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:18px;border-left:5px solid var(--c)}
+.mcard b{display:block;font-size:18px}.mcard span{color:var(--mute);font-size:14px}
+
+@media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top band"><div class="wrap">
+  <div>
+    <h1 id="dTitle">Today</h1>
+    <div class="sub" id="dSub">Building your day…</div>
+    <div class="mline" id="mLine">Your mentor's note for today appears here.</div>
+    <div class="daynav"><button id="prevD" aria-label="Previous day">← Day</button><button id="todayD">Today</button><button id="nextD" aria-label="Next day">Day →</button></div>
+  </div>
+  <div class="next" aria-live="polite"><div class="lbl" id="nLbl">Next up</div><div class="what" id="nWhat">—</div><div class="when" id="nWhen"></div><div class="prs" id="prs"></div></div>
+</div></header>
+<nav class="appnav" aria-label="Sections">
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 4.5l2 7.5-2 7.5-2-7.5Z" fill="currentColor"/></svg><span>CB Day Sheet</span></div>
+  <a href="#today" data-nav="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Today</span></a>
+  <a href="#quran" data-nav="quran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6Z"/><path d="M12 6v14.5"/></svg><span>Quran</span></a>
+  <a href="#books" data-nav="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-4 9 4-9 4-9-4Z"/><path d="M7 11v4c3 2 7 2 10 0v-4"/></svg><span>Learn</span></a>
+  <a href="#mentor" data-nav="mentor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg><span>Mentor</span></a>
+  <a href="#more" data-nav="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg><span>More</span></a>
+  <span class="save" id="saveSt">Saved in this browser</span>
+</nav>
+
+<style>
+.view{display:none}.view.on{display:block}
+.list{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:76px 6px minmax(0,1fr) auto;gap:0 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.it .t{font:800 20px/1 "Public Sans",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.it .t small{display:block;font:400 13px/1.4 "Public Sans",sans-serif;color:var(--mute);margin-top:3px}
+.it .bar{align-self:stretch;border-radius:3px;background:var(--c,var(--line))}
+.it .nm{font-weight:700}.it .meta{font-size:14px;color:var(--mute)}
+.it.done .nm{text-decoration:line-through;color:var(--mute)}.it.skip{opacity:.55}
+.it.now{background:linear-gradient(90deg,var(--tealS),transparent)}
+.it .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.it .acts button{padding:0 12px}
+.k-sleep{--c:light-dark(#cfd8dc,#33454a)}.k-work{--c:#5b6b7a}.k-prayer{--c:var(--gold)}.k-fixed{--c:#c2410c}
+.meter{margin:11px 0}.meter .hd{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.meter .hd span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.track{height:10px;background:var(--sunk);border-radius:6px;overflow:hidden;margin-top:5px}.fill{height:100%;background:var(--c,var(--teal));border-radius:6px;transition:width .4s}
+.streaks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.streaks div{background:var(--sunk);border-radius:10px;padding:10px;text-align:center}.streaks b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.it{grid-template-columns:58px 5px minmax(0,1fr);gap:0 10px}.it .t{font-size:17px}.it .acts{grid-column:3;justify-content:flex-start;margin-top:8px}}
+</style>
+<main>
+<section class="view band" id="v-today"><div class="wrap"><div id="phonePlan"></div><a id="wirdCard" href="wird.html" class="card" style="display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit;margin-bottom:12px"><b>الورد اليومي</b><span id="wirdState" style="color:#0f6e74;font-weight:600">←</span></a></div><div class="wrap grid2">
+  <div><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 id="listH">Day sheet</h2><span class="small mute" id="listNote"></span></div>
+    <ol class="list" id="dayList"></ol>
+    <p class="small mute">Targets fill the free gaps around work, prayers and sleep. Skipped minutes move to later in the week.</p></div>
+  <aside>
+    <div class="streaks" id="streaks"></div>
+    <div class="card"><h3>This week's targets</h3><div id="wkMeters"></div><p class="small mute" id="dueLine"></p></div>
+    <div class="card" style="margin-top:12px"><h3>Countdowns</h3><div id="cdList" style="margin-top:8px"></div>
+      <details style="margin-top:8px"><summary class="small">Add a deadline</summary>
+        <input id="cdT" placeholder="e.g. Portfolio Pathway submission" style="margin-top:8px" aria-label="Deadline title"><input id="cdD" type="date" style="margin-top:6px" aria-label="Deadline date">
+        <button id="cdAdd" style="margin-top:6px">Add</button></details></div>
+  </aside>
+</div></section>
+
+<style>
+.brief{border-left:5px solid var(--teal)}.brief p{margin:8px 0;font-family:"Atkinson Hyperlegible",sans-serif;font-size:17px}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:460px;overflow:auto;padding:4px 0}
+.msg{max-width:85%;padding:10px 13px;border-radius:12px;font-family:"Atkinson Hyperlegible",sans-serif;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:var(--tealS)}.msg.m{align-self:flex-start;background:var(--sunk)}
+.jr{border-left:4px solid var(--gold);padding:6px 0 6px 12px;margin:10px 0}
+</style>
+<section class="view band" id="v-mentor"><div class="wrap grid2">
+  <div>
+    <div class="card brief"><div class="row" style="justify-content:space-between"><h2 id="brH">Morning brief</h2><button id="brGo">Write today's brief</button></div><div id="brBody"><p class="mute">Your mentor reads today's plan, last week's results and your deadlines, then gives you the day's focus.</p></div></div>
+    <div class="card" style="margin-top:14px"><h3>Talk to your mentor</h3>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="row" style="flex-wrap:nowrap;margin-top:8px"><textarea id="chatIn" style="min-height:52px" placeholder="What's on your mind? Stuck, tired, proud of something?" aria-label="Message to your mentor"></textarea><button class="pri" id="chatGo">Send</button></div>
+      <p class="small mute" id="mentorNote">Answers come from Claude. It is a coach, not a doctor or scholar.</p></div>
+  </div>
+  <aside>
+    <div class="card"><h3>Evening review</h3><p class="small mute">Two minutes before sleep. What went well, what got in the way, one thing for tomorrow.</p>
+      <label class="small" for="jWell">What went well?</label><textarea id="jWell"></textarea>
+      <label class="small" for="jBlock">What got in the way?</label><textarea id="jBlock"></textarea>
+      <label class="small" for="jTom">One thing for tomorrow</label><input id="jTom">
+      <div class="row" style="margin-top:8px"><button class="pri" id="jSave">Save review</button><button id="jAsk">Ask mentor to respond</button></div>
+      <div id="jReply"></div></div>
+    <div class="card" style="margin-top:12px"><h3>Recent reviews</h3><div id="jList"></div></div>
+  </aside>
+</div></section>
+
+<style>
+/* Mushaf world */
+#v-quran{background:light-dark(#efe8d6,#081a10)}.qmode .top{display:none!important}
+.qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:linear-gradient(160deg,#0f2d1a,#1a472a);color:#fdf6e3;border:1px solid rgba(201,168,76,.45);border-radius:14px;padding:10px 12px}
+.seg{display:inline-flex;background:rgba(0,0,0,.28);border:1px solid rgba(201,168,76,.4);border-radius:10px;padding:3px;gap:3px}
+.seg button{min-height:38px;border:0;background:transparent;color:rgba(253,246,227,.7);padding:0 12px;font-weight:700}
+.seg button[aria-pressed=true]{background:#c9a84c;color:#1a0a00}
+.seg button.ar{font-size:18px}
+.qbar .qnav{display:none!important}
+.qnav{display:flex;gap:6px;align-items:center}.qnav button{min-height:38px;background:rgba(201,168,76,.15);border-color:rgba(201,168,76,.4);color:#e9cf87}
+.qnav .pg{font-family:Amiri,serif;font-size:18px;white-space:nowrap;color:#e9cf87}
+.qprog{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:12px 2px;font-size:14px}
+.qprog b{font-variant-numeric:tabular-nums}
+.qtrack{flex:1 1 180px;height:8px;background:light-dark(#d9cfb5,#1d3326);border-radius:5px;overflow:hidden}.qtrack i{display:block;height:100%;background:#c9a84c}
+.msplit{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1.25fr);gap:0;min-height:560px}
+.msplit.even{grid-template-columns:minmax(0,1.25fr) 22px minmax(0,1fr)}
+.msplit.even .mpage{order:1}.msplit.even .spine{order:2}.msplit.even .qa{order:3}
+.msplit.odd .qa{order:1}.msplit.odd .spine{order:2}.msplit.odd .mpage{order:3}
+.spine{background:linear-gradient(to right,#0a1f10,#24402d,#0a1f10);border:0;border-radius:0;min-height:0;padding:0;cursor:pointer;opacity:.85}
+.spine:hover{opacity:1}
+.msplit.peek{display:flex;direction:rtl;overflow:hidden;gap:10px;min-height:0;scroll-behavior:smooth}
+.msplit.peek #mpage{flex:0 0 84%;order:1!important;direction:ltr}.msplit.peek .mpage2{display:block;flex:0 0 84%;order:2!important;direction:ltr;cursor:pointer}.msplit.peek .mpage.dim{opacity:.6}
+.msplit.peek .spine,.msplit.peek .qa{display:none!important}
+.pbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#123b2a;color:#f3e2b3;border-radius:12px;padding:6px;margin:0 0 10px;box-shadow:0 4px 12px rgba(0,0,0,.2)}.pbar button{min-height:44px;min-width:96px;border:0;border-radius:10px;background:#c9a34a;color:#16202a;font:700 15px system-ui,sans-serif}.pbar button:disabled{opacity:.35}.pbar span{font:600 16px 'Amiri Quran',serif}
+.prow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.prow>span:first-child{font-weight:600;margin-left:4px}.prow button{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--sf);font:600 16px 'Amiri Quran',serif}.prow button.on{background:#0f6e74;color:#fff;border-color:#0f6e74}.prow button.cur{outline:2px solid #c9a34a}
+.pnotes{margin-top:16px}.pnotes h3{margin:18px 0 8px;font-size:17px}.pn{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.pn .ar{font-family:'Amiri Quran',serif;font-size:21px;line-height:2;direction:rtl;text-align:right}.pn .en{font-size:15px;line-height:1.55;margin-top:6px}
+.pn .tf{direction:rtl;text-align:right;font-size:15px;line-height:1.8;color:var(--mute);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}.pn .lab{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--teal);font-weight:700}
+.msplit.spread{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr)}
+.msplit.spread .mpage2{order:1!important;display:block}.msplit.spread .spine{order:2!important;display:block}.msplit.spread #mpage{order:3!important}
+.msplit.spread .qa{order:4!important;grid-column:1/-1;position:static;max-height:none;margin-top:12px}
+.pno{text-align:center;color:#e9cf87;font-size:14px;margin-top:10px}
+.mpage{background:linear-gradient(160deg,#0f2d1a,#1a472a);border:2px solid #c9a84c;border-radius:6px;padding:clamp(14px,3vw,30px);box-shadow:inset 0 0 0 6px #0f2d1a,inset 0 0 0 7px rgba(201,168,76,.5);color:#fdf6e3}
+.shead{text-align:center;margin:6px 0 14px;font-family:Amiri,serif;font-size:22px;color:#e9cf87;border:1px solid rgba(201,168,76,.5);border-radius:8px;padding:4px}
+.basm{text-align:center;font-family:"Amiri Quran",Amiri,serif;font-size:24px;color:#e9cf87;margin-bottom:10px}
+.mtext{direction:rtl;text-align:justify;text-align-last:center;font-family:"Amiri Quran",Amiri,serif;font-size:clamp(22px,2.6vw,29px);line-height:2.25}
+.vs{cursor:pointer;border-radius:6px;transition:filter .5s,text-shadow .6s,background .3s;padding:0 2px}
+.vs.blur{filter:blur(7px);user-select:none}
+.vs.locked{cursor:not-allowed;opacity:.6}
+.vs.front{outline:1px dashed rgba(233,207,135,.7);outline-offset:3px}
+.vs.sel{background:rgba(201,168,76,.18)}
+.vs.glow{animation:glow 1.6s ease}
+@keyframes glow{0%{text-shadow:0 0 0 #c9a84c;color:#fff}40%{text-shadow:0 0 18px #f3d27a,0 0 4px #f3d27a;color:#fff6d8}100%{text-shadow:none}}
+.vn{display:inline-block;font-family:Amiri,serif;font-size:.62em;color:#e9cf87;border:1px solid rgba(201,168,76,.7);border-radius:50%;min-width:1.7em;height:1.7em;line-height:1.6em;text-align:center;margin:0 4px;vertical-align:middle}
+.vn.ok{background:#c9a84c;color:#1a0a00}
+.qa{background:light-dark(#fffaf0,#10261a);border:1px solid rgba(201,168,76,.5);border-radius:6px;padding:16px;color:var(--ink);display:flex;flex-direction:column;gap:10px}
+.qa h3{font-family:Amiri,serif;font-size:20px;font-weight:700}
+.qtext{font-size:18px;font-weight:700}.qtext.ar{font-size:23px;line-height:1.7}
+.compass{position:relative;width:min(100%,330px);aspect-ratio:1;margin:4px auto}
+.compass svg{position:absolute;inset:0;width:100%;height:100%}
+.cdir{position:absolute;width:44%;min-height:54px;padding:6px 8px;border-radius:12px;background:light-dark(#fff,#173323);border:2px solid #c9a84c;font-size:15px;line-height:1.25;text-align:center}
+.cdir b{display:block;font-size:12px;color:var(--gold)}
+.cdir.ar{font-family:Amiri,serif;font-size:18px}
+.cdir.n{left:28%;top:0}.cdir.s{left:28%;bottom:0}.cdir.e{right:0;top:38%}.cdir.w{left:0;top:38%}
+.cdir.right{background:var(--okS);border-color:var(--ok)}.cdir.wrong{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{min-height:24px;font-weight:700;text-align:center}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.taf{border-top:1px solid rgba(201,168,76,.4);padding-top:10px;font-family:Amiri,serif;font-size:19px;line-height:1.8;direction:rtl}
+.hist{font-size:14px}
+@media(max-width:860px){.msplit,.msplit.even{grid-template-columns:minmax(0,1fr)}.spine{display:none}.msplit .mpage{order:1!important}.msplit .qa{order:2!important;position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto;box-shadow:0 -8px 24px rgba(0,0,0,.25);border-radius:16px 16px 0 0}.msplit .qa.idle{position:static;box-shadow:none;border-radius:6px}}
+</style>
+<section class="view band" id="v-quran"><div class="wrap">
+  <div class="qbar">
+    <div class="seg" role="group" aria-label="Mode"><button class="ar" id="mRead">اقرأ</button><button class="ar" id="mLearn">تعلم</button></div>
+    <div class="qnav"><button id="pgNext" aria-label="Next page">◀</button><span class="pg" id="pgLbl">الصفحة ١</span><button id="pgPrev" aria-label="Previous page">▶</button></div>
+    <div class="seg" role="group" aria-label="Question language"><button id="lgAr" class="ar">ع</button><button id="lgEn">EN</button><button id="lgBoth">Both</button></div>
+    <div class="seg" role="group" aria-label="Display"><button id="tgSpread">Two pages</button><button id="tgTaf" class="ar">تفسير</button></div>
+  </div>
+  <div class="qprog"><span>Learned <b id="qLearn">0</b> / 6236 verses</span><div class="qtrack"><i id="qBar" style="width:0"></i></div><span id="qTodayV"></span><button id="qJump">Go to my next verse</button></div>
+  <div class="pbar"><button id="qbNext" aria-label="Next page">◀ التالية</button><span id="qbLbl"></span><button id="qbPrev" aria-label="Previous page">السابقة ▶</button></div>
+  <div id="pagesRead"></div>
+  <div class="msplit odd" id="msplit">
+    <div class="mpage mpage2" id="mpage2" aria-label="Left page" hidden></div><div class="mpage" id="mpage" aria-label="Mushaf page"><p class="mute" style="color:#e9cf87">Loading the mushaf…</p></div>
+    <button class="spine" id="spine" aria-label="Turn page"></button>
+    <div class="qa idle" id="qa"></div>
+  </div><div id="pageNotes" class="pnotes"></div><div hidden>
+  </div>
+  <details class="card" style="margin-top:14px"><summary><b>Reading khatm, daily target and question bank</b></summary>
+    <div class="grid2" style="margin-top:12px">
+      <div><div id="khatm"></div>
+        <div class="row" style="margin-top:8px"><button class="pri" id="kRead">I read this page</button><button id="kNew">Start a new khatm</button></div>
+        <label class="small" for="kDays" style="display:block;margin-top:10px">Days to finish a khatm</label><input id="kDays" type="number" min="1" max="365">
+        <label class="small" for="qDaily">Verses to learn each day</label><input id="qDaily" type="number" min="1" max="300"></div>
+      <div><h3>Import your question files</h3><p class="small mute">CSV with columns such as uvn (or surah and verse), question, opt_a to opt_d, correct (A to D). Your own questions are used before any drafted ones.</p>
+        <input type="file" id="csvIn" accept=".csv,text/csv" aria-label="Question CSV file"><p class="small mute" id="csvNote"></p></div>
+    </div>
+    <p class="small mute">Text: Uthmani Hafs (Tanzil, via the open quran-api). Tafsir: al-Muyassar, King Fahd Complex. Questions without your own bank are drafted by Claude from that tafsir and saved; flag any you doubt and it is replaced.</p>
+  </details>
+</div></section>
+
+<style>
+.bk{border-left:5px solid var(--c,var(--teal));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:10px}
+.para{font-family:"Atkinson Hyperlegible",sans-serif;font-size:18px;line-height:1.65;background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px);white-space:pre-wrap}
+.qal{list-style:none;padding:0;margin:8px 0}.qal li{border-top:1px solid var(--line);padding:8px 0}
+</style>
+<section class="view band" id="v-books"><div class="wrap"><a href="cards.html" class="card" style="display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit;margin:0 0 16px;border-left:4px solid #0f6e74"><span><b>🩺 Anaesthesia flashcards</b><br><small class="mute">One card at a time · swipe for the next</small></span><b style="color:#0f6e74">Open →</b></a><div id="builtin" hidden style="margin:0 0 18px"><h2 style="margin:0 0 10px">Books in the app</h2><div id="builtinList" style="display:grid;gap:10px"></div><h2 style="margin:22px 0 0">Your own books</h2></div>
+  <div id="bkShelf">
+<div class="subnav" role="tablist"><a href="#books" aria-current="page">Library</a><a href="#study">Flashcards</a></div>
+    <div class="row" style="justify-content:space-between"><h2>Library</h2><div class="row"><button class="pri" id="bkAddBtn">Add a book</button><button id="bkScan" class="hidden">Scan my library folder</button></div></div>
+    <div class="card hidden" id="bkAdd" style="margin-top:12px">
+      <div class="grid2"><div><label class="small" for="bkFile">PDF, text or Markdown file</label><input type="file" id="bkFile" accept=".pdf,.txt,.md,application/pdf,text/plain">
+        <label class="small" for="bkTitle">Title</label><input id="bkTitle">
+        <label class="small" for="bkKind">Kind</label><select id="bkKind"><option value="study">Study book: I write my own questions per paragraph</option><option value="reading">Reading book: read and confirm</option></select></div>
+        <div><label class="small" for="bkArea">Area</label><select id="bkArea"></select>
+        <label class="small" for="bkExam">Exam or finish date (optional)</label><input type="date" id="bkExam">
+        <div class="row" style="margin-top:10px"><button class="pri" id="bkGo">Split into paragraphs</button></div><p class="small mute" id="bkNote"></p></div></div></div>
+    <div id="bkList" style="margin-top:14px"></div>
+    <p class="small mute">Study books: on the first read of each paragraph you write or speak your own questions and answers. They join a flashcard deck for that book, so later reads test you. With an exam date, the app plans three full passes before it and adds the daily paragraphs to your day sheet.</p>
+  </div>
+  <div id="bkRead" class="hidden">
+    <div class="row" style="justify-content:space-between"><button id="bkBack">← Library</button><span class="small mute" id="bkPos"></span></div>
+    <h2 id="bkH" style="margin:12px 0"></h2>
+    <div class="grid2"><div><div class="para" id="bkPara"></div><div class="row" style="margin-top:10px"><button id="pPrev">← Previous</button><button class="pri" id="pDone">Done, next paragraph</button></div></div>
+      <div class="card" id="bkQA"><h3>Your questions on this paragraph</h3><ul class="qal" id="pQs"></ul>
+        <label class="small" for="pQ">Question</label><textarea id="pQ" style="min-height:56px"></textarea>
+        <label class="small" for="pA">Answer</label><div class="row" style="flex-wrap:nowrap"><textarea id="pA" style="min-height:56px"></textarea><button class="hidden mic" data-mic="pA" aria-label="Dictate">Speak</button></div>
+        <button id="pAdd" style="margin-top:8px">Add question</button></div></div>
+  </div>
+</div></section>
+<style>
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.wd{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px}
+.wd.today{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.wd h3{font-size:15px;margin-bottom:6px}.wd .ln{display:grid;grid-template-columns:4px auto minmax(0,1fr);gap:6px;padding:4px 0;border-top:1px solid var(--line)}
+.wd .ln b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}.wd .ln i{font-style:normal;border-radius:2px;background:var(--c)}
+@media(max-width:900px){.wk{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+</style>
+<section class="view band" id="v-more"><div class="wrap">
+  <h2 style="margin-bottom:14px">More</h2>
+  <div class="mgrid">
+    <a class="mcard" href="#week" style="--c:#2563eb"><b>Week</b><span>The week ahead, and send it to your phone calendar</span></a>
+    <a class="mcard" href="#money" style="--c:#d97706"><b>Money</b><span>Family budget and spending log</span></a>
+    <a class="mcard" href="#setup" style="--c:#0f6e74"><b>Setup</b><span>Rota, targets, fixed commitments, reminders, folder copy</span></a>
+    <a class="mcard" href="https://claude.ai/artifact/FHzNwA4Whhd8G6kuj4Aw69" target="_blank" rel="noopener" style="--c:#be123c"><b>LLP logbook</b><span>Your Theatre Case Logbook</span></a>
+    <a class="mcard" href="reader.html" style="--c:#7c3aed"><b>Library</b><span>Books in the app and the 52-week reading plan</span></a>
+    <a class="mcard" href="wird.html" style="--c:#c9a34a"><b>الورد اليومي</b><span>دعاء أبي الدرداء · tracking calendar</span></a>
+    <a class="mcard" href="#" style="display:none" hidden><b>Alarms and phone</b><span>Prayer alarms, sync token, test a notification</span></a>
+  </div>
+</div></section>
+<section class="view band" id="v-week"><div class="wrap">
+  <a href="#more" class="small" style="display:inline-block;margin-bottom:10px">← More</a>
+  <div class="row" style="justify-content:space-between;margin-bottom:14px"><h2>The week ahead</h2>
+    <div class="row"><button class="pri" id="icsBtn">Send to phone calendar (.ics)</button><button id="icsCopy">Copy .ics text</button></div></div>
+  <p class="small mute" id="icsNote">The calendar file puts each planned target in your phone's calendar with an alert at its start time, so your phone reminds you even with this page closed. Tasker can also react to those calendar events.</p>
+  <div class="wk" id="wkGrid"></div>
+</div></section>
+
+<style>
+.flash{min-height:220px;display:grid;place-items:center;text-align:center;padding:26px;border-radius:16px;background:var(--sf);border:1px solid var(--line);font-size:20px}
+.flash .a{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:18px}
+.decks{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.decks button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.cl{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}.cl li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+textarea{min-height:80px;resize:vertical}
+</style>
+<section class="view band" id="v-study"><div class="wrap">
+  <div class="subnav" role="tablist"><a href="#books">Library</a><a href="#study" aria-current="page">Flashcards</a></div>
+  <h2>Study decks</h2>
+  <div class="decks" id="deckBtns"></div>
+  <div class="grid2">
+    <div>
+      <div class="flash" id="flash"></div>
+      <div class="row" style="margin-top:12px;justify-content:center" id="gradeRow"></div>
+      <p class="small mute" style="text-align:center" id="deckStat"></p>
+    </div>
+    <div class="card">
+      <h3>Add a card</h3>
+      <label class="small" for="cQ">Question</label><textarea id="cQ"></textarea>
+      <label class="small" for="cA">Answer</label><div class="row" style="flex-wrap:nowrap"><textarea id="cA"></textarea><button class="hidden mic" data-mic="cA" aria-label="Dictate the answer">Speak</button></div>
+      <div class="row" style="margin-top:8px"><button class="pri" id="addCard">Add card</button></div>
+      <div id="aiBox" class="hidden" style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px">
+        <h3>Draft cards with Claude</h3>
+        <p class="small mute">Uses the quick, low-cost model tier. Check each card against current guidance before keeping it.</p>
+        <label class="small" for="aiTopic">Topic</label><input id="aiTopic" placeholder="e.g. local anaesthetic systemic toxicity">
+        <div class="row" style="margin-top:8px"><select id="aiN" style="width:auto"><option>5</option><option selected>8</option><option>12</option></select><button id="aiGo">Draft cards</button></div>
+        <div id="aiOut"></div>
+      </div>
+    </div>
+  </div>
+  <h3 style="margin-top:26px">Cards in this deck</h3><ul class="cl" id="cardList"></ul>
+</div></section>
+
+
+
+<style>
+.mt{width:100%;border-collapse:collapse;font-size:15px}.mt th,.mt td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}.mt td.n,.mt th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{display:flex;gap:24px;flex-wrap:wrap;margin:6px 0 16px}.sum b{display:block;font:800 26px "Public Sans",sans-serif;font-variant-numeric:tabular-nums}
+.over{--c:var(--warn)}
+</style>
+<section class="view band" id="v-money"><div class="wrap">
+  <a href="#more" class="small" style="display:inline-block;margin-bottom:10px">← More</a>
+  <div class="row" style="justify-content:space-between"><h2 id="mH">Family budget</h2><div class="row"><button id="mPrev" aria-label="Previous month">←</button><input type="month" id="mMonth" style="width:auto"><button id="mNext" aria-label="Next month">→</button></div></div>
+  <div class="sum" id="mSum"></div>
+  <div class="grid2">
+    <div><div id="mBars"></div><p class="small mute" id="mSample"></p></div>
+    <div class="card"><h3>Add spending</h3>
+      <label class="small" for="eAmt">Amount (£)</label><input id="eAmt" type="number" step="0.01" min="0" inputmode="decimal">
+      <label class="small" for="eCat">Category</label><select id="eCat"></select>
+      <label class="small" for="eNote">Note</label><input id="eNote">
+      <label class="small" for="eDate">Date</label><input id="eDate" type="date">
+      <div class="row" style="margin-top:8px"><button class="pri" id="eAdd">Add</button><button id="eCsv">Copy month as CSV</button></div></div>
+  </div>
+  <h3 style="margin-top:24px">This month's entries</h3>
+  <div class="scroll"><table class="mt stack" id="eTable"><thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="n">Amount</th><th></th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+.st{width:100%;border-collapse:collapse;font-size:15px}.st td,.st th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.st input,.st select{min-height:40px;padding:6px 8px}.st input[type=checkbox]{width:22px;height:22px;min-height:0}
+.daysel{display:flex;gap:3px;flex-wrap:wrap}.daysel label{font-size:13px;display:flex;align-items:center;gap:2px}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+</style>
+<section class="view band" id="v-setup"><div class="wrap">
+  <a href="#more" class="small" style="display:inline-block;margin-bottom:10px">← More</a>
+  <h2>Working week</h2><p class="small mute">Edit when your rota changes. Travel time is blocked either side of each shift. Wake and sleep left blank use the defaults below.</p>
+  <div class="scroll"><table class="st stack" id="wkTable"><thead><tr><th>Day</th><th>Working</th><th>Start</th><th>End</th><th>Label</th><th>Wake</th><th>Sleep</th></tr></thead><tbody></tbody></table></div>
+  <div class="setgrid" style="margin-top:14px" id="setGrid"></div>
+  <h2 style="margin-top:30px">Weekly targets</h2><p class="small mute">Minutes per week. "Daily" targets get one session every day; others spread across the days left in the week.</p>
+  <div class="scroll"><table class="st stack" id="tgTable"><thead><tr><th>On</th><th>Target</th><th>Area</th><th>Min / week</th><th>Session</th><th>Time</th><th>Priority</th><th>Daily</th><th></th></tr></thead><tbody></tbody></table></div>
+  <button id="tgAdd" style="margin-top:10px">Add target</button>
+  <h2 style="margin-top:30px">Fixed commitments</h2><p class="small mute">School runs, Jumu'ah, teaching, family time: anything at a set time.</p>
+  <div class="scroll"><table class="st stack" id="fxTable"><thead><tr><th>Title</th><th>Days</th><th>Start</th><th>End</th><th></th></tr></thead><tbody></tbody></table></div>
+  <button id="fxAdd" style="margin-top:10px">Add commitment</button>
+  <h2 style="margin-top:30px">Reminders</h2>
+  <div class="card" style="margin-top:8px" id="ntBox">
+    <p class="small" id="ntState">Checking how this page can remind you…</p>
+    <div class="row"><button id="ntInstall" class="hidden pri">Install as desktop app</button><button id="ntAsk" class="hidden">Allow desktop notifications</button><button id="ntTest" class="hidden">Send a test reminder</button></div>
+    <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="ntPray" style="width:22px;min-height:22px">Also remind me at each prayer time</label>
+    <h3 style="margin-top:16px">Copy to my Clauder folder</h3><p class="small mute" id="fsState">In the desktop app, every change is also saved as a file in your Clauder folder. Your phone and computer stay in step through your Claude account either way.</p><label class="small" for="syncDir">Folder</label><input id="syncDir"><div class="row" style="margin-top:8px"><button id="fsOn" class="hidden">Turn on folder copy</button><button id="fsNow" class="hidden">Save a copy now</button></div>
+    <label class="small" for="libDir" style="display:block;margin-top:10px">Library folder on this computer (desktop app only)</label><input id="libDir" placeholder="~/OneDrive/Desktop/Diary Library">
+    <p class="small mute">On your phone: use "Send to phone calendar" in the Week tab for alerts at each target, and the daily mentor push from the Claude app.</p>
+  </div>
+  <h2 style="margin-top:30px">Your data</h2>
+  <p class="small mute" id="dataNote"></p>
+  <div class="row"><button id="exJson">Copy backup (JSON)</button><button id="imJsonBtn">Restore from backup</button></div>
+  <textarea id="imJson" class="hidden" style="margin-top:8px" placeholder="Paste a backup here, then press Restore again"></textarea>
+  <p class="small mute" style="margin-top:18px">Prayer times are calculated on the device with the Muslim World League method (Fajr 18°, Isha 17°, standard Asr) and an angle-based rule for the short summer nights. Times can differ by a few minutes from your local masjid's timetable.</p>
+</div></section>
+</main>
+<div id="toast" role="status" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9"></div>
+
+<script>
+// ===== Engine: dates, prayer times (MWL), free slots, target allocation, SM-2 =====
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const hm=m=>pad(Math.floor(m/60)%24)+':'+pad(Math.round(m%60));
+const toMin=s=>{const [h,m]=s.split(':').map(Number);return h*60+(m||0)};
+const weekStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);const w=(x.getDay()+6)%7;return addDays(x,-w)}; // Monday
+
+// --- Prayer times (PrayTimes-style, MWL: Fajr 18°, Isha 17°, Asr standard, angle-based high-latitude rule)
+const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI,fixH=h=>((h%24)+24)%24;
+function julian(y,m,d){if(m<=2){y-=1;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function sun(jd){const D=jd-2451545,g=rad(357.529+0.98560028*D),q=357.529+0.98560028*D, L0=280.459+0.98564736*D;
+  const L=rad(L0+1.915*Math.sin(g)+0.020*Math.sin(2*g)),e=rad(23.439-0.00000036*D);
+  const RA=deg(Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)))/15;const decl=Math.asin(Math.sin(e)*Math.sin(L));
+  const eqt=L0/15-fixH(RA);return {decl,eqt:((eqt+12)%24+24)%24-12}}
+function prayerTimes(date,lat,lng,fajrA=18,ishaA=17){
+  const y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate();
+  // Always UK time (Europe/London), whatever time zone the computer is set to.
+  let tz=0;try{tz=+new Date(Date.UTC(y,m-1,d,12)).toLocaleString('en-GB',{timeZone:'Europe/London',hour:'2-digit',hour12:false})-12}catch(e){tz=-new Date(y,m-1,d,12).getTimezoneOffset()/60}
+  const jd=julian(y,m,d)-lng/360;const s=sun(jd+0.5);const la=rad(lat);
+  const noon=12+tz-lng/15-s.eqt;
+  const T=a=>deg(Math.acos((-Math.sin(rad(a))-Math.sin(s.decl)*Math.sin(la))/(Math.cos(s.decl)*Math.cos(la))))/15;
+  const asrAng=-deg(Math.atan(1/(1+Math.tan(Math.abs(la-s.decl)))));
+  const sunrise=noon-T(0.833),sunset=noon+T(0.833),night=24-(sunset-sunrise);
+  let fajr=noon-T(fajrA),isha=noon+T(ishaA);const fp=fajrA/60*night,ip=ishaA/60*night;
+  if(isNaN(fajr)||sunrise-fajr>fp)fajr=sunrise-fp;
+  if(isNaN(isha)||isha-sunset>ip)isha=sunset+ip;
+  const out={Fajr:fajr,Sunrise:sunrise,Dhuhr:noon+1/60,Asr:noon+T(asrAng),Maghrib:sunset,Isha:isha};
+  for(const k in out)out[k]=Math.round(out[k]*60); // minutes from midnight
+  return out}
+
+// --- Blocks for a day: sleep, work (+travel), prayer, fixed
+function dayBlocks(date,S){
+  const b=[],dow=date.getDay(),st=S.settings;
+  const wd=st.week[dow]||{},wake=toMin(wd.wake||st.wake),sleep=toMin(wd.sleep||st.sleep);
+  b.push({s:0,e:wake,kind:'sleep',title:'Sleep'});
+  b.push({s:sleep,e:1440,kind:'sleep',title:'Sleep'});
+  const w=st.week[dow];
+  if(w&&w.on){const s=toMin(w.start),e=w.end==='00:00'?1440:toMin(w.end),t=+st.travel||0;
+    b.push({s:Math.max(0,s-t),e:Math.min(1440,e+t),kind:'work',title:w.label||'Hospital',core:[s,e]})}
+  const p=prayerTimes(date,+st.lat,+st.lng),buf=+st.prayerBuf||0;
+  for(const k of ['Fajr','Dhuhr','Asr','Maghrib','Isha']){const t=p[k];
+    b.push({s:Math.max(0,t-buf),e:Math.min(1440,t+buf),kind:'prayer',title:k,at:t})}
+  for(const f of S.fixed||[]){if(f.days.includes(dow))b.push({s:toMin(f.start),e:toMin(f.end),kind:'fixed',title:f.title,id:f.id})}
+  return {blocks:b,prayers:p}}
+function freeWindows(blocks,min=15){
+  const bl=blocks.map(x=>[x.s,x.e]).sort((a,b)=>a[0]-b[0]);const m=[];
+  for(const r of bl){if(m.length&&r[0]<=m[m.length-1][1])m[m.length-1][1]=Math.max(m[m.length-1][1],r[1]);else m.push([...r])}
+  const f=[];let c=0;for(const r of m){if(r[0]-c>=min)f.push([c,r[0]]);c=Math.max(c,r[1])}
+  if(1440-c>=min)f.push([c,1440]);return f}
+
+// --- Target allocation for one day
+// remainingFor(target) = weekly quota minus minutes done this week minus minutes planned on earlier days this week
+function planDay(date,S,doneByTarget){
+  const {blocks,prayers}=dayBlocks(date,S);const free=freeWindows(blocks);
+  const ws=weekStart(date),daysLeft=7-Math.round((date-ws)/864e5);
+  const items=[];let count=0;const w0=S.settings.week[date.getDay()],workDay=!!(w0&&w0.on);const cap=workDay?(+S.settings.capWork||4):(+S.settings.cap||8);
+  const targets=[...S.targets].filter(t=>t.on!==false).sort((a,b)=>(a.pri||3)-(b.pri||3));
+  const prefOk=(t,s)=>t.pref==='am'?s<12*60:t.pref==='pm'?s>=12*60:true;
+  for(const t of targets){
+    const dowOk=!t.days||t.days.includes(date.getDay());if(!dowOk)continue;
+    const remaining=Math.max(0,t.quota-(doneByTarget[t.id]||0));if(!remaining)continue;
+    const offDays=Math.max(1,daysLeft);
+    let want=t.daily?Math.min(t.session,remaining):Math.ceil(remaining/offDays/t.session)*t.session;
+    want=Math.min(want,remaining,t.session*(workDay?1:2));
+    while(want>0&&count<cap){const len=Math.min(t.session,want);
+      let placed=false;
+      for(const pass of [0,1])for(const w of free){if(placed)break;
+        if(w[1]-w[0]>=len&&(pass||prefOk(t,w[0]))){items.push({s:w[0],e:w[0]+len,kind:'target',title:t.title,tid:t.id,dom:t.dom});w[0]+=len+5;placed=true}}
+      if(!placed)break;want-=len;count++}}
+  const key=b=>b.kind==='sleep'&&b.s===0?b.e:b.kind==='prayer'?b.at:b.kind==='work'?b.core[0]:b.s;
+  const all=[...blocks.filter(b=>!(b.kind==='sleep'&&b.e-b.s<1)),...items].sort((a,b)=>key(a)-key(b));
+  return {all,items,prayers,free}}
+
+// Week plan: walk Mon..Sun, carrying planned minutes forward so quotas spread
+function planWeek(anyDate,S,doneMap){ // doneMap: {ymd:{tid:min}}
+  const ws=weekStart(anyDate),days=[],acc={};
+  const today=ymd(new Date());
+  for(let i=0;i<7;i++){const d=addDays(ws,i),k=ymd(d);
+    const base={...acc};
+    const p=planDay(d,S,base);
+    // a past or current day counts what was actually done; a future day counts what is planned
+    const done=doneMap[k]||{};
+    if(k<today){for(const t in done)acc[t]=(acc[t]||0)+done[t]}
+    else{for(const it of p.items)acc[it.tid]=(acc[it.tid]||0)+(it.e-it.s);
+      if(k===today)for(const t in done){const pl=p.items.filter(x=>x.tid===t).reduce((a,x)=>a+x.e-x.s,0);if(done[t]>pl)acc[t]+=done[t]-pl}}
+    days.push({date:d,key:k,...p})}
+  return days}
+
+// --- SM-2 (CB brief v2 parameters: got=interval×ease, partial=unchanged, missed=reset 1d & ease−0.2, min 1.3, max 60d)
+function sm2(card,grade,maxI=60){const c={...card};c.ease=c.ease||2.5;c.int=c.int||0;
+  if(grade==='got'){c.int=c.int?Math.min(maxI,Math.round(c.int*c.ease)):1;c.reps=(c.reps||0)+1}
+  else if(grade==='part'){c.int=Math.max(1,c.int||1)}
+  else{c.int=1;c.ease=Math.max(1.3,+(c.ease-0.2).toFixed(2));c.lapses=(c.lapses||0)+1}
+  c.due=ymd(addDays(new Date(),c.int));return c}
+
+
+
+</script>
+<script>
+{
+const LS='cbplanner:v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOMS={health:['Health & fitness','#d6455d'],quran:['Quran','#0f8a6d'],clinical:['Anaesthesia & ICU','#2563eb'],portfolio:['Portfolio Pathway','#7c5cbf'],family:['Family','#d97706'],money:['Finance','#64748b'],reading:['Reading','#0891b2'],people:['Family & friends','#be185d'],study:['Study books','#0d9488']};
+const todayK=()=>ymd(new Date());
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const ar=s=>/[؀-ۿ]/.test(s);
+const gbp=n=>'£'+(+n||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function defaults(){const t=todayK();return{v:1,touched:false,budgetSample:true,
+  settings:{wake:'06:30',sleep:'23:00',travel:30,prayerBuf:15,cap:8,capWork:4,lat:51.5074,lng:-0.1278,
+    week:{0:{on:false,start:'08:00',end:'18:00',label:'Hospital'},1:{on:false,start:'08:00',end:'18:00',label:'Hospital'},2:{on:true,start:'08:00',end:'18:00',label:'Hospital'},3:{on:true,start:'18:00',end:'00:00',label:'Hospital (evening)'},4:{on:true,start:'08:00',end:'18:00',label:'Hospital'},5:{on:true,start:'08:00',end:'18:00',label:'Hospital'},6:{on:false,start:'08:00',end:'18:00',label:'Hospital'}}},
+  targets:[
+    {id:'qr',title:'Quran reading',dom:'quran',quota:140,session:20,pref:'am',pri:1,daily:true,on:true},
+    {id:'ex',title:'Exercise',dom:'health',quota:150,session:30,pref:'am',pri:2,on:true},
+    {id:'an',title:'Anaesthesia revision',dom:'clinical',quota:180,session:30,pref:'any',pri:2,deck:'anaes',on:true},
+    {id:'icu',title:'ICU revision',dom:'clinical',quota:90,session:30,pref:'pm',pri:3,deck:'icu',on:true},
+    {id:'pp',title:'Portfolio Pathway evidence',dom:'portfolio',quota:120,session:60,pref:'any',pri:2,on:true},
+    {id:'fin',title:'Family finance review',dom:'money',quota:30,session:30,pref:'pm',pri:4,on:true},
+    {id:'rd',title:'Reading',dom:'reading',quota:60,session:20,pref:'pm',pri:4,on:true}],
+  fixed:[],
+  quran:{cur:1,days:30,start:t,log:{}},
+  budgets:[['Mortgage or rent',1200],['Groceries',600],['Utilities',250],['Transport',200],['Children',300],['Sadaqah and charity',150],['Savings',500],['Other',200]].map(([n,a])=>({id:uid(),name:n,amt:a})),
+  decks:{
+    anaes:{name:'Anaesthesia',cards:[
+      {id:uid(),q:'Maximum dose of plain bupivacaine?',a:'2 mg/kg (commonly capped at 150 mg as a single dose).'},
+      {id:uid(),q:'Initial dantrolene dose in malignant hyperthermia?',a:'2.5 mg/kg IV, then 1 mg/kg boluses as needed, up to 10 mg/kg.'},
+      {id:uid(),q:'Lipid emulsion regimen for local anaesthetic systemic toxicity?',a:'20% lipid emulsion 1.5 mL/kg over 1 min, then infusion 15 mL/kg/h (Association of Anaesthetists).'},
+      {id:uid(),q:'Sugammadex dose for immediate reversal after rocuronium 1.2 mg/kg?',a:'16 mg/kg IV.'}]},
+    icu:{name:'ICU',cards:[
+      {id:uid(),q:'Lung-protective tidal volume in ARDS?',a:'6 mL/kg predicted body weight, plateau pressure ≤30 cmH2O.'},
+      {id:uid(),q:'qSOFA criteria?',a:'Respiratory rate ≥22, altered mentation, systolic BP ≤100 mmHg.'}]},
+    quranAr:{name:'Quran Arabic',cards:[
+      {id:uid(),q:'ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',a:'The Most Gracious, the Most Merciful. Root ر ح م (mercy).'}]}},
+  logs:{},fin:{},
+  qr:{page:1,mode:'learn',lang:'ar',blur:true,taf:true,daily:10},qa:{},books:[],bp:{},cd:[],jr:{},notif:{pray:false},libDir:'',syncDir:'~/OneDrive/Desktop/Clauder/01 Diary App/_SYNC'}}
+
+let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!S||S.v!==1)S=defaults();if(S.settings.capWork===undefined)S.settings.capWork=4;
+{const D=defaults();for(const k of ['qr','qa','books','bp','cd','jr','notif','libDir','syncDir'])if(S[k]===undefined)S[k]=D[k]}
+let viewDate=new Date();viewDate.setHours(0,0,0,0);
+let deckId='anaes',reveal=false,mKey=todayK().slice(0,7);
+
+// ---------- storage: browser copy always, Claude account (db) when available ----------
+let db=null,dbReady=false,dbEmpty=false,writing=false,again=false,tmr=null;const dirty=new Set();
+const setSave=t=>{$('saveSt').textContent=t;$('dataNote').textContent=t+'. A backup copy is always kept in this browser too.'};
+function docs(){const o={core:{v:1,touched:S.touched,budgetSample:S.budgetSample,settings:S.settings,targets:S.targets,fixed:S.fixed,quran:S.quran,budgets:S.budgets,qr:S.qr,books:S.books,cd:S.cd,notif:S.notif,libDir:S.libDir,syncDir:S.syncDir}};
+  for(const k in S.qa)o['qa_'+k]=S.qa[k];for(const k in S.jr)o['jr_'+k]=S.jr[k];for(const k in S.bp)o['bp_'+k]={p:S.bp[k]};
+  for(const k in S.decks)o['deck_'+k]=S.decks[k];for(const k in S.logs)o['log_'+k]=S.logs[k];for(const k in S.fin)o['fin_'+k]={items:S.fin[k]};return o}
+function save(keys){S.touched=true;keys.forEach(k=>dirty.add(k));try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  clearTimeout(tmr);tmr=setTimeout(()=>{flush();mirror()},900)}
+async function flush(){if(!db||!dbReady)return;if(writing){again=true;return}writing=true;
+  const all=docs();const ks=dbEmpty?Object.keys(all):[...dirty];dirty.clear();dbEmpty=false;
+  try{for(const k of ks)if(all[k])await db.doc('cb/'+k).set(JSON.parse(JSON.stringify(all[k])));setSave('Saved to your Claude account')}
+  catch(e){ks.forEach(k=>dirty.add(k));setSave('Not saved to your account yet, will retry')}
+  writing=false;if(again||dirty.size){again=false;setTimeout(flush,2000)}}
+function applyDocs(m){const c=m.core?JSON.parse(JSON.stringify(m.core)):null;
+  if(c){for(const k of ['touched','budgetSample','settings','targets','fixed','quran','budgets','qr','books','cd','notif','libDir','syncDir'])if(c[k]!==undefined)S[k]=c[k];if(S.settings.capWork===undefined)S.settings.capWork=4}
+  for(const id in m){const v=JSON.parse(JSON.stringify(m[id]));
+    if(id.startsWith('deck_'))S.decks[id.slice(5)]=v;else if(id.startsWith('log_'))S.logs[id.slice(4)]=v;else if(id.startsWith('fin_'))S.fin[id.slice(4)]=v.items||[];else if(id.startsWith('qa_'))S.qa[id.slice(3)]=v;else if(id.startsWith('jr_'))S.jr[id.slice(3)]=v;else if(id.startsWith('bp_'))S.bp[id.slice(3)]=v.p||[]}
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+(async()=>{const C=window.claude;if(!C||!C.use)return;
+  try{db=await C.use('db')}catch(e){db=null}
+  if(!db){setSave('Saved in this browser only');return}
+  const t=setTimeout(()=>setSave('Account sync slow, saved in this browser'),10000);
+  try{const qs=await db.collection('cb').get();clearTimeout(t);
+    if(!qs.docs.length){if(qs.metadata&&qs.metadata.fromCache){setSave('Offline, saved in this browser');return}
+      dbEmpty=true;dbReady=true;if(S.touched)flush();else setSave('Account ready: saves from your first change');return}
+    const m={};qs.docs.forEach(x=>{m[x.id||(x.ref&&x.ref.id)]=x.data()});applyDocs(m);dbReady=true;setSave('Synced with your Claude account');renderAll()}
+  catch(e){clearTimeout(t);setSave('Account sync unavailable, saved in this browser')}})();
+
+// ---------- logs ----------
+const logOf=k=>((S.logs[k.slice(0,7)]||{})[k])||{};
+function setLog(k,key,val){const ym=k.slice(0,7);S.logs[ym]=S.logs[ym]||{};S.logs[ym][k]=S.logs[ym][k]||{};
+  if(val)S.logs[ym][k][key]=val;else delete S.logs[ym][k][key];save(['log_'+ym])}
+function doneMap(){const m={};for(const ym in S.logs)for(const d in S.logs[ym]){const o=S.logs[ym][d];m[d]={};
+  for(const key in o)if(o[key].st==='done'){const tid=key.split('@')[0];m[d][tid]=(m[d][tid]||0)+(o[key].min||0)}}return m}
+const tById=id=>S.targets.find(t=>t.id===id);
+const colorOf=b=>b.kind==='target'?(DOMS[b.dom]||DOMS.reading)[1]:null;
+
+// ---------- Day ----------
+function renderDay(){const k=ymd(viewDate),isT=k===todayK(),dm=doneMap();
+  const week=planWeek(viewDate,S,dm),day=week.find(d=>d.key===k),log=logOf(k);
+  const w=S.settings.week[viewDate.getDay()];
+  $('dTitle').textContent=isT?'Today':DAYF[viewDate.getDay()];
+  $('dSub').textContent=`${DAYF[viewDate.getDay()]} ${viewDate.getDate()} ${MON[viewDate.getMonth()]} ${viewDate.getFullYear()} · `+(w&&w.on?`${w.label||'Hospital'} ${w.start}–${w.end}`:'Day off');
+  const p=day.prayers;$('prs').innerHTML=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].map(n=>`<span>${n} <b>${hm(p[n])}</b></span>`).join('');
+  const nm=nowMin();let n=0;
+  $('dayList').innerHTML=day.all.map(b=>{
+    let t=hm(b.s),sub=hm(b.e),nmTxt=esc(b.title),meta='',acts='',cls='it k-'+b.kind,st='';
+    if(b.kind==='sleep'){if(b.s===0){t=hm(b.e);sub='';nmTxt='Wake'}else{sub='';nmTxt='Wind down and sleep'}}
+    if(b.kind==='prayer'){t=hm(b.at);sub='';meta=`Blocked ${hm(b.s)}–${hm(b.e)}`+(b.at<toMin(S.settings.wake)?` · before your ${S.settings.wake} wake time`:'')}
+    if(b.kind==='work'){t=hm(b.core[0]);sub=b.core[1]===1440?'00:00':hm(b.core[1]);meta=b.s<b.core[0]?`Including ${S.settings.travel} min travel each way`:''}
+    if(b.kind==='target'){const key=b.tid+'@'+b.s,L=log[key],tg=tById(b.tid)||{};st=L?L.st:'';
+      meta=`${(DOMS[b.dom]||['Other'])[0]} · ${b.e-b.s} min`;
+      cls+=st?' '+st:'';
+      acts=st?`<button data-undo="${esc(key)}">Undo</button>`:
+        (tg.deck?`<button data-go="study" data-deck="${esc(tg.deck)}">Study</button>`:'')+(b.dom==='quran'?`<button data-go="quran">Log pages</button>`:'')+
+        `<button class="pri" data-done="${esc(key)}" data-min="${b.e-b.s}" aria-label="Mark ${esc(b.title)} done">Done</button><button data-skip="${esc(key)}" aria-label="Skip ${esc(b.title)}">Skip</button>`}
+    if(isT&&nm>=b.s&&nm<b.e&&b.kind!=='sleep')cls+=' now';
+    const c=colorOf(b);n++;
+    return `<li class="${cls}"${c?` style="--c:${c}"`:''}><div class="t">${t}${sub?`<small>to ${sub}</small>`:''}</div><div class="bar"></div><div><div class="nm">${nmTxt}</div>${meta?`<div class="meta">${esc(meta)}</div>`:''}</div><div class="acts">${acts}</div></li>`}).join('');
+  const nT=day.items.length,nD=day.items.filter(b=>(log[b.tid+'@'+b.s]||{}).st==='done').length;
+  $('listNote').textContent=nT?`${nD} of ${nT} targets done`:'';
+  $('listH').textContent=isT?"Today's sheet":'Day sheet';
+  // week meters
+  const ws=weekStart(viewDate),wk={};for(let i=0;i<7;i++){const d=dm[ymd(addDays(ws,i))]||{};for(const t in d)wk[t]=(wk[t]||0)+d[t]}
+  $('wkMeters').innerHTML=S.targets.filter(t=>t.on!==false).map(t=>{const d=wk[t.id]||0,pc=Math.min(100,Math.round(d/t.quota*100));
+    return `<div class="meter" style="--c:${(DOMS[t.dom]||DOMS.reading)[1]}"><div class="hd"><span>${esc(t.title)}</span><span>${d} of ${t.quota} min</span></div><div class="track"><div class="fill" style="width:${pc}%"></div></div></div>`}).join('')||'<div class="empty">Add targets in Setup.</div>';
+  const due=Object.values(S.decks).reduce((a,dk)=>a+dk.cards.filter(c=>!c.due||c.due<=todayK()).length,0);
+  const q=quranCalc();$('dueLine').textContent=`${due} flashcard${due===1?'':'s'} due · Quran: ${q.ppd} page${q.ppd===1?'':'s'} a day to finish in ${q.left} day${q.left===1?'':'s'}`;
+  renderSide();renderNext()}
+function renderNext(){const k=todayK(),d=new Date();d.setHours(0,0,0,0);const day=planWeek(d,S,doneMap()).find(x=>x.key===k),log=logOf(k),nm=nowMin();
+  const cand=day.all.filter(b=>b.kind!=='sleep'&&b.e>nm&&!(b.kind==='target'&&log[b.tid+'@'+b.s]));const b=cand[0];
+  if(!b){$('nLbl').textContent='Rest of today';$('nWhat').textContent='Nothing left to schedule';$('nWhen').textContent=`Sleep from ${S.settings.sleep}`;return}
+  const s=b.kind==='prayer'?b.at:b.kind==='work'?b.core[0]:b.s,e=b.kind==='work'?b.core[1]:b.e;
+  $('nLbl').textContent=nm>=b.s?'Now':'Next up';$('nWhat').textContent=b.title;
+  $('nWhen').textContent=b.kind==='prayer'?`${hm(s)}${nm<s?` · in ${fmtD(s-nm)}`:''}`:`${hm(s)}–${hm(e)}${nm<s?` · in ${fmtD(s-nm)}`:` · ${fmtD(e-nm)} left`}`}
+const fmtD=m=>m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`;
+document.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const k=ymd(viewDate);
+  if(x.dataset.done){setLog(k,x.dataset.done,{st:'done',min:+x.dataset.min,at:Date.now()});toast('Done. Nice work.');renderDay()}
+  else if(x.dataset.skip){setLog(k,x.dataset.skip,{st:'skip',min:0,at:Date.now()});toast('Skipped. The minutes move to later in the week.');renderDay()}
+  else if(x.dataset.undo){setLog(k,x.dataset.undo,null);renderDay()}
+  else if(x.dataset.go){if(x.dataset.deck&&S.decks[x.dataset.deck])deckId=x.dataset.deck;location.hash=x.dataset.go}});
+$('prevD').onclick=()=>{viewDate=addDays(viewDate,-1);renderDay()};$('nextD').onclick=()=>{viewDate=addDays(viewDate,1);renderDay()};
+$('todayD').onclick=()=>{viewDate=new Date();viewDate.setHours(0,0,0,0);renderDay()};
+
+// ---------- Week + calendar export ----------
+function renderWeek(){const t=todayK(),wk=planWeek(viewDate,S,doneMap());
+  $('wkGrid').innerHTML=wk.map(d=>{const lines=d.all.filter(b=>b.kind!=='sleep'&&b.kind!=='prayer').map(b=>{
+      const c=colorOf(b)||(b.kind==='work'?'var(--slate)':'#c2410c'),s=b.kind==='work'?b.core[0]:b.s;
+      return `<div class="ln"><i style="--c:${c}"></i><b>${hm(s)}</b><span>${esc(b.title)}</span></div>`}).join('');
+    const p=d.prayers;
+    return `<div class="wd${d.key===t?' today':''}"><h3>${DAYN[d.date.getDay()]} ${d.date.getDate()}</h3>${lines||'<div class="mute">Free</div>'}<div class="mute" style="margin-top:6px">Fajr ${hm(p.Fajr)} · Maghrib ${hm(p.Maghrib)}</div></div>`}).join('')}
+function ics(){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CB Day Sheet//EN','CALSCALE:GREGORIAN'],dm=doneMap(),st=new Date();st.setHours(0,0,0,0);
+  const seen=new Set();
+  for(let i=0;i<7;i++){const d=addDays(st,i),k=ymd(d),day=planWeek(d,S,dm).find(x=>x.key===k);
+    for(const b of day.all.filter(b=>b.kind==='target'||b.kind==='fixed')){const id=k+b.title+b.s;if(seen.has(id))continue;seen.add(id);
+      const f=m=>k.replace(/-/g,'')+'T'+pad(Math.floor(m/60)%24)+pad(m%60)+'00';
+      L.push('BEGIN:VEVENT','UID:'+k+'-'+(b.tid||b.id||'x')+'-'+b.s+'@cb-daysheet','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
+        'DTSTART:'+f(b.s),'DTEND:'+f(Math.min(b.e,1439)),'SUMMARY:'+b.title.replace(/[,;]/g,' '),'CATEGORIES:'+(b.dom||'fixed'),
+        'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+b.title.replace(/[,;]/g,' '),'TRIGGER:-PT0M','END:VALARM','END:VEVENT')}}
+  L.push('END:VCALENDAR');return L.join('\r\n')}
+let dl=null;
+$('icsBtn').onclick=async()=>{const data=ics();if(!dl){toast('Downloads are not available here. Use Copy .ics text.');return}
+  try{await dl.save({filename:'cb-week-'+todayK()+'.ics',data});toast('Calendar file saved. Open it on your phone to import.')}catch(e){toast('Download cancelled')}};
+$('icsCopy').onclick=()=>navigator.clipboard.writeText(ics()).then(()=>toast('Copied. Paste into a file ending .ics')).catch(()=>toast('Copy was blocked'));
+
+// ---------- Study ----------
+function deck(){if(!S.decks[deckId])deckId=Object.keys(S.decks)[0];return S.decks[deckId]}
+function dueCards(){const t=todayK();return deck().cards.filter(c=>!c.due||c.due<=t)}
+function renderStudy(){const dk=deck(),due=dueCards();
+  $('deckBtns').innerHTML=Object.entries(S.decks).map(([id,d])=>{const n=d.cards.filter(c=>!c.due||c.due<=todayK()).length;
+    return `<button data-deckpick="${esc(id)}" aria-pressed="${id===deckId}">${esc(d.name)} · ${n} due</button>`}).join('')+'<button id="newDeck">New deck</button>';
+  const c=due[0];
+  if(!c){$('flash').innerHTML=`<div><b>All caught up in ${esc(dk.name)}.</b><div class="mute small" style="margin-top:6px">Add cards, or come back when more are due.</div></div>`;$('gradeRow').innerHTML=''}
+  else{$('flash').innerHTML=`<div><div class="${ar(c.q)?'ar':''}">${esc(c.q)}</div>${reveal?`<div class="a ${ar(c.a)?'ar':''}">${esc(c.a)}</div>`:''}</div>`;
+    $('gradeRow').innerHTML=reveal?`<button data-grade="miss">Missed</button><button data-grade="part">Partly</button><button class="pri" data-grade="got">Got it</button>`:`<button class="pri" id="showA">Show answer</button>`}
+  $('deckStat').textContent=`${due.length} due · ${dk.cards.length} cards in ${dk.name}`;
+  $('cardList').innerHTML=dk.cards.map(c=>`<li><div><div class="${ar(c.q)?'ar':''}">${esc(c.q)}</div><div class="mute small ${ar(c.a)?'ar':''}">${esc(c.a)}</div><div class="mute small">${c.due?'Next review '+c.due:'New'}</div></div><button data-delcard="${esc(c.id)}" aria-label="Delete card">Delete</button></li>`).join('')||'<li class="mute">No cards yet.</li>'}
+document.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;
+  if(x.dataset.deckpick){deckId=x.dataset.deckpick;reveal=false;renderStudy()}
+  else if(x.id==='showA'){reveal=true;renderStudy()}
+  else if(x.dataset.grade){const c=dueCards()[0];if(!c)return;const i=deck().cards.indexOf(c);deck().cards[i]=sm2(c,x.dataset.grade);reveal=false;save(['deck_'+deckId]);renderStudy()}
+  else if(x.dataset.delcard){const d=deck();d.cards=d.cards.filter(c=>c.id!==x.dataset.delcard);save(['deck_'+deckId]);renderStudy()}
+  else if(x.id==='newDeck'){const id='d'+uid();S.decks[id]={name:'New deck',cards:[]};deckId=id;save(['deck_'+id]);renderStudy();
+    const nm=document.createElement('input');nm.value='New deck';nm.setAttribute('aria-label','Deck name');nm.style.maxWidth='240px';$('deckBtns').append(nm);nm.focus();nm.select();
+    nm.onchange=()=>{S.decks[id].name=nm.value.trim()||'New deck';save(['deck_'+id]);renderStudy()}}});
+$('addCard').onclick=()=>{const q=$('cQ').value.trim(),a=$('cA').value.trim();if(!q||!a){toast('Write a question and an answer');return}
+  deck().cards.push({id:uid(),q,a});$('cQ').value=$('cA').value='';save(['deck_'+deckId]);renderStudy();toast('Card added')};
+let sample=null,aiDraft=[];
+$('aiGo').onclick=async()=>{const topic=$('aiTopic').value.trim(),n=+$('aiN').value;if(!topic){toast('Enter a topic');return}
+  const dk=deck(),isAr=deckId==='quranAr'||/quran|arabic/i.test(dk.name);
+  const prompt=isAr?`Write ${n} flashcards for learning Quranic Arabic vocabulary. Topic or surah: ${topic}. Front: a word or short phrase exactly as it appears in the Uthmani Quran text, with tashkeel. Back: its English meaning in context, its three-letter root, and the surah:verse where it appears. Only include words you are certain of. Reply with JSON only: {"cards":[{"q":"...","a":"..."}]}`
+    :`Write ${n} spaced-repetition flashcards for a UK consultant anaesthetist (FCAI, EDAIC) revising ${dk.name}. Topic: ${topic}. Each question tests one fact or decision. Each answer is at most 40 words, follows current UK and European practice (Association of Anaesthetists, RCoA, FICM, NICE, ESAIC, Resuscitation Council UK) and names the source in brackets after any dose or threshold. Reply with JSON only: {"cards":[{"q":"...","a":"..."}]}`;
+  $('aiOut').innerHTML='<p class="mute">Drafting…</p>';$('aiGo').disabled=true;
+  try{const r=await sample.json(prompt,{modelTier:'quick'});aiDraft=((r&&r.cards)||[]).filter(c=>c&&c.q&&c.a).slice(0,20);
+    $('aiOut').innerHTML=aiDraft.length?`<ul class="cl">${aiDraft.map((c,i)=>`<li><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" checked data-ai="${i}" style="width:22px;min-height:22px"><span><span class="${ar(c.q)?'ar':''}">${esc(c.q)}</span><br><span class="mute small ${ar(c.a)?'ar':''}">${esc(c.a)}</span></span></label></li>`).join('')}</ul><button class="pri" id="aiKeep" style="margin-top:8px">Keep ticked cards</button>`:'<p class="mute">No cards came back. Try a narrower topic.</p>'}
+  catch(e){$('aiOut').innerHTML=`<p class="mute">${e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':e&&e.code==='not_granted'?'Claude drafting was not allowed for this page.':'Drafting failed. Try again.'}</p>`;if(e&&e.code==='not_granted')$('aiBox').classList.add('hidden')}
+  $('aiGo').disabled=false};
+document.addEventListener('click',e=>{if(e.target.id!=='aiKeep')return;const keep=[...document.querySelectorAll('[data-ai]')].filter(x=>x.checked).map(x=>aiDraft[+x.dataset.ai]);
+  keep.forEach(c=>deck().cards.push({id:uid(),q:String(c.q),a:String(c.a)}));save(['deck_'+deckId]);$('aiOut').innerHTML='';toast(`${keep.length} cards added`);renderStudy()});
+let dict=null,listening=false,micTarget='cA';
+document.addEventListener('click',e=>{const x=e.target.closest('button.mic');if(!x||!dict)return;micTarget=x.dataset.mic;if(listening){dict.stop().catch(()=>{});return}
+  dict.start().catch(er=>{if(er&&er.code==='not_granted')document.querySelectorAll('.mic').forEach(m=>m.classList.add('hidden'))})});
+
+// ---------- Quran ----------
+function quranCalc(){const q=S.quran,since=Math.max(0,Math.round((parseYmd(todayK())-parseYmd(q.start))/864e5));
+  const left=Math.max(1,q.days-since),pagesLeft=Math.max(0,604-q.cur+1),ppd=pagesLeft?Math.ceil(pagesLeft/left):0;return{since,left,pagesLeft,ppd}}
+// ---------- Money ----------
+let editB=false;
+function renderMoney(){const items=S.fin[mKey]||[],[y,m]=mKey.split('-').map(Number);$('mMonth').value=mKey;$('mH').textContent=`Family budget · ${MON[m-1]} ${y}`;
+  const spent={};items.forEach(e=>spent[e.cat]=(spent[e.cat]||0)+(+e.amt||0));
+  const tb=S.budgets.reduce((a,b)=>a+(+b.amt||0),0),ts=items.reduce((a,e)=>a+(+e.amt||0),0);
+  $('mSum').innerHTML=[['Budget',gbp(tb)],['Spent',gbp(ts)],[ts>tb?'Over by':'Left',gbp(Math.abs(tb-ts))]].map(([l,v])=>`<div><span class="small mute">${l}</span><b>${v}</b></div>`).join('');
+  $('mBars').innerHTML=S.budgets.map(b=>{const s=spent[b.id]||0,pc=b.amt?Math.min(100,Math.round(s/b.amt*100)):(s?100:0);
+    return editB?`<div class="row" style="flex-wrap:nowrap;margin:6px 0"><input data-bn="${esc(b.id)}" value="${esc(b.name)}" aria-label="Category name"><input data-ba="${esc(b.id)}" type="number" min="0" value="${+b.amt||0}" style="max-width:120px" aria-label="Monthly budget"><button data-bdel="${esc(b.id)}" aria-label="Remove category">Remove</button></div>`
+      :`<div class="meter${s>b.amt?' over':''}"><div class="hd"><span>${esc(b.name)}</span><span>${gbp(s)} of ${gbp(b.amt)}</span></div><div class="track"><div class="fill" style="width:${pc}%"></div></div></div>`}).join('')+
+    `<div class="row" style="margin-top:10px">${editB?'<button id="bAdd">Add category</button><button class="pri" id="bDone">Finish editing</button>':'<button id="bEdit">Edit categories and budgets</button>'}</div>`;
+  $('mSample').textContent=S.budgetSample?'Budget amounts are sample figures. Edit them to your own.':'';
+  $('eCat').innerHTML=S.budgets.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
+  if(!$('eDate').value)$('eDate').value=todayK();
+  const nm=id=>(S.budgets.find(b=>b.id===id)||{name:'Removed category'}).name;
+  $('eTable').tBodies[0].innerHTML=[...items].sort((a,b)=>a.d<b.d?1:-1).map(e=>`<tr><td>${esc(e.d)}</td><td>${esc(nm(e.cat))}</td><td>${esc(e.note)}</td><td class="n">${gbp(e.amt)}</td><td><button data-edel="${esc(e.id)}" aria-label="Delete entry">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" class="mute">Nothing logged this month.</td></tr>'}
+document.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;
+  if(x.id==='bEdit'){editB=true;renderMoney()}else if(x.id==='bDone'){editB=false;renderMoney()}
+  else if(x.id==='bAdd'){S.budgets.push({id:uid(),name:'New category',amt:0});save(['core']);renderMoney()}
+  else if(x.dataset.bdel){S.budgets=S.budgets.filter(b=>b.id!==x.dataset.bdel);save(['core']);renderMoney()}
+  else if(x.dataset.edel){S.fin[mKey]=(S.fin[mKey]||[]).filter(i=>i.id!==x.dataset.edel);save(['fin_'+mKey]);renderMoney()}});
+document.addEventListener('change',e=>{const x=e.target;
+  if(x.dataset.bn||x.dataset.ba){const b=S.budgets.find(b=>b.id===(x.dataset.bn||x.dataset.ba));if(!b)return;
+    if(x.dataset.bn)b.name=x.value.trim()||b.name;else b.amt=Math.max(0,+x.value||0);S.budgetSample=false;save(['core'])}});
+$('eAdd').onclick=()=>{const amt=Math.round(+$('eAmt').value*100)/100,d=$('eDate').value||todayK();if(!(amt>0)){toast('Enter an amount');return}
+  const k=d.slice(0,7);S.fin[k]=S.fin[k]||[];S.fin[k].push({id:uid(),d,cat:$('eCat').value,amt,note:$('eNote').value.trim()});
+  $('eAmt').value=$('eNote').value='';mKey=k;save(['fin_'+k]);renderMoney();toast('Added '+gbp(amt))};
+$('eCsv').onclick=()=>{const nm=id=>(S.budgets.find(b=>b.id===id)||{name:''}).name,q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const csv=['date,category,note,amount',...(S.fin[mKey]||[]).map(e=>[e.d,q(nm(e.cat)),q(e.note||''),e.amt].join(','))].join('\n');
+  navigator.clipboard.writeText(csv).then(()=>toast('Month copied as CSV')).catch(()=>toast('Copy was blocked'))};
+const shiftM=n=>{const [y,m]=mKey.split('-').map(Number),d=new Date(y,m-1+n,1);mKey=d.getFullYear()+'-'+pad(d.getMonth()+1);renderMoney()};
+$('mPrev').onclick=()=>shiftM(-1);$('mNext').onclick=()=>shiftM(1);$('mMonth').onchange=e=>{if(e.target.value){mKey=e.target.value;renderMoney()}};
+
+// ---------- Setup ----------
+const opt=(v,list)=>list.map(([k,l])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(l)}</option>`).join('');
+function renderSetup(){const W=S.settings.week;
+  $('wkTable').tBodies[0].innerHTML=[1,2,3,4,5,6,0].map(d=>{const w=W[d];return `<tr><td>${DAYF[d]}</td><td><input type="checkbox" data-w="${d}" data-f="on"${w.on?' checked':''} aria-label="${DAYF[d]} working"></td><td><input type="time" data-w="${d}" data-f="start" value="${esc(w.start)}"></td><td><input type="time" data-w="${d}" data-f="end" value="${esc(w.end)}"></td><td><input data-w="${d}" data-f="label" value="${esc(w.label||'')}"></td><td><input type="time" data-w="${d}" data-f="wake" value="${esc(w.wake||'')}" aria-label="${DAYF[d]} wake"></td><td><input type="time" data-w="${d}" data-f="sleep" value="${esc(w.sleep||'')}" aria-label="${DAYF[d]} sleep"></td></tr>`}).join('');
+  const st=S.settings,F=[['wake','Wake','time'],['sleep','Sleep','time'],['travel','Travel each way (min)','number'],['prayerBuf','Prayer buffer (min)','number'],['cap','Max targets on a day off','number'],['capWork','Max targets on a working day','number'],['lat','Latitude','number'],['lng','Longitude','number']];
+  $('setGrid').innerHTML=F.map(([k,l,t])=>`<label class="small">${l}<input type="${t}" data-s="${k}" value="${esc(st[k])}"${t==='number'?' step="any"':''}></label>`).join('');
+  $('tgTable').tBodies[0].innerHTML=S.targets.map(t=>`<tr><td><input type="checkbox" data-t="${esc(t.id)}" data-f="on"${t.on!==false?' checked':''} aria-label="Active"></td><td><input data-t="${esc(t.id)}" data-f="title" value="${esc(t.title)}" aria-label="Target name"></td><td><select data-t="${esc(t.id)}" data-f="dom">${opt(t.dom,Object.entries(DOMS).map(([k,v])=>[k,v[0]]))}</select></td><td><input type="number" min="0" data-t="${esc(t.id)}" data-f="quota" value="${t.quota}"></td><td><input type="number" min="5" step="5" data-t="${esc(t.id)}" data-f="session" value="${t.session}"></td><td><select data-t="${esc(t.id)}" data-f="pref">${opt(t.pref||'any',[['any','Any time'],['am','Morning'],['pm','Afternoon or evening']])}</select></td><td><select data-t="${esc(t.id)}" data-f="pri">${opt(t.pri||3,[[1,'1 Highest'],[2,'2'],[3,'3'],[4,'4'],[5,'5 Lowest']])}</select></td><td><input type="checkbox" data-t="${esc(t.id)}" data-f="daily"${t.daily?' checked':''} aria-label="Daily"></td><td><button data-tdel="${esc(t.id)}">Remove</button></td></tr>`).join('');
+  $('fxTable').tBodies[0].innerHTML=S.fixed.map(f=>`<tr><td><input data-x="${esc(f.id)}" data-f="title" value="${esc(f.title)}" aria-label="Commitment"></td><td><div class="daysel">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" data-x="${esc(f.id)}" data-day="${d}"${f.days.includes(d)?' checked':''} style="width:18px;min-height:18px">${DAYN[d]}</label>`).join('')}</div></td><td><input type="time" data-x="${esc(f.id)}" data-f="start" value="${esc(f.start)}"></td><td><input type="time" data-x="${esc(f.id)}" data-f="end" value="${esc(f.end)}"></td><td><button data-xdel="${esc(f.id)}">Remove</button></td></tr>`).join('')||'<tr><td colspan="5" class="mute">None yet.</td></tr>'}
+document.addEventListener('change',e=>{const x=e.target,v=x.type==='checkbox'?x.checked:x.value;let hit=true;
+  if(x.dataset.w!==undefined)S.settings.week[x.dataset.w][x.dataset.f]=v;
+  else if(x.dataset.s)S.settings[x.dataset.s]=x.type==='number'?+v:v;
+  else if(x.dataset.t){const t=tById(x.dataset.t);if(t)t[x.dataset.f]=['quota','session','pri'].includes(x.dataset.f)?Math.max(x.dataset.f==='session'?5:0,+v||0):v}
+  else if(x.dataset.x){const f=S.fixed.find(f=>f.id===x.dataset.x);if(!f)return;if(x.dataset.day!==undefined){const d=+x.dataset.day;f.days=v?[...new Set([...f.days,d])]:f.days.filter(z=>z!==d)}else f[x.dataset.f]=v}
+  else hit=false;
+  if(hit){save(['core']);renderDay();renderWeek()}});
+document.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;
+  if(x.id==='tgAdd'){S.targets.push({id:'t'+uid(),title:'New target',dom:'health',quota:60,session:30,pref:'any',pri:3,on:true});save(['core']);renderSetup()}
+  else if(x.dataset.tdel){S.targets=S.targets.filter(t=>t.id!==x.dataset.tdel);save(['core']);renderSetup();renderDay()}
+  else if(x.id==='fxAdd'){S.fixed.push({id:'f'+uid(),title:'New commitment',days:[1],start:'17:00',end:'18:00'});save(['core']);renderSetup();renderDay()}
+  else if(x.dataset.xdel){S.fixed=S.fixed.filter(f=>f.id!==x.dataset.xdel);save(['core']);renderSetup();renderDay()}});
+$('exJson').onclick=()=>navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('Backup copied')).catch(()=>toast('Copy was blocked'));
+$('imJsonBtn').onclick=()=>{const ta=$('imJson');if(ta.classList.contains('hidden')){ta.classList.remove('hidden');ta.focus();return}
+  try{const o=JSON.parse(ta.value);if(o.v!==1||!o.settings)throw 0;S=o;S.touched=true;Object.keys(docs()).forEach(k=>dirty.add(k));save([]);ta.value='';ta.classList.add('hidden');renderAll();toast('Backup restored')}catch(e){toast('That does not look like a CB Day Sheet backup')}};
+
+// ---------- shell ----------
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2600)}
+const VIEWS=['today','mentor','quran','books','study','week','money','setup','more'];const NAVOF={today:'today',quran:'quran',books:'learn',study:'learn',mentor:'mentor',week:'more',money:'more',setup:'more',more:'more'};
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'today';
+  VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n===v));document.body.classList.toggle('qmode',v==='quran');
+  document.querySelectorAll('.appnav a[data-nav]').forEach(a=>{if(a.dataset.nav===NAVOF[v])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});document.body.classList.toggle('tview',v==='today');window.scrollTo(0,0);
+  ({today:renderDay,mentor:renderMentor,quran:renderQuran,books:renderBooks,week:renderWeek,study:renderStudy,money:renderMoney,setup:renderSetup,more:()=>{}})[v]()}
+function renderAll(){syncBookTargets();renderDay();renderWeek();renderStudy();renderMoney();renderSetup();route()}
+window.addEventListener('hashchange',route);
+(async()=>{const C=window.claude;if(!C||!C.use)return;
+  C.use('sample').then(s=>{if(s){sample=s;$('aiBox').classList.remove('hidden');onSample()}}).catch(()=>{});
+  C.use('downloads').then(d=>{dl=d}).catch(()=>{});
+  C.use('dictation').then(d=>{if(!d)return;dict=d;document.querySelectorAll('.mic').forEach(m=>m.classList.remove('hidden'));
+    d.onFinal(({text})=>{const a=$(micTarget);if(a)a.value=(a.value?a.value+' ':'')+text});
+    d.onState(({state})=>{listening=state==='listening';document.querySelectorAll('.mic').forEach(m=>m.textContent=listening&&m.dataset.mic===micTarget?'Stop':'Speak')})}).catch(()=>{});
+  C.use('desktop').then(initDesktop).catch(()=>initDesktop(null))})();
+
+// ================= Side panel: streaks + countdowns + mentor line =================
+function dayDoneCount(k){const L=logOf(k);return Object.values(L).filter(x=>x.st==='done').length}
+function streak(fn){let n=0,d=new Date();d.setHours(0,0,0,0);if(!fn(ymd(d)))d=addDays(d,-1);while(fn(ymd(d))&&n<999){n++;d=addDays(d,-1)}return n}
+function versesOn(k){let n=0;for(const s in S.qa){const v=(S.qa[s]||{}).v||{};for(const a in v)if(v[a].at&&ymd(new Date(v[a].at))===k)n++}return n}
+function renderSide(){
+  const st=[[streak(k=>dayDoneCount(k)>0),'day streak'],[streak(k=>versesOn(k)>0),'Quran streak'],[learnedCount(),'verses learned']];
+  $('streaks').innerHTML=st.map(([v,l])=>`<div><b>${v}</b><span class="small mute">${l}</span></div>`).join('');
+  const t=parseYmd(todayK());
+  $('cdList').innerHTML=[...S.cd].sort((a,b)=>a.d<b.d?-1:1).map(c=>{const n=Math.round((parseYmd(c.d)-t)/864e5);
+    return `<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><span>${esc(c.t)}<br><span class="small mute">${esc(c.d)}</span></span><span class="row"><b style="font-size:20px;font-variant-numeric:tabular-nums">${n}</b><span class="small mute">day${Math.abs(n)===1?'':'s'}</span><button data-cddel="${esc(c.id)}" aria-label="Remove deadline">✕</button></span></div>`}).join('')||'<p class="small mute">No deadlines yet.</p>';
+  const br=(S.jr[todayK().slice(0,7)]||{})['brief_'+todayK()];
+  $('mLine').textContent=br?br.line:(sample?'Open the Mentor tab for today\'s brief.':'Your mentor\'s note for today appears here.');
+}
+$('cdAdd').onclick=()=>{const t=$('cdT').value.trim(),d=$('cdD').value;if(!t||!d){toast('Add a title and a date');return}S.cd.push({id:uid(),t,d});$('cdT').value='';save(['core']);renderSide()};
+document.addEventListener('click',e=>{const x=e.target.closest('[data-cddel]');if(!x)return;S.cd=S.cd.filter(c=>c.id!==x.dataset.cddel);save(['core']);renderSide()});
+
+// ================= Mentor =================
+const ymK=()=>todayK().slice(0,7);
+function jrOf(ym){S.jr[ym]=S.jr[ym]||{};return S.jr[ym]}
+function context(){const k=todayK(),d=new Date();d.setHours(0,0,0,0);const week=planWeek(d,S,doneMap()),day=week.find(x=>x.key===k),log=logOf(k);
+  const plan=day.all.filter(b=>b.kind!=='sleep').map(b=>`${hm(b.kind==='prayer'?b.at:b.kind==='work'?b.core[0]:b.s)} ${b.title}${b.kind==='target'?' ('+((log[b.tid+'@'+b.s]||{}).st||'planned')+')':''}`).join('; ');
+  const ws=weekStart(d),dm=doneMap(),wk={};for(let i=0;i<7;i++){const x=dm[ymd(addDays(ws,i))]||{};for(const t in x)wk[t]=(wk[t]||0)+x[t]}
+  const tg=S.targets.filter(t=>t.on!==false).map(t=>`${t.title}: ${wk[t.id]||0}/${t.quota} min`).join('; ');
+  const cd=S.cd.map(c=>`${c.t} on ${c.d}`).join('; ')||'none';
+  const recent=Object.entries(jrOf(ymK())).filter(([k])=>k.startsWith('rev_')).slice(-3).map(([k,v])=>`${k.slice(4)}: well=${v.well}; blocked=${v.block}; tomorrow=${v.tom}`).join(' | ')||'none';
+  return `Today ${DAYF[d.getDay()]} ${k}. Plan: ${plan}. Weekly targets so far: ${tg}. Streaks: ${streak(x=>dayDoneCount(x)>0)} days active, ${learnedCount()} Quran verses learned. Deadlines: ${cd}. Recent evening reviews: ${recent}.`}
+const PERSONA=`You are the personal mentor inside the user's day planner. The user is a consultant anaesthetist in the UK, a practising Muslim, working towards specialist registration, building a Quran-learning habit, exercise and family finances. Be warm, direct and honest like a good senior colleague and friend: notice real progress, name slippage plainly without guilt-tripping, and always end with one concrete next action. Encourage real human connection (calling family, the masjid, colleagues, friends) as part of a good life; you are a support, not a replacement for people. Do not give medical, legal or fatwa rulings. British English, short paragraphs, no lists longer than three items.`;
+async function writeBrief(){if(!sample){toast('Mentor needs Claude access on this page');return}
+  $('brGo').disabled=true;$('brBody').innerHTML='<p class="mute">Your mentor is reading your day…</p>';
+  try{const r=await sample.json(`${PERSONA}\n\nData: ${context()}\n\nWrite this morning's brief. Reply as JSON only: {"line":"one sentence, under 22 words, for the top of the planner","focus":"the single most important thing today and why, 2 sentences","plan":"how to fit the day together around work and prayers, 2-3 sentences","nudge":"one honest nudge about something slipping or a person to contact, 1-2 sentences"}`,{modelTier:'default'});
+    if(!r||!r.line)throw 0;jrOf(ymK())['brief_'+todayK()]={...r,at:Date.now()};save(['jr_'+ymK()]);renderMentor();renderSide();notify(r.line)}
+  catch(e){$('brBody').innerHTML=`<p class="mute">${e&&e.code==='rate_limited'?'Busy just now. Try again in a minute.':'The brief could not be written. Try again.'}</p>`}
+  $('brGo').disabled=false}
+let chatLog=[];
+function renderChat(){$('chat').innerHTML=chatLog.map(m=>`<div class="msg ${m.role==='user'?'me':'m'}">${esc(m.content)}</div>`).join('')||'<p class="small mute">Say how today is going, or ask for help planning.</p>';$('chat').scrollTop=1e6}
+async function sendChat(){const t=$('chatIn').value.trim();if(!t||!sample)return;$('chatIn').value='';chatLog.push({role:'user',content:t});chatLog.push({role:'assistant',content:'…'});renderChat();
+  const msgs=[{role:'user',content:`${PERSONA}\n\nCurrent data: ${context()}\n\nReply conversationally to the user's messages that follow.`},{role:'assistant',content:'Understood. I am ready.'},...chatLog.slice(0,-1).slice(-12)];
+  try{const r=await sample(msgs,{modelTier:'default',cache:false,onText:({text})=>{chatLog[chatLog.length-1].content=text;renderChat()}});chatLog[chatLog.length-1].content=r.text}
+  catch(e){chatLog[chatLog.length-1].content=e&&e.code==='rate_limited'?'Busy just now. Try again in a minute.':'That did not go through. Try again.'}
+  renderChat()}
+function renderMentor(){const b=jrOf(ymK())['brief_'+todayK()];
+  $('brH').textContent='Brief for '+DAYF[new Date().getDay()];
+  if(b)$('brBody').innerHTML=[['Focus',b.focus],['Plan',b.plan],['Nudge',b.nudge]].map(([l,v])=>`<p><b>${l}.</b> ${esc(v)}</p>`).join('');
+  $('brGo').textContent=b?'Rewrite':'Write today\'s brief';
+  const J=jrOf(ymK()),r=J['rev_'+todayK()];if(r){$('jWell').value=r.well||'';$('jBlock').value=r.block||'';$('jTom').value=r.tom||'';$('jReply').innerHTML=r.reply?`<div class="jr">${esc(r.reply)}</div>`:''}
+  const revs=[];for(const ym of Object.keys(S.jr).sort().reverse())for(const [k,v] of Object.entries(S.jr[ym]).filter(([k])=>k.startsWith('rev_')).sort().reverse())revs.push([k.slice(4),v]);
+  $('jList').innerHTML=revs.slice(0,8).map(([d,v])=>`<div class="jr"><b>${esc(d)}</b><br><span class="small">${esc(v.well)}${v.tom?' · Next: '+esc(v.tom):''}</span></div>`).join('')||'<p class="small mute">No reviews yet.</p>';
+  renderChat()}
+$('brGo').onclick=writeBrief;$('chatGo').onclick=sendChat;$('chatIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}};
+$('jSave').onclick=()=>{const J=jrOf(ymK());J['rev_'+todayK()]={...(J['rev_'+todayK()]||{}),well:$('jWell').value.trim(),block:$('jBlock').value.trim(),tom:$('jTom').value.trim(),at:Date.now()};save(['jr_'+ymK()]);renderMentor();toast('Review saved')};
+$('jAsk').onclick=async()=>{if(!sample)return;$('jSave').click();const r=jrOf(ymK())['rev_'+todayK()];$('jReply').innerHTML='<p class="mute">Reading your review…</p>';
+  try{const a=await sample(`${PERSONA}\n\nData: ${context()}\n\nThe user's evening review. Went well: ${r.well}. Got in the way: ${r.block}. Tomorrow: ${r.tom}.\nRespond in under 90 words: acknowledge, one honest observation, and a concrete adjustment for tomorrow.`,{modelTier:'default'});r.reply=a.text;save(['jr_'+ymK()]);renderMentor()}
+  catch(e){$('jReply').innerHTML='<p class="mute">No reply just now. Your review is saved.</p>'}};
+function onSample(){$('mentorNote').textContent='Answers come from Claude. It is a coach, not a doctor or scholar.';renderSide()}
+
+// ================= Quran reader =================
+let QT=null,TAF=null,qSel=null,qCur=null,qShuf=null,qLock=false;
+const AN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+async function loadQuran(){if(QT)return QT;try{const r=await fetch('data/quran_text.json');QT=await r.json();QT.idx={};QT.v.forEach((v,i)=>QT.idx[v[0]+':'+v[1]]=i);QT.pages={};QT.v.forEach((v,i)=>{(QT.pages[v[2]]=QT.pages[v[2]]||[]).push(i)})}catch(e){$('mpage').innerHTML='<p style="color:#e9cf87">The mushaf text could not load. Check your connection and reopen this tab.</p>'}return QT}
+async function loadTaf(){if(TAF)return TAF;try{TAF=await (await fetch('data/tafsir_muyassar.json')).json()}catch(e){TAF=[]}return TAF}
+const qaS=s=>(S.qa[s]=S.qa[s]||{v:{},bank:{}});
+const isDone=i=>{const v=QT.v[i];return !!((S.qa[v[0]]||{}).v||{})[v[1]]};
+function learnedCount(){let n=0;for(const s in S.qa)n+=Object.keys((S.qa[s]||{}).v||{}).length;return n}
+function frontier(){if(!QT)return 0;let i=S.qr.front||0;while(i<6236&&isDone(i))i++;if(i>0&&!isDone(i-1)){i=0;while(i<6236&&isDone(i))i++}S.qr.front=i;return i}
+async function renderQuran(){await loadQuran();if(!QT)return;const R=S.qr,p=R.page,fr=frontier();
+  ['mRead','mLearn'].forEach(id=>$(id).setAttribute('aria-pressed',(id==='mRead')===(R.mode==='read')));
+  [['lgAr','ar'],['lgEn','en'],['lgBoth','both']].forEach(([id,l])=>$(id).setAttribute('aria-pressed',R.lang===l));
+  $('tgTaf').setAttribute('aria-pressed',!!R.taf);
+  $('pgLbl').textContent='الصفحة '+AN(p);$('pgPrev').disabled=p<=1;$('pgNext').disabled=p>=604;$('qbLbl').textContent='الصفحة '+AN(p);$('qbPrev').disabled=p<=1;$('qbNext').disabled=p>=604;
+  $('msplit').className='msplit '+(p%2?'odd':'even');$('spine').setAttribute('aria-label',p%2?'Next page':'Previous page');
+  const L=learnedCount();$('qLearn').textContent=L;$('qBar').style.width=(L/6236*100).toFixed(2)+'%';
+  const td=versesOn(todayK());$('qTodayV').textContent=`Today ${td} of ${R.daily}`;
+  const page=pp=>{let html='';for(const i of QT.pages[pp]){const [s,a]=QT.v[i];
+    if(a===1){const su=QT.surahs[s-1];html+=`</div><div class="shead">${esc(su[1])}</div>${s!==1&&s!==9?'<div class="basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>':''}<div class="mtext">`}
+    const done=isDone(i),learn=R.mode==='learn',locked=learn&&!done&&i>fr,blur=false;
+    html+=`<span class="vs${blur?' blur':''}${locked?' locked':''}${learn&&i===fr?' front':''}${qSel===i?' sel':''}" data-vi="${i}" id="vs${i}" role="button" tabindex="0">${esc(QT.v[i][4])}</span><span class="vn${done?' ok':''}">${AN(a)}</span> `}
+  return ('<div class="mtext">'+html+'</div>').replace('<div class="mtext"></div>','')+'<div class="pno">'+AN(pp)+'</div>'};
+  const sp=spreadOn(),peek=!sp&&R.mode!=='learn',a=(sp||peek)?(p%2?p:p-1):p;$('msplit').classList.toggle('peek',peek);$('tgSpread').setAttribute('aria-pressed',sp);
+  $('msplit').classList.toggle('spread',sp);$('mpage2').hidden=!sp&&!peek;
+  $('mpage').innerHTML=page(a);if(a<604)$('mpage2').innerHTML=page(a+1);else $('mpage2').innerHTML='';
+  if(peek){const left=p!==a;$('mpage').classList.toggle('dim',left);$('mpage2').classList.toggle('dim',!left);requestAnimationFrame(()=>(left?$('mpage2'):$('mpage')).scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}))}
+  if(window.Android&&Android.setQuranPage)Android.setQuranPage(p);renderPagesRead(p);renderNotes(sp?[a,a+1]:[p]);
+  if(sp){$('pgLbl').textContent='الصفحتان '+AN(a)+'–'+AN(Math.min(604,a+1));$('pgNext').disabled=a+1>=604}
+  if(qSel==null)idleQA()}
+function idleQA(){const fr=frontier(),R=S.qr;$('qa').className='qa idle';
+  $('qa').innerHTML=R.mode==='learn'?`<h3>تعلم</h3><p>${fr<6236?`Your next verse is <b>${esc(QT.surahs[QT.v[fr][0]-1][2])} ${QT.v[fr][0]}:${QT.v[fr][1]}</b> on page ${QT.v[fr][2]}. Tap it to answer its question and reveal it.`:'You have learned every verse. Alhamdulillah.'}</p><p class="small mute">Each verse stays blurred until you answer. Tap a learned verse to see its question, your answer and the tafsir again.</p>`
+    :`<h3>اقرأ</h3><p>Read freely. Tap any verse for its tafsir.</p><p class="small mute">"I read this page" below logs your khatm.</p>`}
+async function pickVerse(i){const R=S.qr,fr=frontier(),done=isDone(i);
+  if(R.mode==='learn'&&!done&&i>fr){toast('Answer the earlier verses first');return}
+  qSel=i;document.querySelectorAll('.vs.sel').forEach(x=>x.classList.remove('sel'));const el=$('vs'+i);if(el)el.classList.add('sel');
+  $('qa').className='qa';const [s,a]=QT.v[i],su=QT.surahs[s-1];
+  const head=`<div class="row" style="justify-content:space-between"><h3>${esc(su[1])} · ${AN(a)}</h3><button id="qaClose" aria-label="Close">✕</button></div>`;
+  if(R.mode==='read'||done){const rec=done?qaS(s).v[a]:null;await loadTaf();
+    $('qa').innerHTML=head+(rec?storedHTML(rec):'')+(R.taf||R.mode==='read'?`<div class="taf">${esc(TAF[i]||'')}</div>`:'')+(rec?`<button id="qaFlag" class="small">Flag this question</button>`:'');return}
+  $('qa').innerHTML=head+'<p class="mute">Preparing the question…</p>';
+  const q=await questionFor(i);if(qSel!==i)return;
+  if(!q){await loadTaf();$('qa').innerHTML=head+`<p>No question is available for this verse yet. Read its tafsir, then confirm you have understood it.</p><div class="taf">${esc(TAF[i]||'')}</div><button class="pri" id="qaUnderstood">قرأت وفهمت · I have read and understood</button>`;return}
+  qCur=q;qShuf=[0,1,2,3].sort(()=>Math.random()-.5);qLock=false;renderCompass(head)}
+function qText(q,lang){const L=lang||S.qr.lang;const pick=k=>q[k]||q.ar||q.en;
+  if(L==='both'&&q.ar&&q.en)return{q:q.ar.q+'\n'+q.en.q,opts:q.ar.opts.map((o,j)=>o+' · '+q.en.opts[j]),ar:true};const x=pick(L==='en'?'en':'ar');return{q:x.q,opts:x.opts,ar:ar(x.q)}}
+function renderCompass(head){const t=qText(qCur),D=[['n','N','شمال'],['e','E','شرق'],['s','S','جنوب'],['w','W','غرب']];
+  $('qa').innerHTML=head+`<div class="qtext${t.ar?' ar':''}" style="white-space:pre-line">${esc(t.q)}</div>
+  <div class="compass"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="58" fill="none" stroke="#c9a84c" stroke-width="2"/><circle cx="100" cy="100" r="46" fill="none" stroke="#c9a84c" stroke-opacity=".4"/>${[0,45,90,135].map(r=>`<g transform="rotate(${r} 100 100)"><rect x="70" y="70" width="60" height="60" fill="none" stroke="#c9a84c" stroke-opacity=".35"/></g>`).join('')}<path d="M100 48 L108 100 L100 152 L92 100Z" fill="#c9a84c" fill-opacity=".85"/><circle cx="100" cy="100" r="5" fill="#0f2d1a" stroke="#c9a84c"/></svg>
+  ${D.map(([c,l,a],j)=>`<button class="cdir ${c}${t.ar?' ar':''}" data-dir="${j}"><b>${l} · ${a}</b>${esc(t.opts[qShuf[j]])}</button>`).join('')}</div>
+  <div class="fb" id="qfb" aria-live="polite"></div><p class="small mute" style="text-align:center">${esc(qCur.src==='mine'?'From your question bank':'Drafted by Claude from Tafsir al-Muyassar')}</p>`}
+function storedHTML(rec){const t=qText(rec.q);return `<div class="hist"><div class="qtext${t.ar?' ar':''}" style="white-space:pre-line;font-size:17px">${esc(t.q)}</div><p>✓ ${esc(t.opts[rec.q.correct])}</p></div>`}
+async function questionFor(i){const [s,a]=QT.v[i],Q=qaS(s);const bank=(Q.bank[a]||[]).filter(q=>!q.flag);if(bank.length)return bank[Math.floor(Math.random()*bank.length)];
+  if(!sample)return null;await loadTaf();
+  try{const r=await sample.json(`Write one multiple-choice comprehension question for Quran ${s}:${a} to check the reader understood its meaning.\nVerse (Uthmani): ${QT.v[i][4]}\nTafsir al-Muyassar: ${TAF[i]}\nRules: base the correct answer strictly on the tafsir given; no fiqh rulings; three plausible but clearly wrong distractors; options under 18 words. Give the same question in Arabic (fusha) and English.\nReply JSON only: {"ar":{"q":"...","opts":["...","...","...","..."]},"en":{"q":"...","opts":["...","...","...","..."]},"correct":0}`,{modelTier:'quick'});
+    if(!r||!r.ar||!r.en||r.ar.opts.length!==4||r.en.opts.length!==4||!(r.correct>=0&&r.correct<4))return null;
+    const q={ar:{q:String(r.ar.q),opts:r.ar.opts.map(String)},en:{q:String(r.en.q),opts:r.en.opts.map(String)},correct:r.correct,src:'claude'};(Q.bank[a]=Q.bank[a]||[]).push(q);save(['qa_'+s]);return q}
+  catch(e){if(e&&e.code==='not_granted')sample=null;return null}}
+function markLearned(i,q){const [s,a]=QT.v[i];qaS(s).v[a]={q,at:Date.now()};save(['qa_'+s]);
+  const k=todayK();if(versesOn(k)>=S.qr.daily){const d=new Date();d.setHours(0,0,0,0);const day=planWeek(d,S,doneMap()).find(x=>x.key===k),log=logOf(k);const it=day.items.find(b=>b.dom==='quran'&&!log[b.tid+'@'+b.s]);if(it){setLog(k,it.tid+'@'+it.s,{st:'done',min:it.e-it.s,at:Date.now()});toast('Today\'s Quran target is complete. Alhamdulillah.')}}
+  S.qr.front=i+1;qSel=null;renderQuran().then(()=>{const el=$('vs'+i);if(el){el.classList.add('glow')}pickVerse(i)})}
+document.addEventListener('click',async e=>{const v=e.target.closest('.vs');if(v){pickVerse(+v.dataset.vi);return}
+  const d=e.target.closest('.cdir');if(d&&qCur&&!qLock){const j=+d.dataset.dir,ok=qShuf[j]===qCur.correct;
+    if(ok){qLock=true;d.classList.add('right');$('qfb').className='fb ok';$('qfb').textContent='✦ صحيح · Correct ✦';const i=qSel,q=qCur;setTimeout(()=>markLearned(i,q),900)}
+    else{d.classList.remove('wrong');void d.offsetWidth;d.classList.add('wrong');$('qfb').className='fb no';$('qfb').textContent='حاول مرة أخرى · Try again'}return}
+  if(e.target.id==='qaClose'){qSel=null;document.querySelectorAll('.vs.sel').forEach(x=>x.classList.remove('sel'));idleQA()}
+  if(e.target.id==='qaUnderstood'&&qSel!=null)markLearned(qSel,{ar:{q:'قراءة وتدبر',opts:['تمت القراءة','','','']},en:{q:'Read and reflected',opts:['Done','','','']},correct:0,src:'self'});
+  if(e.target.id==='qaFlag'&&qSel!=null){const [s,a]=QT.v[qSel],Q=qaS(s),rec=Q.v[a];(Q.bank[a]||[]).forEach(q=>{if(JSON.stringify(q)===JSON.stringify(rec.q))q.flag=true});save(['qa_'+s]);toast('Flagged. A new question will be used next time.')}});
+document.addEventListener('keydown',e=>{const v=e.target.closest&&e.target.closest('.vs');if(v&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickVerse(+v.dataset.vi)}});
+const goPage=p=>{S.qr.page=Math.min(604,Math.max(1,p));qSel=null;save(['core']);renderQuran();$('mpage').scrollIntoView({block:'start'})};
+let ENG=null;async function loadEng(){if(ENG)return ENG;try{ENG=await (await fetch('data/eng.json')).json()}catch(e){ENG=[]}return ENG}
+async function renderNotes(pages){await loadEng();await loadTaf();let h='<h3>Meaning of this page</h3>';
+  for(const pp of pages){if(pp>604)continue;for(const i of QT.pages[pp]){const [s,a]=QT.v[i];
+    h+=`<div class="pn"><div class="ar">${esc(QT.v[i][4])} ﴿${AN(a)}﴾</div><div class="lab">English · Pickthall · ${s}:${a}</div><div class="en">${esc(ENG[i]||'')}</div>${S.qr.taf!==false?`<div class="tf"><span class="lab">تفسير الميسر</span><br>${esc(TAF[i]||'')}</div>`:''}</div>`}}
+  $('pageNotes').innerHTML=h}
+$('mpage2').addEventListener('click',e=>{if($('msplit').classList.contains('peek')&&!e.target.closest('.vs')&&S.qr.page%2)$('pgNext').click()});
+$('mpage').addEventListener('click',e=>{if($('msplit').classList.contains('peek')&&!e.target.closest('.vs')&&S.qr.page%2===0)$('pgPrev').click()});
+function pagesRead(){let o={};try{o=JSON.parse(window.Android&&Android.pagesRead?Android.pagesRead():'null')||S.quran.pr||{}}catch(e){o=S.quran.pr||{}}S.quran.pr=o;return o}
+function renderPagesRead(p){const o=pagesRead(),lo=Math.max(1,Math.min(p-2,599)),n=Object.keys(o).length;let h='<div class="prow"><span>Pages read</span>';
+  for(let k=lo;k<lo+6&&k<=604;k++)h+=`<button data-pr="${k}" class="${o[k]?'on':''}${k===p?' cur':''}">${AN(k)}</button>`;
+  $('pagesRead').innerHTML=h+`<span class="mute small">${n} / 604</span></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(!b)return;const k=+b.dataset.pr,o=pagesRead();
+  if(o[k])delete o[k];else o[k]=ymd(new Date());S.quran.pr=o;if(window.Android&&Android.markPage)Android.markPage(k,!!o[k]);save(['core']);renderPagesRead(S.qr.page)});
+(function(){try{const q=new URLSearchParams(location.search),pp=+q.get('p')||(window.Android&&Android.quranPage?Android.quranPage():0);if(pp>=1&&pp<=604)S.qr.page=pp}catch(e){}})();
+$('qbNext').onclick=()=>$('pgNext').click();$('qbPrev').onclick=()=>$('pgPrev').click();
+function spreadOn(){return matchMedia('(min-width:900px),(orientation:landscape)').matches}
+const step=()=>spreadOn()?2:1;
+$('pgPrev').onclick=()=>goPage((spreadOn()&&S.qr.page%2===0?S.qr.page-1:S.qr.page)-step());$('pgNext').onclick=()=>goPage((spreadOn()&&S.qr.page%2===0?S.qr.page-1:S.qr.page)+step());
+matchMedia('(orientation:landscape)').addEventListener('change',()=>{if(location.hash==='#quran')renderQuran()});
+{let x0=null,y0=0;const ms=$('msplit');ms.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+ ms.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx>0?$('pgNext').click():$('pgPrev').click()}},{passive:true})}
+$('spine').onclick=()=>goPage(S.qr.page+(S.qr.page%2?1:-1));
+$('mRead').onclick=()=>{S.qr.mode='read';qSel=null;save(['core']);renderQuran()};$('mLearn').onclick=()=>{S.qr.mode='learn';qSel=null;save(['core']);renderQuran()};
+$('lgAr').onclick=()=>{S.qr.lang='ar';save(['core']);renderQuran();if(qSel!=null)pickVerse(qSel)};$('lgEn').onclick=()=>{S.qr.lang='en';save(['core']);renderQuran();if(qSel!=null)pickVerse(qSel)};$('lgBoth').onclick=()=>{S.qr.lang='both';save(['core']);renderQuran();if(qSel!=null)pickVerse(qSel)};
+$('tgSpread').hidden=true;$('tgTaf').onclick=()=>{S.qr.taf=!S.qr.taf;save(['core']);renderQuran()};
+$('qJump').onclick=async()=>{await loadQuran();S.qr.mode='learn';goPage(QT.v[frontier()]?QT.v[frontier()][2]:604)};
+function renderKhatm(){const q=S.quran,c=quranCalc();$('khatm').innerHTML=`<h3>Reading khatm</h3><p><b>Page ${q.cur} of 604</b> · ${c.ppd} page${c.ppd===1?'':'s'} a day to finish in ${c.left} days</p>`;$('kDays').value=q.days;$('qDaily').value=S.qr.daily}
+$('kRead').onclick=()=>{const q=S.quran,k=todayK();q.log[k]=(q.log[k]||0)+1;q.cur=Math.min(604,Math.max(q.cur,S.qr.page)+1);save(['core']);renderKhatm();toast('Page logged')};
+$('kNew').onclick=()=>{S.quran.cur=1;S.quran.start=todayK();save(['core']);renderKhatm();toast('New khatm started. Bismillah.')};
+$('kDays').onchange=e=>{S.quran.days=Math.max(1,+e.target.value||30);save(['core']);renderKhatm()};$('qDaily').onchange=e=>{S.qr.daily=Math.max(1,+e.target.value||10);save(['core']);renderQuran()};
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.length>5)}
+$('csvIn').onchange=async e=>{const files=[...e.target.files];let n=0,sk=0;await loadQuran();const touched=new Set();
+  for(const f of files){const rows=parseCSV(await f.text());for(const r of rows){const qi=r.findIndex(c=>/^\d{1,4}_(AR|UNIV|EN|ES)_/i.test(c));if(qi<0){sk++;continue}
+    const uvn=parseInt(r[0],10),v=QT.v[uvn-1];if(!v){sk++;continue}const lang=/_AR_/i.test(r[qi])?'ar':'en',q=r[qi+3],opts=r.slice(qi+4,qi+8),c='ABCD'.indexOf((r[qi+8]||'').trim().toUpperCase()[0]);
+    if(!q||c<0||opts.some(o=>!o)){sk++;continue}const status=(r[qi+9]||'active').trim();if(status&&status!=='active'){sk++;continue}
+    const Q=qaS(v[0]),B=(Q.bank[v[1]]=Q.bank[v[1]]||[]);if(B.some(x=>x[lang]&&x[lang].q===q))continue;B.unshift({[lang]:{q,opts},correct:c,src:'mine',cat:r[qi+1]});touched.add(v[0]);n++}}
+  touched.forEach(s=>save(['qa_'+s]));$('csvNote').textContent=`${n} question${n===1?'':'s'} added${sk?`, ${sk} rows skipped`:''}.`;e.target.value=''};
+
+// ================= Books =================
+const BOOKCOL=['#0d9488','#2563eb','#d97706','#be185d','#7c5cbf','#64748b'];
+function bp(id){return S.bp[id]||[]}
+function syncBookTargets(){const keep=new Set();for(const b of S.books){const id='bk_'+b.id;keep.add(id);let t=S.targets.find(x=>x.id===id);
+  const n=bp(b.id).length||b.n||1,passes=b.kind==='study'?3:1,doneP=b.pass*n+b.pos,left=Math.max(0,passes*n-doneP);
+  let perDay=b.exam?Math.ceil(left/Math.max(1,Math.round((parseYmd(b.exam)-parseYmd(todayK()))/864e5))):Math.min(5,left);
+  const quota=Math.max(0,Math.min(600,perDay*7*3));if(!t){t={id,title:'Read: '+b.title,dom:b.dom||'study',quota,session:30,pref:'any',pri:2,on:true,book:b.id};S.targets.push(t)}else{t.title='Read: '+b.title;t.quota=quota;t.on=left>0}}
+  S.targets=S.targets.filter(t=>!t.id.startsWith('bk_')||keep.has(t.id))}
+let bkOpen=null;
+function renderBooks(){$('bkArea').innerHTML=Object.entries(DOMS).map(([k,v])=>`<option value="${esc(k)}"${k==='study'?' selected':''}>${esc(v[0])}</option>`).join('');
+  $('bkShelf').classList.toggle('hidden',!!bkOpen);$('bkRead').classList.toggle('hidden',!bkOpen);
+  if(bkOpen)return renderPara();
+  $('bkList').innerHTML=S.books.map((b,i)=>{const n=bp(b.id).length||b.n,passes=b.kind==='study'?3:1,pc=Math.round((b.pass*n+b.pos)/(passes*n)*100),days=b.exam?Math.round((parseYmd(b.exam)-parseYmd(todayK()))/864e5):null;
+    return `<div class="card bk" style="--c:${BOOKCOL[i%6]}"><div><b>${esc(b.title)}</b><div class="small mute">${b.kind==='study'?'Study':'Reading'} · paragraph ${b.pos+1} of ${n}${b.kind==='study'?` · pass ${b.pass+1} of 3`:''}${days!=null?` · ${days} days to ${esc(b.exam)}`:''}</div><div class="track"><div class="fill" style="width:${pc}%;--c:${BOOKCOL[i%6]}"></div></div></div><div class="row"><button class="pri" data-bkopen="${esc(b.id)}">Read</button><button data-bkdel="${esc(b.id)}" aria-label="Remove ${esc(b.title)}">Remove</button></div></div>`}).join('')||'<div class="empty">No books yet. Add a PDF or text file to split it into paragraphs.</div>'}
+async function pdfText(file,note){if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let out='';
+  for(let p=1;p<=doc.numPages;p++){note(`Reading page ${p} of ${doc.numPages}…`);const c=await (await doc.getPage(p)).getTextContent();let last=null,line='';
+    for(const it of c.items){const y=it.transform[5];if(last!==null&&Math.abs(y-last)>14){out+=line.trim()+(Math.abs(y-last)>22?'\n\n':'\n');line=''}else if(last!==null&&Math.abs(y-last)>2){out+=line.trim()+'\n';line=''}line+=it.str+' ';last=y}out+=line.trim()+'\n\n'}return out}
+function paragraphs(t){const raw=t.replace(/\r/g,'').split(/\n\s*\n+/).map(x=>x.replace(/\s*\n\s*/g,' ').replace(/\s+/g,' ').trim()).filter(x=>x.length>1);
+  const out=[];let buf='';for(const p of raw){buf=buf?buf+' '+p:p;if(buf.length>=220){out.push(buf);buf=''}}if(buf)out.length&&buf.length<120?out[out.length-1]+=' '+buf:out.push(buf);
+  return out.flatMap(p=>{if(p.length<=1400)return[p];const s=p.match(/[^.!?؟]+[.!?؟]+\s*/g)||[p],r=[];let b='';for(const x of s){if((b+x).length>900&&b){r.push(b.trim());b=''}b+=x}if(b)r.push(b.trim());return r})}
+$('bkAddBtn').onclick=()=>$('bkAdd').classList.toggle('hidden');
+$('bkFile').onchange=e=>{const f=e.target.files[0];if(f&&!$('bkTitle').value)$('bkTitle').value=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ')};
+$('bkGo').onclick=async()=>{const f=$('bkFile').files[0];if(!f){toast('Choose a file');return}const note=t=>$('bkNote').textContent=t;$('bkGo').disabled=true;
+  try{const text=/pdf$/i.test(f.name)||f.type==='application/pdf'?await pdfText(f,note):await f.text();const P=paragraphs(text);if(P.length<1)throw new Error('empty');
+    const id='b'+uid(),title=$('bkTitle').value.trim()||f.name;S.books.push({id,title,kind:$('bkKind').value,dom:$('bkArea').value,exam:$('bkExam').value||'',n:P.length,pos:0,pass:0,deck:'bk'+id});S.bp[id]=P;
+    if($('bkKind').value==='study')S.decks['bk'+id]={name:title,cards:[]};syncBookTargets();save(['core','bp_'+id,'deck_bk'+id]);note(`${P.length} paragraphs ready.`);$('bkAdd').classList.add('hidden');$('bkFile').value='';$('bkTitle').value='';renderBooks();renderDay()}
+  catch(er){note(er&&er.message==='empty'?'No text found. A scanned PDF needs text recognition, which is coming in a later version.':'That file could not be read.')}
+  $('bkGo').disabled=false};
+function curBook(){return S.books.find(b=>b.id===bkOpen)}
+function renderPara(){const b=curBook();if(!b){bkOpen=null;return renderBooks()}const P=bp(b.id),n=P.length;$('bkH').textContent=b.title;
+  $('bkPos').textContent=`Paragraph ${b.pos+1} of ${n}${b.kind==='study'?` · pass ${b.pass+1} of 3`:''}`;$('bkPara').textContent=P[b.pos]||'';$('bkPara').classList.toggle('ar',ar(P[b.pos]||''));
+  $('bkQA').classList.toggle('hidden',b.kind!=='study');$('pPrev').disabled=b.pos<=0&&b.pass===0;
+  if(b.kind==='study'){const dk=S.decks[b.deck]||{cards:[]},mine=dk.cards.filter(c=>c.para===b.pos);
+    $('pQs').innerHTML=mine.map(c=>`<li><b>${esc(c.q)}</b><br><span class="mute">${b.pass?'<details><summary>Show my answer</summary>'+esc(c.a)+'</details>':esc(c.a)}</span></li>`).join('')||`<li class="mute">${b.pass?'No questions were written here on the first read.':'Write what you would ask yourself about this paragraph, with its answer.'}</li>`}}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-bkopen]');if(o){bkOpen=o.dataset.bkopen;renderBooks();return}
+  const d=e.target.closest('[data-bkdel]');if(d){const b=S.books.find(x=>x.id===d.dataset.bkdel);if(!b)return;if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Tap again to remove';return}
+    S.books=S.books.filter(x=>x!==b);syncBookTargets();save(['core']);renderBooks();renderDay()}});
+$('bkBack').onclick=()=>{bkOpen=null;renderBooks()};
+$('pDone').onclick=()=>{const b=curBook(),n=bp(b.id).length;b.pos++;const k=todayK();b.log=b.log||{};b.log[k]=(b.log[k]||0)+1;
+  if(b.pos>=n){if(b.kind==='study'&&b.pass<2){b.pass++;b.pos=0;toast(`Pass ${b.pass} complete. Pass ${b.pass+1} tests you on your own questions.`)}else{b.pos=n-1;toast('Book finished. Well done.')}}
+  syncBookTargets();save(['core']);renderPara();window.scrollTo({top:0})};
+$('pPrev').onclick=()=>{const b=curBook();if(b.pos>0)b.pos--;else if(b.pass>0){b.pass--;b.pos=bp(b.id).length-1}save(['core']);renderPara()};
+$('pAdd').onclick=()=>{const b=curBook(),q=$('pQ').value.trim(),a=$('pA').value.trim();if(!q||!a){toast('Write a question and an answer');return}
+  S.decks[b.deck]=S.decks[b.deck]||{name:b.title,cards:[]};S.decks[b.deck].cards.push({id:uid(),q,a,para:b.pos});$('pQ').value=$('pA').value='';save(['deck_'+b.deck]);renderPara();toast('Question saved to the '+b.title+' deck')};
+
+// ================= Reminders: desktop app notifications + tray =================
+let DESK=null,fired=new Set();
+function notify(body){if(DESK&&DESK.notification)DESK.notification.show({body:String(body).slice(0,300)}).catch(()=>{})}
+function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#0f5a5f';g.fillRect(0,0,256,256);g.strokeStyle='#e2b05a';g.lineWidth=14;g.beginPath();g.arc(128,128,82,0,Math.PI*2);g.stroke();g.fillStyle='#e2b05a';g.beginPath();g.moveTo(128,52);g.lineTo(146,128);g.lineTo(128,204);g.lineTo(110,128);g.closePath();g.fill();return c.toDataURL('image/png')}
+function tick(){if(!DESK||!DESK.notification)return;const k=todayK(),nm=nowMin(),d=new Date();d.setHours(0,0,0,0);const day=planWeek(d,S,doneMap()).find(x=>x.key===k),log=logOf(k);
+  for(const b of day.all){const at=b.kind==='prayer'?b.at:b.kind==='work'?b.core[0]:b.s;if(at!==nm)continue;const key=k+b.kind+at;if(fired.has(key))continue;
+    if(b.kind==='target'&&!log[b.tid+'@'+b.s]){fired.add(key);notify(`Time for ${b.title} (${b.e-b.s} min). Small steps, done daily.`)}
+    else if(b.kind==='prayer'&&S.notif.pray){fired.add(key);notify(`${b.title} time.`)}else if(b.kind==='fixed'){fired.add(key);notify(b.title)}}
+  if(nm===toMin(S.settings.wake)+15&&!fired.has(k+'brief')){fired.add(k+'brief');const br=jrOf(ymK())['brief_'+k];notify(br?br.line:'Good morning. Open your planner for today\'s brief.')}}
+async function initDesktop(d){DESK=d&&(d.notification||d.fs)?d:null;initMirror();const st=$('ntState');
+  if(DESK){DESK.app.dock.setIcon(drawIcon()).catch(()=>{});
+    const p=await DESK.permissions.state('notifications').catch(()=>'unavailable');
+    st.textContent=p==='granted'?'Desktop app: reminders are on. They appear at each target and fixed commitment while this app is running (it keeps going from the tray).':p==='denied'?'Notifications are turned off for this app.':'Allow notifications so the app can remind you.';
+    $('ntAsk').classList.toggle('hidden',p==='granted');$('ntTest').classList.remove('hidden');
+    DESK.tray.set({icon:drawIcon(),iconIsTemplate:false,toolTip:'CB Day Sheet',menu:[{label:'Open planner',click:()=>DESK.window.show()},{label:'Write today\'s brief',click:()=>{DESK.window.show();location.hash='mentor'}}]}).catch(()=>{});
+    setInterval(tick,20000);tick();return}
+  const s=d&&d.install?await d.install.state().catch(()=>'unavailable'):'unavailable';
+  if(s==='available'){st.textContent='Install this planner as a desktop app to get a notification at each task, with an icon in the system tray.';$('ntInstall').classList.remove('hidden');$('ntInstall').onclick=()=>d.install.request().then(r=>{if(r==='installed')st.textContent='Installing. Open "CB Day Sheet" from your apps.'}).catch(()=>{})}
+  else if(s==='installed'){st.textContent='The desktop app is installed. Open it from your apps for reminders.';if(d.install.open){$('ntInstall').textContent='Open desktop app';$('ntInstall').classList.remove('hidden');$('ntInstall').onclick=()=>d.install.open().catch(()=>{})}}
+  else st.textContent='On this device, reminders come from your phone calendar (Week tab) and the daily mentor push from the Claude app. On your computer, install the planner as a desktop app from the Claude desktop app.'}
+$('ntAsk').onclick=()=>{if(DESK)DESK.permissions.request(['notifications']).then(()=>initDesktop(DESK)).catch(()=>{})};
+$('ntTest').onclick=()=>notify('This is how your planner will remind you.');
+$('ntPray').onchange=e=>{S.notif.pray=e.target.checked;save(['core'])};
+$('libDir').onchange=e=>{S.libDir=e.target.value.trim();save(['core'])};
+const _rs=renderSetup;renderSetup=function(){_rs();$('ntPray').checked=!!S.notif.pray;$('libDir').value=S.libDir||'';$('syncDir').value=S.syncDir||''};
+
+
+// ================= Folder copy (desktop app, full access) =================
+let fsOK=false;
+async function mirror(){if(!fsOK||!DESK||!DESK.fs||!S.syncDir)return;
+  try{await DESK.fs.mkdir(S.syncDir,{recursive:true});
+    await DESK.fs.writeFile(S.syncDir+'/diary-data.json',JSON.stringify({savedAt:new Date().toISOString(),app:'CB Day Sheet',data:S},null,1),'utf8');
+    const t=new Date();$('fsState').textContent='Saved to '+S.syncDir+'/diary-data.json at '+pad(t.getHours())+':'+pad(t.getMinutes())+'.'}
+  catch(e){$('fsState').textContent='Could not save to the folder: '+String(e&&e.message||e).slice(0,120)}}
+async function initMirror(){if(!DESK||!DESK.fs){$('fsState').textContent='Folder copy works in the desktop app (install it above). Your data still syncs between phone and computer through your Claude account.';return}
+  const st=await DESK.permissions.state('full-access').catch(()=>'unavailable');fsOK=st==='granted';
+  $('fsOn').classList.toggle('hidden',fsOK||st==='unavailable');$('fsNow').classList.toggle('hidden',!fsOK);
+  $('fsState').textContent=fsOK?'Folder copy is on: every change is saved to '+S.syncDir+'/diary-data.json.':st==='unavailable'?'Folder access is not available for this app.':'Turn on folder copy to save every change into your Clauder folder too.';
+  if(fsOK)mirror()}
+$('fsOn').onclick=()=>DESK&&DESK.permissions.request(['full-access']).then(()=>initMirror()).catch(()=>{});
+$('fsNow').onclick=()=>mirror();
+$('syncDir').onchange=e=>{S.syncDir=e.target.value.trim()||S.syncDir;save(['core'])};
+
+// ================= start =================
+const _rq=renderQuran;renderQuran=async function(){await _rq();renderKhatm()};
+renderAll();
+setInterval(()=>{if(ymd(viewDate)===todayK()&&$('v-today').classList.contains('on'))renderDay();else renderNext()},30000);
+
+// ---------- shared on phone and computer: built-in books on Learn, wird status on Today ----------
+  fetch('books/index.json').then(r=>r.json()).then(x=>{const L=document.getElementById('builtinList');
+    L.innerHTML=x.map(b=>{const A=window.Android||{};const at=A.bookAt?A.bookAt(b.id):0;return `<a href="reader.html?b=${b.id}" style="display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);text-decoration:none"><span><b>${b.title}</b><br><span style="font-size:13px;color:var(--mute)">${b.author} · ${b.area}</span></span><span style="font-size:13px;color:var(--teal);white-space:nowrap">${at?Math.round(at/b.n*100)+'%':'Start'}</span></a>`}).join('');
+    document.getElementById('builtin').hidden=false}).catch(()=>{});
+(function(){const t=ymd(new Date());let w={};try{w=JSON.parse(window.Android&&Android.wirdDays?Android.wirdDays():localStorage.getItem('wird')||'{}')}catch(e){}
+  const v=w[t]||0,el=document.getElementById('wirdState');if(el)el.textContent=v===3?'قرأته اليوم ✓':v?'أكمل الرواية الثانية ←':'لم يُقرأ اليوم ←'})();
+// ---------- phone: items from the phone planner (meetings, deadlines, mentor) shown on Today ----------
+(function(){const A=window.Android;if(!A||!A.getDay)return;let L=[],M=[];
+  try{L=JSON.parse(A.getDay(ymd(new Date())))||[]}catch(e){}try{M=JSON.parse(A.getMentor())||[]}catch(e){}
+  L=L.filter(e=>!/prayer|quran|reading/i.test(e.title||'')&&e.kind!=='suggest');
+  const t=e=>e.time||(e.at?new Date(e.at).toTimeString().slice(0,5):'');
+  let h='';if(L.length)h+=`<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 8px">From your planner</h3>${L.map(e=>`<div style="display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><b style="min-width:48px">${esc(t(e))}</b><span>${esc(e.title)}${e.note?`<br><small class="mute">${esc(e.note)}</small>`:''}</span></div>`).join('')}</div>`;
+  if(M.length)h+=`<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 8px">Mentor · coming up</h3>${M.map(m=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(m.title)}</b>${m.why?`<br><small class="mute">${esc(m.why)}</small>`:''}</div>`).join('')}</div>`;
+  const el=document.getElementById('phonePlan');if(el)el.innerHTML=h})();
+// ---------- inside the phone app (LifePlanner): alarms + sync through the private GitHub repo ----------
+(function(){const A=window.Android;if(!A||!A.pullDiary)return;
+  document.querySelectorAll('.inapp-only').forEach(e=>e.style.display='');
+  let pt=null,pend=false,at=null;
+  const pack=()=>{const d=docs();for(const k in d)if(k.startsWith('bp_'))delete d[k];return d};
+  function pull(){try{const raw=A.pullDiary();if(!raw)return;const o=JSON.parse(raw);
+    if((o.savedAt||0)>(S.localAt||0)&&!pend){applyDocs(o.docs||{});S.localAt=o.savedAt;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){};renderAll();setSave('Synced with your computer')}}catch(e){}}
+  function push(){if(!pend)return;pend=false;try{A.pushDiary(JSON.stringify({savedAt:S.localAt||Date.now(),from:'phone',docs:pack()}))}catch(e){pend=true}}
+  function alarms(){const out=[];const now=Date.now();
+    for(let d=0;d<2;d++){const dt=new Date();dt.setHours(0,0,0,0);dt.setDate(dt.getDate()+d);let p;try{p=planDay(dt,S,{})}catch(e){continue}
+      for(const b of p.all){if(b.kind!=='target'&&b.kind!=='fixed')continue;const t=dt.getTime()+b.s*60000;if(t<now)continue;
+        out.push({id:ymd(dt)+'-'+b.s,at:t,title:b.title,body:'Now in your diary: '+b.title+' ('+(b.e-b.s)+' min)'})}}
+    try{A.setDiaryAlarms(JSON.stringify(out))}catch(e){}}
+  const _save=save;save=function(keys){S.localAt=Date.now();pend=true;_save(keys);clearTimeout(pt);pt=setTimeout(push,20000);clearTimeout(at);at=setTimeout(alarms,3000)};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(pt);push()}else{pull();alarms()}});
+  window.back=()=>{if(location.hash&&location.hash!=='#today'){history.back();return true}return false};
+  if(new URLSearchParams(location.search).has('bg'))return void(pull(),alarms());
+
+
+  pull();alarms();setSave(S.localAt?'Saved on this phone':'Saved on this phone');
+})();
+}
+</script>
+<script>
+(function(){if(!window.Android)return;const T=[['Day','/index.html'],['Plan','/index.html#plan'],['Quran','/diary/index.html#quran'],['Learn','/diary/index.html#books'],['Cards','/diary/cards.html'],['Library','/diary/reader.html'],['الورد','/diary/wird.html'],['Mentor','/diary/index.html#mentor'],['Week','/diary/index.html#week'],['Money','/diary/index.html#money'],['LLP','https://claude.ai/artifact/FHzNwA4Whhd8G6kuj4Aw69'],['Settings','/index.html#settings']];
+  const here=location.pathname+location.hash;const n=document.createElement('nav');n.className='lpstrip';
+  n.innerHTML=T.map(([t,h])=>`<a href="${h}" class="${h===here||(h.endsWith(location.pathname)&&!location.hash)?'on':''}">${t}</a>`).join('');
+  const st=document.createElement('style');st.textContent='.lpstrip{position:sticky;top:0;z-index:60;display:flex;gap:8px;overflow-x:auto;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:light-dark(#f3f5f6,#0f1519);border-bottom:1px solid light-dark(#d5dbdf,#2a363e);scrollbar-width:none}.lpstrip a{flex:0 0 auto;padding:8px 14px;border-radius:20px;border:1px solid light-dark(#d5dbdf,#2a363e);background:light-dark(#fff,#172026);color:light-dark(#1d4ed8,#93c5fd);font:600 15px system-ui,sans-serif;text-decoration:none}.lpstrip a.on{background:#16202a;color:#fff}.appnav{display:none!important}body{padding-bottom:0!important}header a[href*="index.html"]{display:none}';
+  document.head.appendChild(st);document.body.prepend(n);addEventListener('hashchange',()=>n.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===location.pathname+location.hash)));
+  n.querySelector('.on')&&n.querySelector('.on').scrollIntoView({inline:'center'})})();
+</script>
+</body>
+</html>
