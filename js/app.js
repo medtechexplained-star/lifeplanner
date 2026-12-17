@@ -117,7 +117,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v57', WEB_AT = '17 Dec 2026, 12:40'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v58', WEB_AT = '17 Dec 2026, 12:45'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -231,7 +231,7 @@ function renderToday0() {
     if (b.kind === 'pcards') { const pi = PRN.indexOf(b.pfor), key = `${k}|pc${pi}`, CS = D.settings.cardSets || {}; t = hm(b.at); sub = '';
       let set = CS[key]; const T = isT ? dayTarget() : null;
       const pending = Object.entries(CS).filter(([x]) => x.startsWith(k + '|pc')).reduce((a, [, v]) => a + v.ids.filter(id => !v.ans[id] && !answeredOn(id, k)).length, 0);
-      const later = PRN.filter(n2 => !CS[`${k}|pc${PRN.indexOf(n2)}`]).length || 1, nEst = T ? Math.min(10, Math.ceil(Math.max(0, T.left - pending) / later)) : 3;
+      const later = PRN.filter(n2 => !CS[`${k}|pc${PRN.indexOf(n2)}`]).length || 1, nEst = T ? Math.min(10, Math.max(1, Math.ceil(T.target / 5))) : 3; // fixed: the same number after every prayer
       if (!set && isT && T && at(dayView, b.at) <= Date.now() + 3600e3) { const n = nEst; // made when the prayer is due (or within the hour), so extra work earlier shrinks it
         if (n > 0) { const used = Object.entries(CS).filter(([x]) => x.startsWith(k)).flatMap(([, v]) => v.ids), cs = todayCards(nextDeck(), n, used); if (cs.length) { set = { ids: cs.map(c => String(c.id)), ans: {} }; D.settings.cardSets = { ...CS, [key]: set }; setTimeout(() => saveSettings({ cardSets: D.settings.cardSets }), 0); } } }
       if (set) { const items = set.ids.map(getCard).filter(Boolean), A2 = Object.fromEntries(set.ids.map(id => [id, set.ans[id] || answeredOn(id, k)]).filter(([, v]) => v)), nA = Object.keys(A2).length;
@@ -261,7 +261,7 @@ function renderToday0() {
       const o = openFor(b), tt = D.targets.find(x => x.id === b.tid) || {};
       if (/portfolio pathway/i.test(b.title)) extra = `<div class="small">Log one case in the LLP now. If it taught you something, add a short reflection (what happened · what you learnt · what you'll change). <a href="#anaes">Open LLP</a></div>`;
       if (b.dom === 'quran') { extra = `<div class="small mute">${quranDaySummary(dayView)} · the verses sit under each prayer</div>${quranAdvanceBox()}`; }
-      else if (tt.slot_type === 'cards' || tt.source_id || /anaes|icu|card/i.test(b.title)) { const dk = /icu/i.test(b.title) ? 'icu' : /anaes/i.test(b.title) ? 'anaes' : 'all', key = `${k}|${b.tid}|${b.s0 ?? b.s}`, CS = D.settings.cardSets || {};
+      else if (D.settings.revCards && (tt.slot_type === 'cards' || tt.source_id || /anaes|icu|card/i.test(b.title))) { const dk = /icu/i.test(b.title) ? 'icu' : /anaes/i.test(b.title) ? 'anaes' : 'all', key = `${k}|${b.tid}|${b.s0 ?? b.s}`, CS = D.settings.cardSets || {};
         let set = CS[key];
         if (!set) { const used = Object.entries(CS).filter(([x]) => x.startsWith(k)).flatMap(([, v]) => v.ids), cs = todayCards(dk, CARDS_PER, used); if (cs.length) { set = { ids: cs.map(c => String(c.id)), ans: {} }; D.settings.cardSets = { ...CS, [key]: set }; saveSettings({ cardSets: D.settings.cardSets }); } }
         if (set) { const items = set.ids.map(getCard).filter(Boolean), A = Object.fromEntries(set.ids.map(id => [id, set.ans[id] || answeredOn(id, k)]).filter(([, v]) => v)), nA = Object.keys(A).length, nC = Object.values(A).filter(v => v.ok).length;
@@ -571,7 +571,6 @@ document.addEventListener('click', e => { const x = e.target.closest('button,sum
 function keepPlace() { if (!ANC || Date.now() - ANC.t > 2500) return; const A = ANC;
   const el = (A.cid && document.querySelector(`[data-cid="${CSS.escape(A.cid)}"]`)) || (A.tg && document.querySelector(`[data-tgl="${CSS.escape(A.tg)}"]`)?.closest('li')); if (!el) return;
   const d = el.getBoundingClientRect().top - A.top; if (Math.abs(d) > 2) { const s = scroller(el); s.scrollTop += d; } }
-document.addEventListener('toggle', e => { if (e.target.closest?.('#v-today')) requestAnimationFrame(buildTodayRail); }, true);
 function render() {
   cancelAnimationFrame(rq);
   rq = requestAnimationFrame(() => {
@@ -637,11 +636,7 @@ function buildTodayRail() {
   // under each zone: one indented button per activity, and (for open activities) one more-indented button per part: rak'ah verses, wird, each card
   const rowBtn = (li, z) => { const nm = (li.querySelector('.nm')?.textContent || '').replace(/[▸▾]/g, '').trim(), t = (li.querySelector('.t')?.childNodes[0]?.textContent || '').trim().slice(0, 5);
     const short = /R1 \+ R2 verses/.test(nm) ? 'Verses' : /Cards after/.test(nm) ? 'Cards' : nm.replace(/^[^A-Za-z؀-ۿ]+/, '').split(/[ ·(:]/)[0].slice(0, 7);
-    const dn = li.classList.contains('done') || li.classList.contains('skip'); let q = 0;
-    const parts = li.classList.contains('col') ? '' : [...li.querySelectorAll('.qu-u:not(.missed), .tc[data-cid]')].filter(x => x.offsetParent !== null).map((x, j) => { x.id = `${li.id}-${j}`;
-      const isCard = x.classList.contains('tc'), pd = isCard ? !!x.querySelector('.tc-a:not([hidden])') : x.classList.contains('done') || !!x.querySelector('[data-wird].on');
-      const m = x.className.match(/\br(\d)\b/), lab = isCard ? 'Q' + (++q) : x.classList.contains('wd') ? 'ورد' : m ? 'R' + m[1] : '·';
-      return `<button type="button" class="sub2${pd ? ' dn' : ''}" data-ti="${x.id}" style="--rc:${z.c};--rl:${z.tint}" title="${esc(nm + ' · ' + lab)}"><span>${esc(lab)}</span></button>`; }).join('');
+    const dn = li.classList.contains('done') || li.classList.contains('skip'), parts = '';
     return `<button type="button" class="sub${dn ? ' dn' : ''}" data-ti="${li.id}" style="--rc:${z.c};--rl:${z.tint}" title="${esc(t + ' ' + nm)}"><span>${esc(short)}</span></button>${parts}`; };
   nav.innerHTML = zones.map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="zb${done(z) ? ' dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}</span></button>${z.rows.map(li => rowBtn(li, z)).join('')}`).join('');
   spyToday();
@@ -652,4 +647,4 @@ function spyToday() {
   cur = cur || first; btns.forEach(b => b.classList.toggle('spy', b === cur));
   if (cur) { const br = cur.getBoundingClientRect(), nr = nav.getBoundingClientRect(); if (br.top < nr.top + 4 || br.bottom > nr.bottom - 4) nav.scrollTop += br.top - nr.top - nr.height / 2; }
 }
-let trRaf = 0; addEventListener('scroll', () => { if (trRaf) return; trRaf = requestAnimationFrame(() => { trRaf = 0; spyToday(); }); }, { passive: true, capture: true });
+let trT = 0; addEventListener('scroll', () => { if (view !== 'today') return; clearTimeout(trT); trT = setTimeout(spyToday, 120); }, { passive: true, capture: true });
