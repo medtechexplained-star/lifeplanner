@@ -284,3 +284,12 @@ body.trailon main{padding-left:70px}
 #v-today ol.tl > li.zstart{margin-top:14px}
 #v-today ol.tl > li.zstart::before{content:var(--zlabel);grid-column:1/-1;display:block;width:max-content;margin:0 0 6px;padding:2px 10px;border-radius:7px;background:var(--rc);color:#fff;font-weight:700;font-size:13px;letter-spacing:.3px}
 @media (max-width:699px){.trail button{min-height:54px}.trail button b{font-size:9px}}
+
+/* v57 rail: indented part buttons, strike-through when done, Shurooq */
+.trail button.sub,.trail button.sub2{min-height:24px;width:40px;margin-left:6px;border-width:1px;font-size:9.5px;background:var(--sf);transition:margin .15s,transform .12s}
+.trail button.sub2{width:32px;min-height:20px;margin-left:12px;border-style:dashed;font-size:9px}
+.trail button.sub span,.trail button.sub2 span{max-width:38px;color:inherit}
+.trail button.dn{opacity:.5}.trail button.dn b,.trail button.dn span{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--rc)}
+.trail button.spy.sub{margin-left:12px}.trail button.spy.sub2{margin-left:18px}
+.prs .shq{opacity:.85}.prs .shq b{color:#d97706}
+@media (max-width:699px){.trail button.sub{width:32px}.trail button.sub2{width:26px;margin-left:8px}.trail button.spy.sub{margin-left:9px}.trail button.spy.sub2{margin-left:13px}}

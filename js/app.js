@@ -117,7 +117,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v56', WEB_AT = '17 Dec 2026, 00:05'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v57', WEB_AT = '17 Dec 2026, 12:40'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -247,7 +247,7 @@ function renderToday0() {
       const T = (() => { try { return threadFor(dayView).filter(x => x.p === pi); } catch (e) { return []; } })(), allR = T.length && T.every(x => x.st === 'read' || x.u == null);
       if (allR) cls += ' done';
       acts = allR ? '<span class="small mute">Read ✓</span>' : (isT ? `<button class="pri" data-vdone="${pi}">Done (both read)</button>` : ''); }
-    if (b.kind === 'prayer') { t = hm(b.at); sub = ''; meta = `Kept free ${hm(b.s)}–${hm(b.e)}`;
+    if (b.kind === 'prayer') { t = hm(b.at); sub = b.title === 'Fajr' && day.prayers.Sunrise ? `☀ ${hm(day.prayers.Sunrise)}` : ''; meta = `Kept free ${hm(b.s)}–${hm(b.e)}${b.title === 'Fajr' && day.prayers.Sunrise ? ` · Fajr ends at Shurooq ${hm(day.prayers.Sunrise)}` : ''}`;
       const pd = prayed(k).includes(b.title), pi = PRN.indexOf(b.title);
       const late = prayed(k).includes('Fajr-late'), vr = (() => { try { return threadFor(dayView).filter(x => x.p === pi && x.st === 'read').length; } catch (e) { return 0; } })();
       const vleft = 2 - vr, over = at(dayView, 1440) <= Date.now();
@@ -288,7 +288,7 @@ function renderToday0() {
     <div class="mid"><h1>${isT ? 'Today' : DAYF[dayView.getDay()]}</h1><div class="mute">${DAYF[dayView.getDay()]} ${dayView.getDate()} ${MON[dayView.getMonth()]} · ${rota.on ? esc(rota.label) + ' ' + rota.start + '–' + rota.end : 'Day off'}</div>${isT ? '' : '<button class="ghost" data-day="0">Back to today</button>'}<button class="ghost" data-wkcopy="today">📋 Copy this week</button></div>
     <button class="arrow" data-day="1" aria-label="Next day">›</button></div>
   ${isT ? `<div class="now" style="margin-top:14px">${card('Now', cur)}${card('Next', next)}</div>` : ''}
-  <div class="prs">${['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map(n => `<span class="${n === nextPr ? 'nx' : ''}">${n} <b>${hm(P[n])}</b></span>`).join('')}</div>
+  <div class="prs">${['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map(n => `<span class="${n === nextPr ? 'nx' : ''}${n === 'Sunrise' ? ' shq' : ''}">${n === 'Sunrise' ? 'Shurooq' : n} <b>${hm(P[n])}</b></span>`).join('')}</div>
   ${(() => { const sd = isT ? shopDue(D.settings, k) : []; return sd.length ? `<a class="card shopdue" href="#biz/shop">🛒 <b>${sd.length} shopping / bill item${sd.length === 1 ? '' : 's'} due</b> <span class="small mute">${sd.slice(0, 4).map(i => esc(i.name)).join(' · ')}${sd.length > 4 ? ' …' : ''}</span></a>` : ''; })()}
   ${men ? `<div class="card mentor"><h3>Mentor</h3><p>${esc(men.text)}</p></div>` : ''}
   ${cds ? `<div class="cds">${cds}</div>` : ''}
@@ -563,11 +563,20 @@ function scheduleReminders() {
 // ---------- render ----------
 const R = { today: renderToday, quran: renderQuran, anaes: renderAnaes, edu: renderEdu, biz: renderBiz, books: renderBooksView, shop: renderShopView, plan: renderPlan, me: renderMe };
 let rq = 0;
+let ANC = null;
+const scroller = el => { for (let p = el && el.parentElement; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (/(auto|scroll)/.test(s.overflowY) && p.scrollHeight > p.clientHeight) return p; } return document.scrollingElement; };
+document.addEventListener('click', e => { const x = e.target.closest('button,summary'); if (!x || !x.closest('#v-today,#v-quran,#v-edu')) { ANC = null; return; }
+  const card = x.closest('[data-cid]'), li = x.closest('li'), tg = li?.querySelector('[data-tgl]')?.dataset.tgl, qu = x.closest('.qu-u'), el = card || li || qu; if (!el) return;
+  ANC = { cid: card?.dataset.cid, tg, top: el.getBoundingClientRect().top, t: Date.now() }; }, true);
+function keepPlace() { if (!ANC || Date.now() - ANC.t > 2500) return; const A = ANC;
+  const el = (A.cid && document.querySelector(`[data-cid="${CSS.escape(A.cid)}"]`)) || (A.tg && document.querySelector(`[data-tgl="${CSS.escape(A.tg)}"]`)?.closest('li')); if (!el) return;
+  const d = el.getBoundingClientRect().top - A.top; if (Math.abs(d) > 2) { const s = scroller(el); s.scrollTop += d; } }
+document.addEventListener('toggle', e => { if (e.target.closest?.('#v-today')) requestAnimationFrame(buildTodayRail); }, true);
 function render() {
   cancelAnimationFrame(rq);
   rq = requestAnimationFrame(() => {
     const a = document.activeElement; if (view === 'quran' && a && a.id === 'qSlider') return; if (view === 'plan' && a && a.closest('#v-plan') && a.matches('input,select')) return; // don't redraw under the cursor
-    if (mode !== 'signin') (R[view] || renderToday)();
+    if (mode !== 'signin') { (R[view] || renderToday)(); keepPlace(); }
     $('sync').textContent = WHERE + ' · ' + (DEMO ? 'Demo mode' : !D.online ? 'Offline · saved on this device' : D.pending ? `Syncing ${D.pending}…` : 'Synced');
   });
 }
@@ -625,7 +634,16 @@ function buildTodayRail() {
     z.rows.forEach(li => { li.dataset.zone = z.first; li.style.setProperty('--rc', c); li.style.setProperty('--rt', `rgba(${rgb},.07)`); });
     z.rows[0].classList.add('zstart'); z.rows[0].style.setProperty('--zlabel', `"${z.name.toUpperCase()}${z.time ? ' · ' + z.time : ''}"`); z.tint = `rgba(${rgb},.2)`; z.c = c; });
   const done = z => z.rows.every(li => li.classList.contains('done') || li.classList.contains('skip'));
-  nav.innerHTML = zones.map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="${done(z) ? 'dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}</span></button>`).join('');
+  // under each zone: one indented button per activity, and (for open activities) one more-indented button per part: rak'ah verses, wird, each card
+  const rowBtn = (li, z) => { const nm = (li.querySelector('.nm')?.textContent || '').replace(/[▸▾]/g, '').trim(), t = (li.querySelector('.t')?.childNodes[0]?.textContent || '').trim().slice(0, 5);
+    const short = /R1 \+ R2 verses/.test(nm) ? 'Verses' : /Cards after/.test(nm) ? 'Cards' : nm.replace(/^[^A-Za-z؀-ۿ]+/, '').split(/[ ·(:]/)[0].slice(0, 7);
+    const dn = li.classList.contains('done') || li.classList.contains('skip'); let q = 0;
+    const parts = li.classList.contains('col') ? '' : [...li.querySelectorAll('.qu-u:not(.missed), .tc[data-cid]')].filter(x => x.offsetParent !== null).map((x, j) => { x.id = `${li.id}-${j}`;
+      const isCard = x.classList.contains('tc'), pd = isCard ? !!x.querySelector('.tc-a:not([hidden])') : x.classList.contains('done') || !!x.querySelector('[data-wird].on');
+      const m = x.className.match(/\br(\d)\b/), lab = isCard ? 'Q' + (++q) : x.classList.contains('wd') ? 'ورد' : m ? 'R' + m[1] : '·';
+      return `<button type="button" class="sub2${pd ? ' dn' : ''}" data-ti="${x.id}" style="--rc:${z.c};--rl:${z.tint}" title="${esc(nm + ' · ' + lab)}"><span>${esc(lab)}</span></button>`; }).join('');
+    return `<button type="button" class="sub${dn ? ' dn' : ''}" data-ti="${li.id}" style="--rc:${z.c};--rl:${z.tint}" title="${esc(t + ' ' + nm)}"><span>${esc(short)}</span></button>${parts}`; };
+  nav.innerHTML = zones.map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="zb${done(z) ? ' dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}</span></button>${z.rows.map(li => rowBtn(li, z)).join('')}`).join('');
   spyToday();
 }
 function spyToday() {
