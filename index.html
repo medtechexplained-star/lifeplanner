@@ -11,6 +11,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&display=swap">
 <link rel="stylesheet" href="app.css">
 <link rel="modulepreload" href="js/engine.js">
+<script>
+// Safety net: if the app hasn't started 12 s after opening, offer a repair that clears stored app files (not your data) and reloads.
+setTimeout(function(){ if (window.__lpBooted) return; var d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#111;font:16px system-ui;padding:24px;display:flex;flex-direction:column;gap:12px;justify-content:center';
+ d.innerHTML='<b style="font-size:20px">LifePlanner didn\'t start</b><span>Tap Repair: it clears the stored copy of the app\'s screens (your data and unsaved changes stay) and reloads.</span><button id="lpFix" style="min-height:48px;font-size:17px;border-radius:12px;border:0;background:#0f766e;color:#fff">Repair and reload</button>';
+ document.body.appendChild(d); document.getElementById('lpFix').onclick=function(){ var p=[]; try{ if(navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));})); if(window.caches) p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));})); }catch(e){}
+  Promise.all(p).catch(function(){}).then(function(){ location.replace(location.pathname + '?r=' + Date.now() + '#today'); }); }; }, 12000);
+</script>
 </head>
 <body>
 <div id="cpybar" class="cpybar"><button data-copy="text" title="Copy everything on this screen">📋 Copy</button><button data-copy="design" title="Copy this screen with its layout and design">📋+🎨</button></div>
