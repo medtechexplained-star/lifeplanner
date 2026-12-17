@@ -117,7 +117,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v58', WEB_AT = '17 Dec 2026, 12:45'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v59', WEB_AT = '17 Dec 2026, 1:15 PM'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -581,6 +581,7 @@ function render() {
 }
 onChange(() => { render(); clearTimeout(render.r); render.r = setTimeout(scheduleReminders, 1000); });
 setInterval(() => { if (view === 'today') render(); }, 60e3);
+addEventListener('lp-cards', () => render()); // cards refreshed from the cloud in the background
 document.addEventListener('change', e => { const i = e.target; if (!i.dataset?.mv) return; const k = ymd(dayView), mv = { ...(D.settings.moves || {}) }; mv[k] = { ...(mv[k] || {}), [i.dataset.mv]: toMin(i.value) }; saveSettings({ moves: mv }); D.settings.moves = mv; toast('Moved to ' + i.value); render(); });
 function applyLook() { const l = D.settings.look || {}, r = document.documentElement.style; r.fontSize = (l.size || 100) + '%'; if (l.accent) r.setProperty('--teal', l.accent); else r.removeProperty('--teal'); }
 document.addEventListener('input', e => { const k = e.target.dataset?.look; if (!k) return; const l = { ...(D.settings.look || {}), [k]: k === 'size' ? +e.target.value : e.target.value }; D.settings.look = l; applyLook(); if (k === 'size') e.target.nextElementSibling.textContent = l.size + '%'; clearTimeout(applyLook.t); applyLook.t = setTimeout(() => saveSettings({ look: l }), 600); });

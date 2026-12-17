@@ -86,24 +86,40 @@ async function deckSource(key, title, area) {
   return src;
 }
 async function maxSeq(sid) { const { data } = await sb.from('content_items').select('seq').eq('source_id', sid).order('seq', { ascending: false }).limit(1); return data?.[0]?.seq || 0; }
-async function load() {
-  await seed();
-  if (!DEMO) {
-    const keys = Object.fromEntries(D.sources.filter(s => s.kind === 'deck').map(s => [s.id, s.meta?.key]));
-    const data = [];
-    for (let f = 0; ; f += 1000) { // Supabase returns at most 1000 rows per request
-      const r = await sb.from('content_items').select('id,source_id,seq,ext_key,topic,front,options,correct,back,explanation,body,meta').in('source_id', Object.keys(keys)).not('options', 'is', null).order('source_id').order('seq').range(f, f + 999);
-      if (r.error) throw r.error; data.push(...r.data); if (r.data.length < 1000) break; }
-    ITEMS = data.map(x => ({ ...x, deck: keys[x.source_id] })).filter(x => DECKN[x.deck]);
-    const pr = [];
-    for (let f = 0; ; f += 1000) { const r = await sb.from('progress').select('item_id,status,seen_count,last_seen,next_due,ease,interval_days,last_grade').order('item_id').range(f, f + 999); if (r.error) break; pr.push(...r.data); if (r.data.length < 1000) break; }
-    PROG = Object.fromEntries((pr || []).map(p => [p.item_id, p]));
-    LOG = []; for (let f = 0; ; f += 1000) { const r = await sb.from('answer_log').select('item_id,picked,correct,ok,src,hints,at').order('at').range(f, f + 999); if (r.error) break; LOG.push(...r.data); if (r.data.length < 1000) break; }
-  }
-  ITEMS.forEach(it => { it.chap = chapterOf(it); mix(it); });
-  if (ITEMS.some(x => x.deck === 'mc')) { const X = await mcIndex(), N = X.names || {}, so = Object.keys(N.subjects || {});
+// Cards are kept on the phone (IndexedDB) so they show at once; the cloud copy is checked in the background
+// and re-downloaded only when something changed (new batch, edited card).
+const idbCards = (op, val) => new Promise(res => { try { const r = indexedDB.open('lp-cards', 1); r.onupgradeneeded = () => r.result.createObjectStore('k');
+  r.onsuccess = () => { try { const tx = r.result.transaction('k', op === 'get' ? 'readonly' : 'readwrite'), q = op === 'get' ? tx.objectStore('k').get('items') : tx.objectStore('k').put(val, 'items'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }; r.onerror = () => res(null); } catch (e) { res(null); } });
+const deckKeys = () => Object.fromEntries(D.sources.filter(s => s.kind === 'deck').map(s => [s.id, s.meta?.key]));
+async function fetchRows(keys) { const data = [];
+  for (let f = 0; ; f += 1000) { // Supabase returns at most 1000 rows per request
+    const r = await sb.from('content_items').select('id,source_id,seq,ext_key,topic,front,options,correct,back,explanation,body,meta').in('source_id', Object.keys(keys)).not('options', 'is', null).order('source_id').order('seq').range(f, f + 999);
+    if (r.error) throw r.error; data.push(...r.data); if (r.data.length < 1000) break; }
+  return data; }
+async function fingerprint(keys) { const r = await sb.from('content_items').select('updated_at', { count: 'exact' }).in('source_id', Object.keys(keys)).order('updated_at', { ascending: false }).limit(1);
+  return r.error ? null : `${r.count}|${r.data?.[0]?.updated_at || ''}|${Object.keys(keys).sort().join(',')}`; }
+async function loadProg() {
+  const pr = [];
+  for (let f = 0; ; f += 1000) { const r = await sb.from('progress').select('item_id,status,seen_count,last_seen,next_due,ease,interval_days,last_grade').order('item_id').range(f, f + 999); if (r.error) break; pr.push(...r.data); if (r.data.length < 1000) break; }
+  PROG = Object.fromEntries(pr.map(p => [p.item_id, p]));
+  const L = []; for (let f = 0; ; f += 1000) { const r = await sb.from('answer_log').select('item_id,picked,correct,ok,src,hints,at').order('at').range(f, f + 999); if (r.error) break; L.push(...r.data); if (r.data.length < 1000) break; }
+  LOG = L.concat(LOG.filter(x => !L.length || x.at > L[L.length - 1].at)); }
+let CMAP = new Map();
+async function build(rows, keys) {
+  if (rows) ITEMS = rows.map(x => ({ ...x, deck: keys[x.source_id] })).filter(x => DECKN[x.deck]);
+  ITEMS.forEach(it => { it.chap = chapterOf(it); mix(it); }); CMAP = new Map(ITEMS.map(x => [String(x.id), x]));
+  if (ITEMS.some(x => x.deck === 'mc')) { const X = await mcIndex(), N = X.names || {};
     CHAPTERS.mc = MC_PLAN.map(([k, nm, exp], i) => [k, `${String(i + 1).padStart(2, '0')} · ${nm}`, /$^/, exp]);
-    for (const k of new Set(ITEMS.filter(x => x.deck === 'mc').map(x => x.chap))) if (!CHAPTERS.mc.find(c => c[0] === k)) CHAPTERS.mc.push([k, (N.subjects || {})[k] || k, /$^/, 0]); }
+    for (const k of new Set(ITEMS.filter(x => x.deck === 'mc').map(x => x.chap))) if (!CHAPTERS.mc.find(c => c[0] === k)) CHAPTERS.mc.push([k, (N.subjects || {})[k] || k, /$^/, 0]); } }
+async function load() {
+  if (DEMO) { await seed(); await build(null); return; }
+  const uid = D.user.id, cached = await idbCards('get');
+  if (cached && cached.uid === uid && cached.rows?.length) { // instant start from the phone's copy
+    await build(cached.rows, deckKeys()); await loadProg();
+    (async () => { try { await seed(); const keys = deckKeys(), fp = await fingerprint(keys); if (fp && fp !== cached.fp) { const rows = await fetchRows(keys); await idbCards('put', { uid, fp, rows }); await build(rows, keys); } await loadProg(); dispatchEvent(new Event('lp-cards')); } catch (e) { console.warn('card refresh', e); } })();
+    return; }
+  await seed(); const keys = deckKeys(), rows = await fetchRows(keys), fp = await fingerprint(keys);
+  await idbCards('put', { uid, fp, rows }); await build(rows, keys); await loadProg();
 }
 function mix(it) { // stable shuffle per card so the right answer isn't always in the same place
   if (it._mixed || !Array.isArray(it.options)) return; it._mixed = true;
@@ -314,7 +330,7 @@ export function todayCards(deck, n = 3, skip = []) { // Today/pop-up sessions: a
   const fresh = pool.filter(x => st(x) === 'new'), out = [...due.slice(0, 1), ...fresh.slice(0, n)];
   for (const x of due.slice(1)) if (out.length < n) out.push(x);
   return out.slice(0, n); }
-export const getCard = id => ITEMS?.find(x => String(x.id) === String(id));
+export const getCard = id => CMAP.get(String(id)) || ITEMS?.find(x => String(x.id) === String(id));
 export function answerCard(id, idx, src = 'today') { const it = ITEMS?.find(x => String(x.id) === String(id)); if (!it) return null; const ok = idx === it.correct; grade(it, ok, idx, src); return { ok, it }; }
 // ---- Hints: 3 per card, shown one at a time before answering. ChatGPT's hints (meta.h1–h3) where the card has them;
 // otherwise the app makes them: the topic, then rule out one wrong option, then two (50:50).
