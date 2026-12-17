@@ -91,11 +91,18 @@ async function maxSeq(sid) { const { data } = await sb.from('content_items').sel
 const idbCards = (op, val) => new Promise(res => { try { const r = indexedDB.open('lp-cards', 1); r.onupgradeneeded = () => r.result.createObjectStore('k');
   r.onsuccess = () => { try { const tx = r.result.transaction('k', op === 'get' ? 'readonly' : 'readwrite'), q = op === 'get' ? tx.objectStore('k').get('items') : tx.objectStore('k').put(val, 'items'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }; r.onerror = () => res(null); } catch (e) { res(null); } });
 const deckKeys = () => Object.fromEntries(D.sources.filter(s => s.kind === 'deck').map(s => [s.id, s.meta?.key]));
+// Light first: only what's needed to show and answer a card (~3 MB of the 13 MB). The long "full page" notes follow in the background.
+const LIGHT = 'id,source_id,seq,ext_key,topic,front,options,correct,back,explanation,m_subject:meta->>subject,m_level:meta->>level,m_check:meta->>claude_check,m_h1:meta->>h1,m_h2:meta->>h2,m_h3:meta->>h3';
 async function fetchRows(keys) { const data = [];
-  for (let f = 0; ; f += 1000) { // Supabase returns at most 1000 rows per request
-    const r = await sb.from('content_items').select('id,source_id,seq,ext_key,topic,front,options,correct,back,explanation,body,meta').in('source_id', Object.keys(keys)).not('options', 'is', null).order('source_id').order('seq').range(f, f + 999);
-    if (r.error) throw r.error; data.push(...r.data); if (r.data.length < 1000) break; }
+  for (let f = 0; ; f += 400) { // small pages so a slow phone connection never stalls on one huge reply
+    const r = await sb.from('content_items').select(LIGHT).in('source_id', Object.keys(keys)).not('options', 'is', null).order('source_id').order('seq').range(f, f + 399);
+    if (r.error) throw r.error; data.push(...r.data.map(x => { const { m_subject, m_level, m_check, m_h1, m_h2, m_h3, ...y } = x; y.meta = { subject: m_subject, level: m_level, claude_check: m_check, h1: m_h1, h2: m_h2, h3: m_h3 }; return y; })); if (r.data.length < 400) break; }
   return data; }
+async function fetchBodies(keys, rows) { const by = new Map(rows.map(x => [String(x.id), x]));
+  for (let f = 0; ; f += 150) { const r = await sb.from('content_items').select('id,body').in('source_id', Object.keys(keys)).not('options', 'is', null).not('body', 'is', null).order('id').range(f, f + 149);
+    if (r.error) return false; r.data.forEach(x => { const row = by.get(String(x.id)); if (row) row.body = x.body; const it = CMAP.get(String(x.id)); if (it) it.body = x.body; }); if (r.data.length < 150) break; }
+  return true; }
+const withBodies = (uid, fp, keys, rows) => fetchBodies(keys, rows).then(ok => ok && idbCards('put', { uid, fp, rows, bodies: true })).catch(() => {});
 async function fingerprint(keys) { const r = await sb.from('content_items').select('updated_at', { count: 'exact' }).in('source_id', Object.keys(keys)).order('updated_at', { ascending: false }).limit(1);
   return r.error ? null : `${r.count}|${r.data?.[0]?.updated_at || ''}|${Object.keys(keys).sort().join(',')}`; }
 async function loadProg() {
@@ -116,10 +123,13 @@ async function load() {
   const uid = D.user.id, cached = await idbCards('get');
   if (cached && cached.uid === uid && cached.rows?.length) { // instant start from the phone's copy
     await build(cached.rows, deckKeys()); await loadProg();
-    (async () => { try { await seed(); const keys = deckKeys(), fp = await fingerprint(keys); if (fp && fp !== cached.fp) { const rows = await fetchRows(keys); await idbCards('put', { uid, fp, rows }); await build(rows, keys); } await loadProg(); dispatchEvent(new Event('lp-cards')); } catch (e) { console.warn('card refresh', e); } })();
+    (async () => { try { await seed(); const keys = deckKeys(), fp = await fingerprint(keys);
+      if (fp && fp !== cached.fp) { const rows = await fetchRows(keys); await idbCards('put', { uid, fp, rows }); await build(rows, keys); await loadProg(); dispatchEvent(new Event('lp-cards')); withBodies(uid, fp, keys, rows); }
+      else { await loadProg(); dispatchEvent(new Event('lp-cards')); if (!cached.bodies) withBodies(uid, cached.fp, keys, cached.rows); } } catch (e) { console.warn('card refresh', e); } })();
     return; }
   await seed(); const keys = deckKeys(), rows = await fetchRows(keys), fp = await fingerprint(keys);
   await idbCards('put', { uid, fp, rows }); await build(rows, keys); await loadProg();
+  withBodies(uid, fp, keys, rows); // full pages arrive later; cards work without them
 }
 function mix(it) { // stable shuffle per card so the right answer isn't always in the same place
   if (it._mixed || !Array.isArray(it.options)) return; it._mixed = true;
@@ -216,7 +226,7 @@ function cardHTML(it, review) {
     ${ans ? `${review ? '' : `<div class="mc-fb ${ok ? 'ok' : 'no'}">${ok ? '✓ Correct' : '✗ Not quite: the answer is ' + 'ABCDE'[it.correct]}</div>`}
       <div class="mc-lv"><div class="mc-l"><span class="mc-ln">1 · Short answer</span>${rich(it.back)}</div>
       ${lvl >= 2 ? `<div class="mc-l"><span class="mc-ln">2 · Explained</span>${rich(it.explanation)}</div>` : ''}
-      ${lvl >= 3 ? `<div class="mc-l mc-page"><span class="mc-ln">3 · Full page</span>${rich(it.body)}</div>` : ''}</div>` : ''}
+      ${lvl >= 3 ? `<div class="mc-l mc-page"><span class="mc-ln">3 · Full page</span>${it.body ? rich(it.body) : '<p class="small mute">The full page is still downloading in the background; try again in a minute.</p>'}</div>` : ''}</div>` : ''}
   </div>`;
 }
 
