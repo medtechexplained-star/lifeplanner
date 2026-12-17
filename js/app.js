@@ -117,7 +117,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v59', WEB_AT = '17 Dec 2026, 1:15 PM'; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v60', WEB_AT = '17 Dec 2026, 1:20 PM'; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -601,6 +601,11 @@ $('siForm').addEventListener('submit', siSubmit); $('siCodeForm').addEventListen
 const badgeCheck = () => document.body.classList.toggle('nfbadge', !!document.querySelector('#nl-badge-frame,#nl-hud-frame'));
 initAssist(); badgeCheck(); new MutationObserver(badgeCheck).observe(document.body, { childList: true });
 if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('sw.js').catch(() => {});
+// self-update: on opening (and when the app comes back to the front), ask the server which screens version is live; if newer, refresh once
+function autoUpdate() { if (DEMO || !navigator.onLine) return; fetch('content/version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
+  if (!v?.v || v.v === WEB_V) return; const k = 'lp_upd_' + v.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+  toast(`Updating to ${v.v}…`); flush().catch(() => {}).finally(() => (navigator.serviceWorker?.getRegistrations?.() || Promise.resolve([])).then(rs => Promise.all(rs.map(r => r.update()))).finally(() => setTimeout(() => location.reload(), 600))); }).catch(() => {}); }
+setTimeout(autoUpdate, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) autoUpdate(); });
 (async () => {
   try { mode = await start(t => toast(t)); } catch (e) { console.error(e); mode = 'signin'; }
   if (mode === 'offline' || mode === 'demo') mode = 'ready';

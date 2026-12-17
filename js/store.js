@@ -37,7 +37,7 @@ export function engineInput() {
   const st = D.settings || {}, week = {};
   for (let i = 0; i < 7; i++) {
     const r = D.rota.find(x => x.weekday === i) || {}, o = (st.dayOverrides || {})[i] || {};
-    week[i] = { on: !!r.on_duty, start: T5(r.start_time) || '08:00', end: T5(r.end_time) || '18:00', label: r.label || (r.on_duty ? 'Hospital' : 'Off'), wake: o.wake, sleep: o.sleep };
+    week[i] = { on: !!r.on_duty, start: T5(r.start_time) || '08:00', end: T5(r.end_time) || '18:00', label: r.label || (r.on_duty ? 'Hospital' : 'Off'), wake: o.wake, sleep: o.sleep, brk: o.brk };
   }
   return {
     settings: { wake: st.wake || '06:30', sleep: st.sleep || '23:00', travel: st.travel ?? 20, prayerBuf: st.prayerBuf ?? 15, cap: st.cap ?? 8, capWork: st.capWork ?? 3, lat: st.lat ?? 51.5074, lng: st.lng ?? -0.1278, week },

@@ -47,7 +47,11 @@ export function dayBlocks(date, S) {
   b.push({ s: sleep, e: 1440, kind: 'sleep', title: 'Sleep' });
   if (wd.on) {
     const s = toMin(wd.start), e = (wd.end === '00:00' || !wd.end) ? 1440 : toMin(wd.end), t = +st.travel || 0;
-    b.push({ s: Math.max(0, s - t), e: Math.min(1440, e + t), kind: 'work', title: wd.label || 'Hospital', core: [s, e] });
+    const br = /^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(wd.brk || ''), b0 = br && toMin(br[1]), b1 = br && toMin(br[2]);
+    if (br && b0 > s && b1 < e && b1 > b0) { // list day in two sessions with a break between (lunch / Dhuhr)
+      b.push({ s: Math.max(0, s - t), e: b0, kind: 'work', title: (wd.label || 'Hospital') + ' · morning', core: [s, b0] });
+      b.push({ s: b1, e: Math.min(1440, e + t), kind: 'work', title: (wd.label || 'Hospital') + ' · afternoon', core: [b1, e] });
+    } else b.push({ s: Math.max(0, s - t), e: Math.min(1440, e + t), kind: 'work', title: wd.label || 'Hospital', core: [s, e] });
   }
   const p = prayerTimes(date, +st.lat, +st.lng), buf = +st.prayerBuf || 0;
   for (const k of ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']) {
