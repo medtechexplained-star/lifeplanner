@@ -5,6 +5,7 @@ import { renderCards, bindCards, setDeck, cardsReady, todayCards, answerCard, ca
 import { D, DEMO, start, onChange, engineInput, doneMap, sessionAt, upsert, remove, saveSettings, saveNow, signIn, signOut, flush, verifyCode, signInPassword, setPassword } from './store.js';
 import { initAssist } from './assist.js';
 import { renderShop, shopClick, shopDate, shopDue } from './shop.js';
+import { quranGaps } from './quran.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -117,7 +118,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v64', WEB_AT = '18 Dec 2026, 11:30 AM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v65', WEB_AT = '18 Dec 2026, 10:40 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -236,7 +237,7 @@ function renderToday0() {
         if (n > 0) { const used = Object.entries(CS).filter(([x]) => x.startsWith(k)).flatMap(([, v]) => v.ids), cs = (() => { const a2 = todayCards('anaes', 2, used), i1 = todayCards('icu', 1, [...used, ...a2.map(c => String(c.id))]), got = [...a2, ...i1]; return got.length < 3 ? [...got, ...todayCards('anaes', 3 - got.length, [...used, ...got.map(c => String(c.id))])] : got; })(); if (cs.length) { set = { ids: cs.map(c => String(c.id)), ans: {} }; D.settings.cardSets = { ...CS, [key]: set }; setTimeout(() => saveSettings({ cardSets: D.settings.cardSets }), 0); } } }
       if (set) { const items = set.ids.map(getCard).filter(Boolean), A2 = Object.fromEntries(set.ids.map(id => [id, set.ans[id] || answeredOn(id, k)]).filter(([, v]) => v)), nA = Object.keys(A2).length;
         if (nA >= set.ids.length) cls += ' done'; meta = `${nA}/${set.ids.length} answered · today ${Object.entries(CS).filter(([x]) => x.startsWith(k + '|pc')).reduce((s2, [, v]) => s2 + v.ids.filter(id => v.ans[id] || answeredOn(id, k)).length, 0)}/15`;
-        extra = `<details class="tdx" data-grp="cards" data-tdk="pc${pi}"${window.TDO?.['pc' + pi] ? ' open' : ''}><summary>${nA}/${set.ids.length} answered · answer here</summary>${items.map(it => cardInline(it, key, set.ans[it.id]?.i ?? (A2[it.id] ? -1 : undefined))).join('')}<button class="tgl tgl-b" data-tdclose="pc${pi}" aria-label="Close these cards">▴ Close cards</button></details>`; }
+        extra = `<details class="tdx" data-grp="cards" data-tdk="pc${pi}"${window.TDO?.['pc' + pi] ? ' open' : ''}><summary>${nA}/${set.ids.length} answered · answer here</summary><div class="csw" data-k="c${key}">${items.map((it, ci) => `<div class="csw-p">${cardInline(it, key, set.ans[it.id]?.i ?? (A2[it.id] ? -1 : undefined))}</div><div class="csw-p csw-x">${cardExtras(it, ci + 1)}</div>`).join('')}</div><div class="qsw-dots csw-dots" aria-hidden="true">${items.flatMap(() => ['<i class="q"></i>', '<i></i>']).join('')}<span>swipe → card, then its extras</span></div><button class="tgl tgl-b" data-tdclose="pc${pi}" aria-label="Close these cards">▴ Close cards</button></details>`; }
       else meta = isT ? (T && !T.left ? "Today's target met ✓ (extra cards are in Education)" : `about ${nEst} card${nEst === 1 ? '' : 's'}, set when the prayer is due`) : '3+ cards, chosen on the day'; }
     if (b.kind === 'meal') { const m = MEALS[b.meal] || {}; meta = `about ${b.kcal} kcal of ${kcal} today`; if (m.done) cls += ' done';
       const mine = true, opts = myMeals(b.meal) /* only foods Mo actually buys (Medina / Eurospar) */, sg = opts.length ? opts[(doy(dayView) + (m.sug || 0)) % opts.length] : null;
@@ -563,6 +564,46 @@ function scheduleReminders() {
 // ---------- render ----------
 const R = { today: renderToday, quran: renderQuran, anaes: renderAnaes, edu: renderEdu, biz: renderBiz, books: renderBooksView, shop: renderShopView, plan: renderPlan, me: renderMe };
 let rq = 0;
+// ---- Card extras page (to the right of each card): note, link, web search; voice and sketch come next
+function cardExtras(it, n) { const N = (D.settings.cnotes || {})[it.id] || [];
+  return `<div class="cx"><b>Q${n} · my extras</b><textarea data-cnotein="${esc(it.id)}" rows="2" placeholder="Note to self about this question…"></textarea>
+  <div class="qsw-a"><button class="pri" data-cnote="${esc(it.id)}">Save note</button><button data-csearch="${esc(String(it.front || '').slice(0, 120))}">🔍 Search the web</button></div>
+  <div class="qsw-a"><input data-clinkin="${esc(it.id)}" placeholder="YouTube or article link"><button data-clink="${esc(it.id)}">Save link</button></div>
+  <div class="qsw-a"><button disabled>🎙 Voice · coming next</button><button disabled>🖌 Sketch · coming next</button></div>
+  ${N.map(x => `<div class="qsw-c"><span class="qsw-s">${esc(x.at)}</span>${x.kind === 'link' ? `<p class="qsw-t"><a href="${esc(x.t)}" target="_blank" rel="noopener">${esc(x.t)}</a></p>` : `<p class="qsw-t">${esc(x.t)}</p>`}</div>`).join('')}
+  <div class="qsw-s">Saved with this card; it shows in your answer report.</div></div>`; }
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  const add = (id, n) => { const C = { ...(D.settings.cnotes || {}) }; C[id] = [...(C[id] || []), n]; D.settings.cnotes = C; saveSettings({ cnotes: C }); render(); };
+  const at = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  if (b.dataset.cnote) { const i = document.querySelector(`[data-cnotein="${CSS.escape(b.dataset.cnote)}"]`), t = (i?.value || '').trim(); if (t) add(b.dataset.cnote, { kind: 'note', t, at }); }
+  if (b.dataset.clink) { const i = document.querySelector(`[data-clinkin="${CSS.escape(b.dataset.clink)}"]`), t = (i?.value || '').trim(); if (/^https?:\/\//i.test(t)) add(b.dataset.clink, { kind: 'link', t, at }); else if (i) { i.setCustomValidity('Paste a link starting with https://'); i.reportValidity(); } }
+  if (b.dataset.csearch) window.open('https://www.google.com/search?q=' + encodeURIComponent(b.dataset.csearch), '_blank'); });
+// swipe boxes: dots follow the page you're on; the page survives redraws (the sheet refreshes every minute)
+const SWP = {};
+document.addEventListener('scroll', e => { const el = e.target; if (!el.classList || !(el.classList.contains('qsw') || el.classList.contains('csw'))) return;
+  const i = Math.round(Math.abs(el.scrollLeft) / Math.max(1, el.clientWidth)); if (el.dataset.k) SWP[el.dataset.k] = el.scrollLeft;
+  const dots = el.nextElementSibling; if (dots?.classList.contains('qsw-dots')) [...dots.querySelectorAll('i')].forEach((d, j) => d.classList.toggle('on', j === i)); }, true);
+function keepSwipes() { document.querySelectorAll('.qsw[data-k], .csw[data-k]').forEach(el => { const v = SWP[el.dataset.k]; if (v) el.scrollLeft = v; }); }
+// ---- AI tasks (bottom of Today): work for Claude, split into small daily pieces so the weekly allowance is spread out.
+// Nothing runs by itself: Mo copies a task's prompt into a new chat in the project when he chooses. A task disappears once its content is in the app.
+function aiPrompt(g) { const when = g.day === 0 ? 'today' : g.day === 1 ? 'tomorrow' : `in ${g.day} days`;
+  return `LifePlanner AI task · Quran rak'ah extras ${g.from}–${g.to} (needed ${when})
+Category ORG. Repos: medtechexplained-star/lifeplanner (live site) and medtechexplained-star/MoPlanner (copy in web/).
+Add rak'ah extras for these ${g.refs.length} verses: ${g.refs.join(', ')}.
+For each verse key "S:A" in content/qextra.json → v (the entry exists with f = التفسير الميسر and e = English; keep them), add:
+  m: Egyptian colloquial meaning, 1–2 short sentences, faithful to f (التفسير الميسر); no new rulings; keep the context of the tafsir in verses on law, fighting or punishment.
+  d: one short dua matching the verse's theme. Prefer a Quranic dua (s = surah name + verse number in Arabic) or a well-known authentic hadith dua (s = "حديث، <collection>"); otherwise a general dua (s = "دعاء عام").
+  s: the source as above.
+Then: validate the JSON, write the same file to both repos (lifeplanner content/qextra.json and MoPlanner web/content/qextra.json), change no other file, commit "qextra ${g.from}–${g.to}", push.
+Reply in one line: how many verses were added. Do not start any other task.`; }
+function aiTasksHTML() { let G = []; try { G = quranGaps(6); } catch (e) {}
+  const rows = G.map((g, i) => `<li class="ai-t${i === 0 ? ' next' : ''}"><div><b>${i === 0 ? 'Next · ' : ''}Quran extras ${esc(g.from)}–${esc(g.to)}</b><div class="small mute">${g.refs.length} verses · dua + Egyptian meaning · needed ${g.day === 0 ? 'today' : g.day === 1 ? 'tomorrow' : 'in ' + g.day + ' days'} · about one short chat</div></div><button data-aicopy="${i}">📋 Copy prompt</button></li>`).join('');
+  window.__AIG = G;
+  return `<div class="card ai-tasks"><h2 style="margin-top:0">AI tasks <span class="small mute">(for Claude, not for you)</span></h2>
+    <p class="small mute">Small pieces of content work for the coming days, so your weekly allowance is spread out. Tap Copy, open a new chat in this project, paste and send. Do one a day, earliest first; a task disappears once its content is in the app.</p>
+    ${rows ? `<ol class="ai-l">${rows}</ol>` : '<p class="small">Nothing due: the next 6 days of rak\'ah extras are ready ✓</p>'}</div>`; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-aicopy]'); if (!b) return; const g = (window.__AIG || [])[+b.dataset.aicopy]; if (!g) return;
+  copyStr(aiPrompt(g), 'the task prompt'); });
 let ANC = null;
 const scroller = el => { for (let p = el && el.parentElement; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (/(auto|scroll)/.test(s.overflowY) && p.scrollHeight > p.clientHeight) return p; } return document.scrollingElement; };
 document.addEventListener('click', e => { const x = e.target.closest('button,summary'); if (!x || !x.closest('#v-today,#v-quran,#v-edu')) { ANC = null; return; }
@@ -575,7 +616,7 @@ function render() {
   cancelAnimationFrame(rq);
   rq = requestAnimationFrame(() => {
     const a = document.activeElement; if (view === 'quran' && a && a.id === 'qSlider') return; if (view === 'plan' && a && a.closest('#v-plan') && a.matches('input,select')) return; // don't redraw under the cursor
-    if (mode !== 'signin') { (R[view] || renderToday)(); keepPlace(); }
+    if (mode !== 'signin') { (R[view] || renderToday)(); if (view === 'today') $('v-today').insertAdjacentHTML('beforeend', aiTasksHTML()); keepSwipes(); keepPlace(); }
     $('sync').textContent = WHERE + ' · ' + (DEMO ? 'Demo mode' : !D.online ? 'Offline · saved on this device' : D.pending ? `Syncing ${D.pending}…` : 'Synced');
   });
 }

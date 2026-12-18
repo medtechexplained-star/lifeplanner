@@ -5,7 +5,7 @@ import { ymd } from './engine.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const AN = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-let QT = null, ENG = null, TAF = null, loading = null, QU = null;
+let QT = null, ENG = null, TAF = null, loading = null, QU = null, QX = null;
 // Rak'ah units: first two rak'ahs of the 5 prayers, ~3 verses each, mapped through the whole Quran.
 export const PRAYERS = [['Fajr', 'الفجر', '47,111,209'], ['Dhuhr', 'الظهر', '214,160,20'], ['Asr', 'العصر', '46,139,61'], ['Maghrib', 'المغرب', '217,101,27'], ['Isha', 'العشاء', '107,63,193']];
 const dayN = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
@@ -43,13 +43,32 @@ export function advanceTo(ref) { // "2:45" = read up to and including this verse
   let i = QU.findIndex(x => x[0] > g); if (i < 0) i = 0; keepU({ pos: i }); return true; }
 export const threadRef = () => { if (!QU || !QT) return ''; const v = QT.v[QU[qs().pos][0] - 1]; return `${QT.surahs[v[0] - 1][3]} ${v[0]}:${v[1]}`; };
 function todayMap() { const m = {}; if (!QU) return m; for (const x of threadFor(new Date())) if (x.u != null) { const [a, b] = QU[x.u]; for (let g = a; g <= b; g++) m[g] = [x.p, x.r]; } return m; }
+// ---- Swipe pages inside each rak'ah (right-to-left): verses → dua → meaning → my notes. Pages appear only where content exists.
+const TAGS = ['أ', 'ب', 'ج'];
+const qp = () => ({ dua: true, mean: true, mine: true, ...(D.settings.qpanes || {}) });
+window.QML = window.QML || null; window.QTAG = window.QTAG || {};
 function slotHTML(x, dayOk) {
   if (x.u == null) return `<div class="qu-u r${x.r + 1} missed"><div class="qu-meta"><span>Rak'ah ${x.r + 1} · missed: its verses moved on to the next rak'ah</span></div></div>`;
   const [a, b] = QU[x.u], va = QT.v[a - 1], vb = QT.v[b - 1], on = x.st === 'read';
-  const txt = QT.v.slice(a - 1, b).map(v => `${esc(v[4])} <span class="q-n">${AN(v[1])}</span>`).join(' ');
+  const vs = QT.v.slice(a - 1, b), key = v => `${v[0]}:${v[1]}`, X = QX || {}, ex = vs.map(v => X[key(v)] || null), P = qp();
+  const txt = vs.map(v => `${esc(v[4])} <span class="q-n">${AN(v[1])}</span>`).join(' ');
   const btn = dayOk && x.st !== 'future' ? `<button data-qslot="${x.p}|${x.r}" class="${on ? 'on' : 'pri'}">${on ? '✓ Read' : 'Mark read'}</button>` : '';
-  return `<div class="qu-u r${x.r + 1}${on ? ' done' : ''}"><div class="qu-meta"><span>Rak'ah ${x.r + 1} · ${esc(QT.surahs[va[0] - 1][3])} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''} · p.${va[2]}</span><span>${btn}</span></div><div class="qu-t">${txt}</div>${btn && b - a >= 1 ? `<div class="qu-end">${btn}</div>` : ''}</div>`;
+  const meta = `<div class="qu-meta"><span>Rak'ah ${x.r + 1} · ${esc(QT.surahs[va[0] - 1][3])} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''} · p.${va[2]}</span><span>${btn}</span></div>`;
+  const pages = [`<div class="qsw-p"><div class="qu-t">${txt}</div>${btn && b - a >= 1 ? `<div class="qu-end">${btn}</div>` : ''}</div>`];
+  const tag = i => vs.length > 1 ? `<b class="qtg">${TAGS[i] || i + 1}</b>` : '';
+  if (P.dua && ex.some(e => e?.d)) pages.push(`<div class="qsw-p qsw-dua" dir="rtl"><div class="qsw-h">أدعية تناسب الآيات</div>${vs.map((v, i) => ex[i]?.d ? `<div class="qsw-c">${tag(i)}<span class="qsw-s">${esc(v[1] + '')} · ${esc(ex[i].s || '')}</span><p class="qsw-d">${esc(ex[i].d)}</p></div>` : '').join('')}</div>`);
+  if (P.mean && ex.some(e => e?.f || e?.m || e?.e)) { const has = { m: ex.some(e => e?.m), f: ex.some(e => e?.f), e: ex.some(e => e?.e) }, L = (window.QML && has[window.QML]) ? window.QML : has.m ? 'm' : 'f';
+    pages.push(`<div class="qsw-p qsw-mean" dir="rtl"><div class="qsw-h">المعنى</div><div class="qsw-l">${[['f', 'الفصحى الميسرة'], ['m', 'العامية المصرية'], ['e', 'English']].filter(([k]) => has[k]).map(([k, l]) => `<button data-qml="${k}" class="${k === L ? 'on' : ''}">${l}</button>`).join('')}</div>${vs.map((v, i) => ex[i]?.[L] ? `<div class="qsw-c">${tag(i)}<span class="qsw-s">${esc(v[1] + '')}</span><p class="qsw-t"${L === 'e' ? ' dir="ltr"' : ''}>${esc(ex[i][L])}</p></div>` : '').join('')}<div class="qsw-s">${L === 'f' ? 'التفسير الميسر' : L === 'e' ? 'Pickthall' : 'مسودة بالعامية للمراجعة'}</div></div>`); }
+  if (P.mine) { const N = (D.settings.qnotes || {})[a] || [], tg = window.QTAG[a] || (vs.length > 1 ? 'الكل' : '');
+    pages.push(`<div class="qsw-p qsw-mine" dir="rtl"><div class="qsw-h">إضافاتي</div>${vs.length > 1 ? `<div class="qsw-l">عن: ${[...TAGS.slice(0, vs.length), 'الكل'].map(t => `<button data-qtag="${a}|${t}" class="${t === tg ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}
+      <textarea data-qnotein="${a}" rows="2" placeholder="ملاحظة أو تأمل…"></textarea><div class="qsw-a"><button class="pri" data-qnote="${a}">حفظ الملاحظة</button><button data-qsearch="${esc(QT.surahs[va[0] - 1][3])} ${va[1]}">🔍 بحث عن تفسيرها</button></div>
+      <div class="qsw-a"><input data-qlinkin="${a}" placeholder="رابط (يوتيوب أو مقال)" dir="ltr"><button data-qlink="${a}">حفظ الرابط</button></div>
+      <div class="qsw-a"><button disabled title="قريبًا">🎙 تسجيل صوت · قريبًا</button><button disabled title="قريبًا">🖌 رسم · قريبًا</button></div>
+      ${N.map(n => `<div class="qsw-c"><span class="qsw-s">${esc(n.tag || '')} · ${esc(n.at || '')}</span>${n.kind === 'link' ? `<p class="qsw-t" dir="ltr"><a href="${esc(n.t)}" target="_blank" rel="noopener">${esc(n.t)}</a></p>` : `<p class="qsw-t">${esc(n.t)}</p>`}</div>`).join('')}</div>`); }
+  const dots = pages.length > 1 ? `<div class="qsw-dots" aria-hidden="true">${pages.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}<span>اسحب ← ${pages.length} صفحات</span></div>` : '';
+  return `<div class="qu-u r${x.r + 1}${on ? ' done' : ''}">${meta}<div class="qsw" dir="rtl" data-k="q${a}|${x.p}|${x.r}">${pages.join('')}</div>${dots}</div>`;
 }
+export function qPaneBar() { const P = qp(); return `<div class="qpb small"><span>صفحات كل ركعة:</span>${[['dua', 'أدعية'], ['mean', 'المعنى'], ['mine', 'إضافاتي']].map(([k, l]) => `<button data-qpane="${k}" class="${P[k] ? 'on' : ''}" aria-pressed="${P[k]}">${P[k] ? '✓ ' : ''}${l}</button>`).join('')}</div>`; }
 const slotSum = x => { if (x.u == null) return `R${x.r + 1} missed`; const [a, b] = QU[x.u], va = QT.v[a - 1], vb = QT.v[b - 1]; return `R${x.r + 1} ${QT.surahs[va[0] - 1][3]} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''}${x.st === 'read' ? ' ✓' : ''}`; };
 const advBox = () => `<div class="qu-adv small"><span class="mute">Thread is at <b>${esc(threadRef())}</b>. Read more in a Quran session?</span> <input data-qadv placeholder="read up to e.g. 2:45" size="16"> <button data-qadvgo>Move thread</button></div>`;
 let TMAP = {};
@@ -99,7 +118,7 @@ export async function renderQuran(el) {
       <input type="number" min="1" max="604" value="${p}" id="qNum" aria-label="Page number"></div>`;
   const body = el.querySelector('.q-body');
   await loadUnits(); TMAP = todayMap();
-  if (s.stage === 'salah') { el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = true; el.querySelector('.q-meaning').innerHTML = ''; body.innerHTML = salahHTML(); return; }
+  if (s.stage === 'salah') { el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = true; el.querySelector('.q-meaning').innerHTML = ''; body.innerHTML = qPaneBar() + salahHTML(); return; }
   el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = false;
   if (s.stage === 'wird') { if (!body.querySelector('iframe')) body.innerHTML = '<iframe class="q-wird" src="legacy/wird.html" title="Wird"></iframe>'; el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = true; el.querySelector('.q-meaning').innerHTML = ''; return; }
   if (s.stage === 'text') body.innerHTML = `<div class="q-plain">${pageHTML(p, 'q-pg-plain')}</div>`;
@@ -151,7 +170,7 @@ export const todayKey = () => ymd(new Date());
 
 // ---- Today sheet: rak'ah verses inside each prayer row ----
 let WIRD = null;
-export function quranReady() { return Promise.all([load(), loadUnits(), WIRD ? 0 : fetch('legacy/wird.json').then(r => r.json()).then(x => { WIRD = x; }).catch(() => {})]); }
+export function quranReady() { return Promise.all([load(), loadUnits(), QX ? 0 : fetch('content/qextra.json').then(r => r.json()).then(x => { QX = x.v || {}; }).catch(() => { QX = {}; }), WIRD ? 0 : fetch('legacy/wird.json').then(r => r.json()).then(x => { WIRD = x; }).catch(() => {})]); }
 const PN = { Fajr: 0, Dhuhr: 1, Asr: 2, Maghrib: 3, Isha: 4 };
 export function prayerVerses(date, name, open) {
   const p = PN[name]; if (p == null || !QU || !QT) return '';
@@ -168,6 +187,14 @@ export function toggleWird(date, k) { const key = ymd(date); let v = (D.settings
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.qslot) { const [p, r] = b.dataset.qslot.split('|').map(Number); markSlot(p, r); window.dispatchEvent(new Event('lp-rerender')); }
+  const rr = () => window.dispatchEvent(new Event('lp-rerender')), today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  if (b.dataset.qml) { window.QML = b.dataset.qml; rr(); }
+  if (b.dataset.qpane) { const P = { ...qp() }; P[b.dataset.qpane] = !P[b.dataset.qpane]; D.settings.qpanes = P; saveSettings({ qpanes: P }); rr(); }
+  if (b.dataset.qtag) { const [a, t] = b.dataset.qtag.split('|'); window.QTAG[a] = t; rr(); }
+  const addN = (a, n) => { const Q = { ...(D.settings.qnotes || {}) }; Q[a] = [...(Q[a] || []), n]; D.settings.qnotes = Q; saveSettings({ qnotes: Q }); rr(); };
+  if (b.dataset.qnote) { const a = b.dataset.qnote, i = document.querySelector(`[data-qnotein="${a}"]`), t = (i?.value || '').trim(); if (t) addN(a, { kind: 'note', t, tag: window.QTAG[a] || 'الكل', at: today() }); }
+  if (b.dataset.qlink) { const a = b.dataset.qlink, i = document.querySelector(`[data-qlinkin="${a}"]`), t = (i?.value || '').trim(); if (/^https?:\/\//i.test(t)) addN(a, { kind: 'link', t, tag: window.QTAG[a] || 'الكل', at: today() }); else if (i) { i.setCustomValidity('Paste a link starting with https://'); i.reportValidity(); } }
+  if (b.dataset.qsearch) window.open('https://www.google.com/search?q=' + encodeURIComponent('تفسير سورة ' + b.dataset.qsearch), '_blank');
   if (b.dataset.qadvgo !== undefined) { const i = b.parentElement.querySelector('[data-qadv]'); if (advanceTo(i.value)) window.dispatchEvent(new Event('lp-rerender')); else i.setCustomValidity('Type surah:verse, e.g. 2:45'), i.reportValidity(); }
 });
 
@@ -182,3 +209,9 @@ export function overlayVerseCards(date, onlyP) {
 }
 export function overlayMark(p, r) { const t = threadFor(new Date()).find(x => x.p === p && x.r === r); if (t && t.st !== 'read') markSlot(p, r); }
 export { loadMeaning as quranMeaningReady };
+// ---- AI tasks: which of the next days' rak'ah verses still lack a dua + Egyptian meaning (10 rak'ahs a day from the current position)
+export function quranGaps(days = 6) { if (!QU || !QT || !QX) return []; const pos = qs().pos, out = [];
+  for (let d = 0; d < days; d++) { const us = QU.slice(pos + d * 10, pos + d * 10 + 10); if (!us.length) break;
+    const refs = []; us.forEach(([a, b]) => { for (let g = a; g <= b; g++) { const v = QT.v[g - 1], k = `${v[0]}:${v[1]}`; if (!refs.includes(k)) refs.push(k); } });
+    const miss = refs.filter(k => !(QX[k] && QX[k].d && QX[k].m)); if (miss.length) out.push({ day: d, refs: miss, from: miss[0], to: miss[miss.length - 1] }); }
+  return out; }

@@ -301,3 +301,26 @@ body.trailon main{padding-left:70px}
 .trail button.sub.dn.spy{background:#475569}.trail button.sub.dn.spy span{color:#fff}
 
 .trail button.shqb span{color:#b45309}.trail button.shqb.spy span{color:#fff}
+/* v65 swipe pages: Quran rak'ah (right-to-left) and Education cards (left-to-right) */
+.qsw,.csw{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.qsw::-webkit-scrollbar,.csw::-webkit-scrollbar{display:none}
+.qsw-p,.csw-p{flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box;min-width:0}
+.qsw-p{padding:2px 2px 6px}.qsw-p+.qsw-p{border-right:1px dashed var(--line)}
+.qsw-dua{background:#fffbeb;border-radius:10px;padding:8px 10px}.qsw-mean{background:#eff6ff;border-radius:10px;padding:8px 10px}.qsw-mine{background:#faf5ff;border-radius:10px;padding:8px 10px}
+.qsw-h{font-weight:700;font-size:14px;margin:2px 0 6px;color:#334155}
+.qsw-c{background:#fff;border-radius:10px;padding:8px 10px;margin:6px 0;border:1px solid var(--line)}
+.qsw-s{font-size:12px;color:#475569}.qsw-d{margin:4px 0 0;font-size:18px;line-height:1.9;font-weight:600}.qsw-t{margin:4px 0 0;font-size:16px;line-height:1.8}
+.qtg{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#dcfce7;color:#166534;font-size:12px;margin-left:6px}
+.qsw-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:13px}
+.qsw-l button,.qpb button{min-height:36px;padding:2px 10px;border-radius:999px;border:1.5px solid #1e40af;background:#fff;color:#1e40af;font-weight:600}
+.qsw-l button.on,.qpb button.on{background:#1e40af;color:#fff}
+.qsw-mine .qsw-l button{border-color:#7e22ce;color:#7e22ce}.qsw-mine .qsw-l button.on{background:#7e22ce;color:#fff}
+.qsw-a{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.qsw-a input{flex:1 1 160px;min-height:40px;font-size:15px}.qsw-a button{min-height:40px}
+.qsw textarea,.csw textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;min-height:56px;border-radius:10px;border:1px solid var(--line);padding:8px}
+.qsw-dots{display:flex;justify-content:center;align-items:center;gap:5px;margin:4px 0 2px}.qsw-dots i{width:7px;height:7px;border-radius:50%;background:#94a3b8;opacity:.45}.qsw-dots i.on{background:var(--teal);opacity:1}
+.qsw-dots i.q{width:14px;border-radius:4px}.qsw-dots span{font-size:11px;color:#475569;margin-inline-start:6px}
+.cx{background:#faf5ff;border-radius:12px;padding:10px;margin:6px 0}.cx>b{color:#6b21a8}
+.qpb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px;direction:rtl}
+
+.ai-tasks{margin-top:16px;border-top:4px solid #475569}.ai-l{list-style:none;margin:0;padding:0}.ai-t{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.ai-t.next b{color:var(--teal)}.ai-t button{min-height:44px;flex:none}
+.qsw{align-items:flex-start}.qsw-d{font-size:16px;line-height:1.8}.qsw-t{font-size:15px;line-height:1.7}.qsw-c{padding:6px 8px}
