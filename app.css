@@ -293,3 +293,9 @@ body.trailon main{padding-left:70px}
 .trail button.spy.sub{margin-left:12px}.trail button.spy.sub2{margin-left:18px}
 .prs .shq{opacity:.85}.prs .shq b{color:#d97706}
 @media (max-width:699px){.trail button.sub{width:32px}.trail button.sub2{width:26px;margin-left:8px}.trail button.spy.sub{margin-left:9px}.trail button.spy.sub2{margin-left:13px}}
+
+/* v63 rail readability: activity buttons keep their own colour; the one you're at is filled with white text */
+.trail button.sub{background:#fff;border-color:var(--rc)}.trail button.sub span{color:var(--rc);font-weight:700}
+.trail button.sub.spy{background:var(--rc)}.trail button.sub.spy span{color:#fff}
+.trail button.sub.dn{background:#f1f5f9;opacity:.75}.trail button.sub.dn span{color:#475569}
+.trail button.sub.dn.spy{background:#475569}.trail button.sub.dn.spy span{color:#fff}

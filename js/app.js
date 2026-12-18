@@ -106,7 +106,7 @@ function weekReport(d) {
   return head.join('\n') + '\n' + L.join('\n') + '\n'; }
 async function copyStr(t, what) { let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {} if (!ok) { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); } toast(ok ? `Copied ${what}` : 'Copy failed on this device'); }
 // ---- Selection area (above the day sheet): ticked groups are opened, unticked are minimised
-const SELG = [['prayer', 'Prayers & verses'], ['cards', 'Cards'], ['meals', 'Meals'], ['other', 'Other sessions']];
+const SELG = [['prayer', 'Prayers & verses'], ['cards', 'Education'], ['meals', 'Meals'], ['other', 'Other sessions']];
 window.TDSEL = window.TDSEL || null; // null = nothing chosen yet (the sheet's own defaults)
 function selBar() { const S = window.TDSEL, box = on => `<i class="sel-b">${on ? '☑' : '☐'}</i>`, all = S && SELG.every(([g]) => S.has(g)), none = S && !S.size, ovOn = D.settings.ovAuto !== false;
   return `<span class="selbar" role="group" aria-label="Selection area">${window.Android?.overlaySchedule ? `<button class="selc${ovOn ? ' on' : ''}" data-ovtog aria-pressed="${ovOn}" title="Automatic pop-ups on the phone screen">${box(ovOn)}📲 On screen</button>` : ''}<button class="selc${all ? ' on' : ''}" data-tdall="all" aria-pressed="${!!all}">${box(all)}Open all</button>${SELG.map(([g, l]) => `<button class="selc${S && S.has(g) ? ' on' : ''}" data-tdsel="${g}" aria-pressed="${!!(S && S.has(g))}">${box(S && S.has(g))}${l}</button>`).join('')}<button class="selc${none ? ' on' : ''}" data-tdall="none" aria-pressed="${!!none}">${box(none)}Close all</button></span>`; }
@@ -117,7 +117,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v62', WEB_AT = '17 Dec 2026, 1:20 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v63', WEB_AT = '18 Dec 2026, 8:10 AM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -224,18 +224,18 @@ function renderToday0() {
   const wakeM = toMin(engineInput().settings.wake || '06:30'), mt = [wakeM + 30, 630, w0.on && toMin(w0.start || '08:00') < 600 ? 750 : 780, 960, 1140, 1260];
   const mealItems = mealT.map(([id, nm, f], i) => ({ s: mt[i], e: mt[i] + 20, kind: 'meal', title: nm, meal: id, kcal: Math.round(kcal * f / 10) * 10 }));
   const tkey = b => b.kind === 'sleep' && b.s === 0 ? b.e : b.kind === 'prayer' || b.kind === 'verses' || b.kind === 'pcards' ? b.at : b.kind === 'work' ? b.core[0] : b.s;
-  const rows = [...day.all.flatMap(b => b.kind === 'prayer' && PRN.includes(b.title) ? [{ ...b, kind: 'verses', title: `R1 + R2 verses · before ${b.title}`, vfor: b.title }, b, { ...b, kind: 'pcards', at: b.at + 15, title: `Cards after ${b.title}`, pfor: b.title }] : [b]), ...mealItems].sort((a, b) => tkey(a) - tkey(b)).map(b => {
+  const rows = [...day.all.flatMap(b => b.kind === 'prayer' && PRN.includes(b.title) ? [{ ...b, kind: 'verses', title: `R1 + R2 verses · before ${b.title}`, vfor: b.title }, b, { ...b, kind: 'pcards', at: b.at + 15, title: `Education after ${b.title}`, pfor: b.title }] : [b]), ...mealItems].sort((a, b) => tkey(a) - tkey(b)).map(b => {
     let t = hm(b.s), sub = hm(b.e), title = iconFor(b) + ' ' + esc(b.title), meta = '', acts = '', cls = 'k-' + b.kind, st = '';
     if (b.kind === 'sleep') { if (b.s === 0) { t = hm(b.e); sub = ''; title = '⏰ Wake'; acts = `<button class="${marks.wake ? 'on' : 'pri'}" data-mark="wake">${marks.wake ? '✓ Up' : 'Done'}</button>`; if (marks.wake) cls += ' done'; } else { sub = ''; title = '🌙 Wind down and sleep'; } }
     let extra = '';
     if (b.kind === 'pcards') { const pi = PRN.indexOf(b.pfor), key = `${k}|pc${pi}`, CS = D.settings.cardSets || {}; t = hm(b.at); sub = '';
       let set = CS[key]; const T = isT ? dayTarget() : null;
       const pending = Object.entries(CS).filter(([x]) => x.startsWith(k + '|pc')).reduce((a, [, v]) => a + v.ids.filter(id => !v.ans[id] && !answeredOn(id, k)).length, 0);
-      const later = PRN.filter(n2 => !CS[`${k}|pc${PRN.indexOf(n2)}`]).length || 1, nEst = T ? Math.min(10, Math.max(1, Math.ceil(T.target / 5))) : 3; // fixed: the same number after every prayer
+      const later = PRN.filter(n2 => !CS[`${k}|pc${PRN.indexOf(n2)}`]).length || 1, nEst = 3; // fixed: 3 after every prayer (2 anaesthesia + 1 ICU)
       if (!set && isT && T && at(dayView, b.at) <= Date.now() + 3600e3) { const n = nEst; // made when the prayer is due (or within the hour), so extra work earlier shrinks it
-        if (n > 0) { const used = Object.entries(CS).filter(([x]) => x.startsWith(k)).flatMap(([, v]) => v.ids), cs = todayCards(nextDeck(), n, used); if (cs.length) { set = { ids: cs.map(c => String(c.id)), ans: {} }; D.settings.cardSets = { ...CS, [key]: set }; setTimeout(() => saveSettings({ cardSets: D.settings.cardSets }), 0); } } }
+        if (n > 0) { const used = Object.entries(CS).filter(([x]) => x.startsWith(k)).flatMap(([, v]) => v.ids), cs = (() => { const a2 = todayCards('anaes', 2, used), i1 = todayCards('icu', 1, [...used, ...a2.map(c => String(c.id))]), got = [...a2, ...i1]; return got.length < 3 ? [...got, ...todayCards('anaes', 3 - got.length, [...used, ...got.map(c => String(c.id))])] : got; })(); if (cs.length) { set = { ids: cs.map(c => String(c.id)), ans: {} }; D.settings.cardSets = { ...CS, [key]: set }; setTimeout(() => saveSettings({ cardSets: D.settings.cardSets }), 0); } } }
       if (set) { const items = set.ids.map(getCard).filter(Boolean), A2 = Object.fromEntries(set.ids.map(id => [id, set.ans[id] || answeredOn(id, k)]).filter(([, v]) => v)), nA = Object.keys(A2).length;
-        if (nA >= set.ids.length) cls += ' done'; meta = `${nA}/${set.ids.length} answered${T ? ` · today ${T.done}/${T.target}` : ''}`;
+        if (nA >= set.ids.length) cls += ' done'; meta = `${nA}/${set.ids.length} answered · today ${Object.entries(CS).filter(([x]) => x.startsWith(k + '|pc')).reduce((s2, [, v]) => s2 + v.ids.filter(id => v.ans[id] || answeredOn(id, k)).length, 0)}/15`;
         extra = `<details class="tdx" data-grp="cards" data-tdk="pc${pi}"${window.TDO?.['pc' + pi] ? ' open' : ''}><summary>${nA}/${set.ids.length} answered · answer here</summary>${items.map(it => cardInline(it, key, set.ans[it.id]?.i ?? (A2[it.id] ? -1 : undefined))).join('')}<button class="tgl tgl-b" data-tdclose="pc${pi}" aria-label="Close these cards">▴ Close cards</button></details>`; }
       else meta = isT ? (T && !T.left ? "Today's target met ✓ (extra cards are in Education)" : `about ${nEst} card${nEst === 1 ? '' : 's'}, set when the prayer is due`) : '3+ cards, chosen on the day'; }
     if (b.kind === 'meal') { const m = MEALS[b.meal] || {}; meta = `about ${b.kcal} kcal of ${kcal} today`; if (m.done) cls += ' done';
@@ -641,10 +641,10 @@ function buildTodayRail() {
   const done = z => z.rows.every(li => li.classList.contains('done') || li.classList.contains('skip'));
   // under each zone: one indented button per activity, and (for open activities) one more-indented button per part: rak'ah verses, wird, each card
   const rowBtn = (li, z) => { const nm = (li.querySelector('.nm')?.textContent || '').replace(/[▸▾]/g, '').trim(), t = (li.querySelector('.t')?.childNodes[0]?.textContent || '').trim().slice(0, 5);
-    const short = /R1 \+ R2 verses/.test(nm) ? 'Verses' : /Cards after/.test(nm) ? 'Cards' : nm.replace(/^[^A-Za-z؀-ۿ]+/, '').split(/[ ·(:]/)[0].slice(0, 7);
+    const short = /R1 \+ R2 verses/.test(nm) ? 'Quran' : /Education after/.test(nm) ? 'Education' : nm.replace(/^[^A-Za-z؀-ۿ]+/, '').split(/[ ·(:]/)[0].slice(0, 7);
     const dn = li.classList.contains('done') || li.classList.contains('skip'), parts = '';
     return `<button type="button" class="sub${dn ? ' dn' : ''}" data-ti="${li.id}" style="--rc:${z.c};--rl:${z.tint}" title="${esc(t + ' ' + nm)}"><span>${esc(short)}</span></button>${parts}`; };
-  nav.innerHTML = zones.map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="zb${done(z) ? ' dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}</span></button>${z.rows.map(li => rowBtn(li, z)).join('')}`).join('');
+  nav.innerHTML = zones.map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="zb${done(z) ? ' dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}</span></button>${z.rows.filter(li => li.dataset.g === 'prayer' || li.dataset.g === 'cards' || /squat|pull-down|exercise|workout|gym|walk/i.test(li.querySelector('.nm')?.textContent || '')).map(li => rowBtn(li, z)).join('')}`).join('');
   spyToday();
 }
 function spyToday() {
