@@ -299,3 +299,5 @@ body.trailon main{padding-left:70px}
 .trail button.sub.spy{background:var(--rc)}.trail button.sub.spy span{color:#fff}
 .trail button.sub.dn{background:#f1f5f9;opacity:.75}.trail button.sub.dn span{color:#475569}
 .trail button.sub.dn.spy{background:#475569}.trail button.sub.dn.spy span{color:#fff}
+
+.trail button.shqb span{color:#b45309}.trail button.shqb.spy span{color:#fff}

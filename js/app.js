@@ -117,7 +117,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v63', WEB_AT = '18 Dec 2026, 7:58 AM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v64', WEB_AT = '18 Dec 2026, 11:30 AM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -644,7 +644,15 @@ function buildTodayRail() {
     const short = /R1 \+ R2 verses/.test(nm) ? 'Quran' : /Education after/.test(nm) ? 'Education' : nm.replace(/^[^A-Za-z؀-ۿ]+/, '').split(/[ ·(:]/)[0].slice(0, 7);
     const dn = li.classList.contains('done') || li.classList.contains('skip'), parts = '';
     return `<button type="button" class="sub${dn ? ' dn' : ''}" data-ti="${li.id}" style="--rc:${z.c};--rl:${z.tint}" title="${esc(t + ' ' + nm)}"><span>${esc(short)}</span></button>${parts}`; };
-  nav.innerHTML = zones.map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="zb${done(z) ? ' dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}</span></button>${z.rows.filter(li => li.dataset.g === 'prayer' || li.dataset.g === 'cards' || /squat|pull-down|exercise|workout|gym|walk/i.test(li.querySelector('.nm')?.textContent || '')).map(li => rowBtn(li, z)).join('')}`).join('');
+  // Shurooq (end of Fajr time): its own button straight after the Fajr zone; it jumps to the first activity at or after sunrise
+  const shq = (document.querySelector('#v-today .prs .shq b')?.textContent || '').trim(), mins = s2 => { const m = /(\d\d?):(\d\d)/.exec(s2 || ''); return m ? +m[1] * 60 + +m[2] : null; };
+  const shqBtn = z => { const tgt = z.rows.find(li => li.dataset.g === 'prayer' && /Fajr ends at Shurooq/.test(li.textContent)) || z.rows[0];
+    return `<button type="button" data-ti="${tgt.id}" style="--rc:#d97706;--rl:rgba(217,119,6,.2)" class="sub shqb" title="Shurooq: Fajr time ends ${esc(shq)}"><span>Shurooq</span><span>${esc(shq)}</span></button>`; };
+  const tOf = li => mins(li.querySelector('.t')?.childNodes[0]?.textContent);
+  const subsOf = z => { const rows = z.rows.filter(li => li.dataset.g === 'prayer' || li.dataset.g === 'cards' || /squat|pull-down|exercise|workout|gym|walk/i.test(li.querySelector('.nm')?.textContent || ''));
+    if (z.name !== 'Fajr' || !shq) return rows.map(li => rowBtn(li, z)).join(''); const sm = mins(shq); let out = '', put = false;
+    rows.forEach(li => { const tm = tOf(li); if (!put && tm != null && tm >= sm) { out += shqBtn(z); put = true; } out += rowBtn(li, z); }); return out + (put ? '' : shqBtn(z)); };
+  nav.innerHTML = zones.filter(z => z.name !== 'Wake').map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="zb${done(z) ? ' dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}</span></button>${subsOf(z)}`).join('');
   spyToday();
 }
 function spyToday() {
