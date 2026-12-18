@@ -324,3 +324,14 @@ body.trailon main{padding-left:70px}
 
 .ai-tasks{margin-top:16px;border-top:4px solid #475569}.ai-l{list-style:none;margin:0;padding:0}.ai-t{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.ai-t.next b{color:var(--teal)}.ai-t button{min-height:44px;flex:none}
 .qsw{align-items:flex-start}.qsw-d{font-size:16px;line-height:1.8}.qsw-t{font-size:15px;line-height:1.7}.qsw-c{padding:6px 8px}
+/* v66 sideways (landscape) phones: the bottom bar becomes a slim column on the left, so the page gets the full height */
+@media (min-width:600px) and (max-height:560px) and (orientation:landscape){
+  #nav{top:0;bottom:0;right:auto;left:0;width:74px;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:4px 3px calc(4px + env(safe-area-inset-bottom));gap:1px;overflow-y:auto;padding-left:max(3px,env(safe-area-inset-left))}
+  #nav a,#nav .navsave{flex:none;flex-direction:column;justify-content:center;gap:1px;height:44px;padding:0;border-radius:10px;font-size:10px;width:auto}
+  #nav a i,#nav .navsave i{font-size:17px}
+  #nav .brand,#nav .sync{display:none}
+  main{margin-left:calc(74px + env(safe-area-inset-left,0px));padding:10px 16px 16px;max-width:none}
+  .trail{left:calc(78px + env(safe-area-inset-left,0px));top:8px;bottom:8px;max-height:none}
+  body.trailon main{padding-left:72px}
+  .view.frame{margin:-10px -16px -16px}.view.frame iframe{height:100vh}
+}

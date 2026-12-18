@@ -118,7 +118,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v65', WEB_AT = '18 Dec 2026, 10:22 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v66', WEB_AT = '18 Dec 2026, 10:30 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -322,6 +322,7 @@ document.addEventListener('click', e => {
   const x = e.target.closest('button'); if (!x) return;
   { const L = shopClick(x, D.settings, todayK()); if (L) { D.settings.shop = L; saveSettings({ shop: L }); toast(x.dataset.shadd !== undefined ? 'Added' : 'Updated'); render(); return; } }
   if (x.dataset.wkcopy) { copyStr(weekReport(x.dataset.wkcopy === 'plan' ? weekView : dayView), 'the week report'); return; }
+  if (x.dataset.orient) { const v = x.dataset.orient; D.settings.orient = v; saveSettings({ orient: v }); try { window.Android?.setOrientation?.(v); } catch (e) {} toast(v === 'land' ? 'Sideways: locked' : v === 'port' ? 'Upright: locked' : 'Turns with the phone'); render(); return; }
   if (x.dataset.mealsrc !== undefined) { const v2 = (D.settings.mealSrc || 'mine') === 'mine' ? 'ideas' : 'mine'; D.settings.mealSrc = v2; saveSettings({ mealSrc: v2 }); render(); return; }
   if (x.dataset.mealadd || x.dataset.mealclr) { const [slot, fid] = (x.dataset.mealadd || x.dataset.mealclr).split('|'), f = fid && MYF && MYF.foods.find(z => z.id === fid), k2 = ymd(dayView), M = { ...(D.settings.meals || {}) }, mm = { ...(M[k2] || {}) }, cur2 = { ...(mm[slot] || {}) };
     if (f) { cur2.kc = (cur2.kc || 0) + f.kcal; cur2.pr = (cur2.pr || 0) + f.protein_g; cur2.text = (cur2.text ? cur2.text + ', ' : '') + f.name; cur2.done = true; toast(`+${f.kcal} kcal · ${f.name}`); } else { cur2.kc = 0; cur2.pr = 0; }
@@ -503,7 +504,10 @@ function renderMe() {
   const f = (k, lbl, type = 'time', extra = '') => `<label>${lbl}<input type="${type}" data-s="${k}" value="${s[k]}" ${extra}></label>`;
   const perm = 'Notification' in window ? Notification.permission : 'unsupported';
   const ap = D.settings.look || {}, upd = window.Android?.checkUpdate;
+  const OR = D.settings.orient || 'auto';
   $('v-me').innerHTML = `<h1>Profile</h1>
+  <div class="card" style="margin:10px 0"><h3 style="margin-top:0">Screen direction</h3><div class="qsw-a">${[['auto', 'Turn with the phone'], ['land', 'Always sideways (landscape)'], ['port', 'Always upright (portrait)']].map(([k, l]) => `<button data-orient="${k}" class="${OR === k ? 'pri' : ''}" aria-pressed="${OR === k}">${OR === k ? '✓ ' : ''}${l}</button>`).join('')}</div>
+  <p class="small mute" style="margin:6px 0 0">${window.Android?.setOrientation ? 'Sideways turns both ways and keeps the top at the top. It stays like this every time the app opens.' : 'Locking the direction works in the phone app from v1.0.27; in a browser the page follows the screen.'}</p></div>
   <div class="card" style="margin:10px 0"><h3 style="margin-top:0">Version</h3><p style="margin:4px 0">${(() => { let v = ''; try { v = window.Android?.appVersion?.() || ''; } catch (e) {} return v ? `Phone app: <b>LifePlanner ${esc(v)}</b><br>` : (window.Android ? 'Phone app: an older build (before v1.0.25): download the latest from Releases<br>' : ''); })()}Screens running: <b>${WEB_V}</b> · published ${WEB_AT}</p><p class="small mute" style="margin:4px 0">The phone app shows these screens from the website, so a new screens version arrives without a new download. Only a new phone-app number needs a fresh APK.</p><button data-webcheck>Check for newer screens</button> <span id="webMsg" class="small"></span></div>
   ${upd ? `<div class="card" style="margin:10px 0"><h3 style="margin-top:0">App update</h3><p class="small mute">The screens update by themselves. This installs a new version of the Android app itself (needed for pop-up changes).</p><button class="pri" data-updcheck>Check for update</button> <span id="updMsg" class="small"></span></div>` : ''}
   <div class="card" style="margin:10px 0"><h3 style="margin-top:0">Appearance</h3>
@@ -646,7 +650,7 @@ if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('sw.
 function autoUpdate() { if (DEMO || !navigator.onLine) return; fetch('content/version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (!v?.v || v.v === WEB_V) return; const k = 'lp_upd_' + v.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
   toast(`Updating to ${v.v}…`); flush().catch(() => {}).finally(() => (navigator.serviceWorker?.getRegistrations?.() || Promise.resolve([])).then(rs => Promise.all(rs.map(r => r.update()))).finally(() => setTimeout(() => location.reload(), 600))); }).catch(() => {}); }
-setTimeout(autoUpdate, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) autoUpdate(); });
+setTimeout(autoUpdate, 4000); setTimeout(() => { try { if (D.settings.orient) window.Android?.setOrientation?.(D.settings.orient); } catch (e) {} }, 2500); document.addEventListener('visibilitychange', () => { if (!document.hidden) autoUpdate(); });
 (async () => {
   try { mode = await start(t => toast(t)); } catch (e) { console.error(e); mode = 'signin'; }
   if (mode === 'offline' || mode === 'demo') mode = 'ready';
