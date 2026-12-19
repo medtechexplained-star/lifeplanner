@@ -388,3 +388,20 @@ tr.off input{opacity:.55}
 .qmain>.fzb,.qside>.fzb{justify-content:flex-start;margin:0 0 4px}
 .qmain .qu-t{zoom:var(--fz-q,1)}
 .qside .qsw-p > *{zoom:var(--fz-x,1)}
+
+/* v71: Quran extras woven between the verses */
+.qvs{margin-top:4px}
+.qv{padding:2px 0 6px}.qv+.qv{border-top:1px dashed rgba(100,116,139,.25);padding-top:6px}
+.qv-t{margin:0;zoom:var(--fz-q,1)}
+.qv-add{margin-inline-start:8px;min-width:30px;min-height:28px;padding:0 6px;border-radius:999px;border:1px dashed #64748b;background:transparent;color:#475569;font-size:16px;line-height:1;vertical-align:middle;cursor:pointer;opacity:.6}
+.qv-add:hover{opacity:1;background:#fff}
+.qx{zoom:var(--fz-x,1);margin:4px 0 2px;padding:4px 10px;border-inline-start:3px solid #cbd5e1;font-size:16px;line-height:1.8;color:#1e293b;background:rgba(255,255,255,.55);border-radius:0 8px 8px 0}
+.qx-l{display:block;font-size:11px;font-weight:700;color:#64748b;line-height:1.4}
+.qx-d{border-color:#d97706}.qx-f{border-color:#2563eb}.qx-m{border-color:#0f766e}.qx-e{border-color:#7c3aed;text-align:left;border-radius:8px 0 0 8px}.qx-n{border-color:#db2777}
+.qx-add{border-color:#64748b}.qx-add textarea{width:100%;box-sizing:border-box}
+.qpb .qpb-fz{display:inline-flex;align-items:center;gap:4px;margin-inline-start:auto;color:#475569}
+
+.qx-edb{margin-inline-start:8px;min-width:26px;min-height:22px;padding:0 6px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-size:12px;cursor:pointer;vertical-align:middle}
+.qx-edb:hover{background:var(--tealS)}
+.qx-ed textarea{width:100%;box-sizing:border-box;font:inherit;line-height:1.7}
+@media (max-width:699px){#trail .fzb{flex-direction:column;gap:2px}#trail .fzb button{min-width:0;font-size:9px;padding:0 2px}}

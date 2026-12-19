@@ -118,7 +118,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v70', WEB_AT = '19 Dec 2026, 1:19 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v71', WEB_AT = '19 Dec 2026, 2:07 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -659,7 +659,7 @@ document.addEventListener('change', e => { const i = e.target; if (!i.dataset?.m
 function applyLook() { const l = D.settings.look || {}, r = document.documentElement.style; r.fontSize = (l.size || 100) + '%'; if (l.accent) r.setProperty('--teal', l.accent); else r.removeProperty('--teal'); }
 document.addEventListener('input', e => { const k = e.target.dataset?.look; if (!k) return; const l = { ...(D.settings.look || {}), [k]: k === 'size' ? +e.target.value : e.target.value }; D.settings.look = l; applyLook(); if (k === 'size') e.target.nextElementSibling.textContent = l.size + '%'; clearTimeout(applyLook.t); applyLook.t = setTimeout(() => saveSettings({ look: l }), 600); });
 onChange(() => applyLook());
-document.addEventListener('focusout', e => { if (e.target.matches?.('input,select,textarea,[contenteditable]')) setTimeout(render, 0); });
+document.addEventListener('focusout', e => { if (e.target.closest?.('.qvs,.qsw-mine,.csw-x')) return; if (e.target.matches?.('input,select,textarea,[contenteditable]')) setTimeout(render, 0); }); // not while writing a verse note/edit: the Save tap must land
 
 // ---------- sign-in ----------
 const siSubmit = async e => {

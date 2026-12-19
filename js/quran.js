@@ -50,27 +50,37 @@ window.QML = window.QML || null; window.QTAG = window.QTAG || {};
 function slotHTML(x, dayOk) {
   if (x.u == null) return `<div class="qu-u r${x.r + 1} missed"><div class="qu-meta"><span>Rak'ah ${x.r + 1} · missed: its verses moved on to the next rak'ah</span></div></div>`;
   const [a, b] = QU[x.u], va = QT.v[a - 1], vb = QT.v[b - 1], on = x.st === 'read';
-  const vs = QT.v.slice(a - 1, b), key = v => `${v[0]}:${v[1]}`, X = QX || {}, ex = vs.map(v => X[key(v)] || null), P = qp();
-  const txt = vs.map(v => `${esc(v[4])} <span class="q-n">${AN(v[1])}</span>`).join(' ');
   const btn = dayOk && x.st !== 'future' ? `<button data-qslot="${x.p}|${x.r}" class="${on ? 'on' : 'pri'}">${on ? '✓ Read' : 'Mark read'}</button>` : '';
   const meta = `<div class="qu-meta"><span>Rak'ah ${x.r + 1} · ${esc(QT.surahs[va[0] - 1][3])} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''} · p.${va[2]}</span><span>${btn}</span></div>`;
-  const main = `<div class="qmain">${window.fzBar ? window.fzBar('q') : ''}<div class="qu-t">${txt}</div>${btn && b - a >= 1 ? `<div class="qu-end">${btn}</div>` : ''}</div>`, pages = [];
-  const tag = i => vs.length > 1 ? `<b class="qtg">${TAGS[i] || i + 1}</b>` : '';
-  if (P.dua && ex.some(e => e?.d)) pages.push(`<div class="qsw-p qsw-dua" dir="rtl"><div class="qsw-h">أدعية تناسب الآيات</div>${vs.map((v, i) => ex[i]?.d ? `<div class="qsw-c">${tag(i)}<span class="qsw-s">${esc(v[1] + '')} · ${esc(ex[i].s || '')}</span><p class="qsw-d">${esc(ex[i].d)}</p></div>` : '').join('')}</div>`);
-  if (P.mean && ex.some(e => e?.f || e?.m || e?.e)) { const has = { m: ex.some(e => e?.m), f: ex.some(e => e?.f), e: ex.some(e => e?.e) }, L = (window.QML && has[window.QML]) ? window.QML : has.m ? 'm' : 'f';
-    pages.push(`<div class="qsw-p qsw-mean" dir="rtl"><div class="qsw-h">المعنى</div><div class="qsw-l">${[['f', 'الفصحى الميسرة'], ['m', 'العامية المصرية'], ['e', 'English']].filter(([k]) => has[k]).map(([k, l]) => `<button data-qml="${k}" class="${k === L ? 'on' : ''}">${l}</button>`).join('')}</div>${vs.map((v, i) => ex[i]?.[L] ? `<div class="qsw-c">${tag(i)}<span class="qsw-s">${esc(v[1] + '')}</span><p class="qsw-t"${L === 'e' ? ' dir="ltr"' : ''}>${esc(ex[i][L])}</p></div>` : '').join('')}<div class="qsw-s">${L === 'f' ? 'التفسير الميسر' : L === 'e' ? 'Pickthall' : 'مسودة بالعامية للمراجعة'}</div></div>`); }
-  if (P.mine) { const N = (D.settings.qnotes || {})[a] || [], tg = window.QTAG[a] || (vs.length > 1 ? 'الكل' : '');
-    pages.push(`<div class="qsw-p qsw-mine" dir="rtl"><div class="qsw-h">إضافاتي</div>${vs.length > 1 ? `<div class="qsw-l">عن: ${[...TAGS.slice(0, vs.length), 'الكل'].map(t => `<button data-qtag="${a}|${t}" class="${t === tg ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}
-      <textarea data-qnotein="${a}" rows="2" placeholder="ملاحظة أو تأمل…"></textarea><div class="qsw-a"><button class="pri" data-qnote="${a}">حفظ الملاحظة</button><button data-qsearch="${esc(QT.surahs[va[0] - 1][3])} ${va[1]}">🔍 بحث عن تفسيرها</button></div>
-      <div class="qsw-a"><input data-qlinkin="${a}" placeholder="رابط (يوتيوب أو مقال)" dir="ltr"><button data-qlink="${a}">حفظ الرابط</button></div>
-      <div class="qsw-a"><button disabled title="قريبًا">🎙 تسجيل صوت · قريبًا</button><button disabled title="قريبًا">🖌 رسم · قريبًا</button></div>
-      ${N.map(n => `<div class="qsw-c"><span class="qsw-s">${esc(n.tag || '')} · ${esc(n.at || '')}</span>${n.kind === 'link' ? `<p class="qsw-t" dir="ltr"><a href="${esc(n.t)}" target="_blank" rel="noopener">${esc(n.t)}</a></p>` : `<p class="qsw-t">${esc(n.t)}</p>`}</div>`).join('')}</div>`); }
-  // the verses stay in view; only the extras (dua · meaning · my notes) swipe beside them (below them on a narrow screen)
-  const dots = pages.length > 1 ? `<div class="qsw-dots" dir="rtl" aria-hidden="true">${pages.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}<span>${pages.length} صفحات ←</span></div>` : '';
-  const side = pages.length ? `<div class="qgrip" title="اسحب لتغيير العرض · drag to resize" aria-hidden="true"></div><div class="qside">${window.fzBar ? window.fzBar('x') : ''}<div class="qsw" dir="rtl" data-k="q${a}|${x.p}|${x.r}">${pages.join('')}</div>${dots}</div>` : '';
-  return `<div class="qu-u r${x.r + 1}${on ? ' done' : ''}">${meta}<div class="qsplit${pages.length ? '' : ' solo'}" dir="rtl">${main}${side}</div></div>`;
+  // each verse, then its own extras (dua · meaning in Fusha / Egyptian / English · my notes), then the next verse: one seamless read
+  const S = qshow(), X = QX || {}, Q = D.settings.qnotes || {}, oldN = Q[a] || [];
+  const body = [];
+  for (let gi = a; gi <= b; gi++) { const v = QT.v[gi - 1], e = X[`${v[0]}:${v[1]}`] || {}, L = TAGS[gi - a];
+    const notes = [...(Q['v' + gi] || []), ...oldN.filter(n => n.tag === L || (n.tag === 'الكل' && gi === b) || (!n.tag && gi === b))];
+    const ex = [], vk = `${v[0]}:${v[1]}`, U = (D.settings.qedit || {})[vk] || {}, val = k => (k in U ? U[k] : e[k]) || '';
+    const box = (k, cls, lab, extra = '') => { const t = val(k), mine = k in U, ed = QED === gi + '|' + k;
+      if (ed) return `<div class="qx ${cls} qx-ed"${k === 'e' ? ' dir="ltr"' : ''}><span class="qx-l">${lab} · تعديل</span><textarea data-qedin="${gi}|${k}" rows="3">${esc(t)}</textarea><div class="qsw-a"><button class="pri" data-qedsave="${gi}|${k}|${vk}">حفظ</button><button data-qed="">إلغاء</button>${mine && e[k] ? `<button data-qedreset="${vk}|${k}">رجوع للأصل</button>` : ''}</div></div>`;
+      if (!t) return '';
+      return `<div class="qx ${cls}"${k === 'e' ? ' dir="ltr"' : ''}><span class="qx-l">${lab}${extra}${mine ? ' · نسختي' : ''}<button class="qx-edb" data-qed="${gi}|${k}" title="تعديل" aria-label="Edit">✎</button></span>${esc(t)}</div>`; };
+    if (S.d) ex.push(box('d', 'qx-d', 'دعاء', !('d' in U) && e.s ? ' · ' + esc(e.s) : ''));
+    if (S.f) ex.push(box('f', 'qx-f', 'المعنى'));
+    if (S.m) ex.push(box('m', 'qx-m', 'بالمصري'));
+    if (S.e) ex.push(box('e', 'qx-e', 'English'));
+    if (S.n) notes.forEach((n, ni) => { const own = ni < (Q['v' + gi] || []).length, ed = own && QED === gi + '|n' + ni;
+      ex.push(ed ? `<div class="qx qx-n qx-ed"><span class="qx-l">ملاحظتي · تعديل</span><textarea data-qedin="${gi}|n${ni}" rows="3">${esc(n.t)}</textarea><div class="qsw-a"><button class="pri" data-qnsave="${gi}|${ni}">حفظ</button><button data-qed="">إلغاء</button><button data-qndel="${gi}|${ni}">حذف</button></div></div>`
+        : `<div class="qx qx-n"><span class="qx-l">ملاحظتي · ${esc(n.at || '')}${own ? `<button class="qx-edb" data-qed="${gi}|n${ni}" title="تعديل" aria-label="Edit">✎</button>` : ''}</span>${n.kind === 'link' ? `<a href="${esc(n.t)}" target="_blank" rel="noopener" dir="ltr">${esc(n.t)}</a>` : esc(n.t)}</div>`); });
+    const open = QADD.has(gi), ref = `${esc(QT.surahs[v[0] - 1][3])} ${v[1]}`;
+    const add = open ? `<div class="qx qx-add"><textarea data-qvnotein="${gi}" rows="2" placeholder="ملاحظة أو تأمل عن هذه الآية…"></textarea>
+      <div class="qsw-a"><button class="pri" data-qvnote="${gi}">حفظ الملاحظة</button><input data-qvlinkin="${gi}" placeholder="رابط (يوتيوب أو مقال)" dir="ltr"><button data-qvlink="${gi}">حفظ الرابط</button><button data-qsearch="${ref}">🔍 بحث</button></div>
+      <div class="qsw-a"><span class="small">اكتب لهذه الآية:</span><button data-qed="${gi}|d">✍ دعائي</button><button data-qed="${gi}|f">✍ المعنى</button><button data-qed="${gi}|m">✍ بالمصري</button><button data-qed="${gi}|e">✍ English</button></div>
+      <div class="qsw-a"><button disabled title="قريبًا">🎙 صوت · قريبًا</button><button disabled title="قريبًا">🖌 رسم · قريبًا</button><button data-qadd="${gi}">إغلاق</button></div></div>` : '';
+    body.push(`<div class="qv"><p class="qu-t qv-t">${esc(v[4])} <span class="q-n">${AN(v[1])}</span><button class="qv-add" data-qadd="${gi}" title="إضافة ملاحظة أو رابط لهذه الآية" aria-label="Add a note to this verse">${open ? '−' : '+'}</button></p>${ex.join('')}${add}</div>`); }
+  return `<div class="qu-u r${x.r + 1}${on ? ' done' : ''}">${meta}${x.r === 0 && !location.hash.startsWith('#quran') ? qShowBar(true) : ''}<div class="qvs" dir="rtl">${body.join('')}</div>${btn && b - a >= 1 ? `<div class="qu-end">${btn}</div>` : ''}</div>`;
 }
-export function qPaneBar() { const P = qp(); return `<div class="qpb small"><span>صفحات كل ركعة:</span>${[['dua', 'أدعية'], ['mean', 'المعنى'], ['mine', 'إضافاتي']].map(([k, l]) => `<button data-qpane="${k}" class="${P[k] ? 'on' : ''}" aria-pressed="${P[k]}">${P[k] ? '✓ ' : ''}${l}</button>`).join('')}</div>`; }
+const QADD = new Set(); let QED = '';
+const qshow = () => ({ d: true, f: false, m: true, e: false, n: true, ...(D.settings.qshow || {}) });
+function qShowBar(compact) { const S = qshow(); return `<div class="qpb small" dir="rtl"><span>${compact ? 'تحت كل آية:' : 'يظهر تحت كل آية:'}</span>${[['d', 'الدعاء'], ['f', 'الفصحى'], ['m', 'المصري'], ['e', 'English'], ['n', 'ملاحظاتي']].map(([k, l]) => `<button data-qshow="${k}" class="${S[k] ? 'on' : ''}" aria-pressed="${S[k]}">${S[k] ? '✓ ' : ''}${l}</button>`).join('')}<span class="qpb-fz">الآيات ${window.fzBar ? window.fzBar('q') : ''} الإضافات ${window.fzBar ? window.fzBar('x') : ''}</span></div>`; }
+export function qPaneBar() { return qShowBar(false); }
 const slotSum = x => { if (x.u == null) return `R${x.r + 1} missed`; const [a, b] = QU[x.u], va = QT.v[a - 1], vb = QT.v[b - 1]; return `R${x.r + 1} ${QT.surahs[va[0] - 1][3]} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''}${x.st === 'read' ? ' ✓' : ''}`; };
 const advBox = () => `<div class="qu-adv small"><span class="mute">Thread is at <b>${esc(threadRef())}</b>. Read more in a Quran session?</span> <input data-qadv placeholder="read up to e.g. 2:45" size="16"> <button data-qadvgo>Move thread</button></div>`;
 let TMAP = {};
@@ -191,6 +201,18 @@ document.addEventListener('click', e => {
   if (b.dataset.qslot) { const [p, r] = b.dataset.qslot.split('|').map(Number); markSlot(p, r); window.dispatchEvent(new Event('lp-rerender')); }
   const rr = () => window.dispatchEvent(new Event('lp-rerender')), today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   if (b.dataset.qml) { window.QML = b.dataset.qml; rr(); }
+  if (b.dataset.qshow) { const S = { ...qshow() }; S[b.dataset.qshow] = !S[b.dataset.qshow]; D.settings.qshow = S; saveSettings({ qshow: S }); rr(); }
+  if (b.dataset.qed !== undefined) { QED = b.dataset.qed; if (QED) { const [g, k] = QED.split('|'), S = { ...qshow() }; if (k.length === 1 && !S[k]) { S[k] = true; D.settings.qshow = S; saveSettings({ qshow: S }); } } rr(); setTimeout(() => document.querySelector(`[data-qedin="${QED}"]`)?.focus(), 60); return; }
+  const setE = (vk, k, t) => { const E = JSON.parse(JSON.stringify(D.settings.qedit || {})); E[vk] = { ...(E[vk] || {}) }; if (t === undefined) delete E[vk][k]; else E[vk][k] = t; if (!Object.keys(E[vk]).length) delete E[vk]; D.settings.qedit = E; saveSettings({ qedit: E }); QED = ''; rr(); };
+  if (b.dataset.qedsave) { const [g, k, vk] = b.dataset.qedsave.split('|'), t = (document.querySelector(`[data-qedin="${g}|${k}"]`)?.value || '').trim(); setE(vk, k, t); return; }
+  if (b.dataset.qedreset) { const [vk, k] = b.dataset.qedreset.split('|'); setE(vk, k, undefined); return; }
+  const setN = (g, ni, t) => { const Q = { ...(D.settings.qnotes || {}) }, L = [...(Q['v' + g] || [])]; if (t == null) L.splice(ni, 1); else L[ni] = { ...L[ni], t }; Q['v' + g] = L; D.settings.qnotes = Q; saveSettings({ qnotes: Q }); QED = ''; rr(); };
+  if (b.dataset.qnsave) { const [g, ni] = b.dataset.qnsave.split('|').map(Number), t = (document.querySelector(`[data-qedin="${g}|n${ni}"]`)?.value || '').trim(); if (t) setN(g, ni, t); return; }
+  if (b.dataset.qndel) { const [g, ni] = b.dataset.qndel.split('|').map(Number); if (confirm('حذف هذه الملاحظة؟')) setN(g, ni, null); return; }
+  if (b.dataset.qadd) { const g = +b.dataset.qadd; QADD.has(g) ? QADD.delete(g) : QADD.add(g); rr(); }
+  const addV = (g, n) => { const Q = { ...(D.settings.qnotes || {}) }; Q['v' + g] = [...(Q['v' + g] || []), n]; D.settings.qnotes = Q; saveSettings({ qnotes: Q }); QADD.delete(+g); rr(); };
+  if (b.dataset.qvnote) { const g = b.dataset.qvnote, i = document.querySelector(`[data-qvnotein="${g}"]`), t = (i?.value || '').trim(); if (t) addV(g, { kind: 'note', t, at: today() }); }
+  if (b.dataset.qvlink) { const g = b.dataset.qvlink, i = document.querySelector(`[data-qvlinkin="${g}"]`), t = (i?.value || '').trim(); if (/^https?:\/\//i.test(t)) addV(g, { kind: 'link', t, at: today() }); else if (i) { i.value = ''; i.placeholder = 'الرابط لازم يبدأ بـ https://'; } }
   if (b.dataset.qpane) { const P = { ...qp() }; P[b.dataset.qpane] = !P[b.dataset.qpane]; D.settings.qpanes = P; saveSettings({ qpanes: P }); rr(); }
   if (b.dataset.qtag) { const [a, t] = b.dataset.qtag.split('|'); window.QTAG[a] = t; rr(); }
   const addN = (a, n) => { const Q = { ...(D.settings.qnotes || {}) }; Q[a] = [...(Q[a] || []), n]; D.settings.qnotes = Q; saveSettings({ qnotes: Q }); rr(); };
