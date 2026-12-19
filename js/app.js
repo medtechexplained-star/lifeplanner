@@ -1,7 +1,7 @@
 import { ymd, parseYmd, addDays, hm, toMin, weekStart, planWeek } from './engine.js';
 import { threadFor, renderQuran as drawQuran, bindQuran, quranReady, prayerVerses, quranDaySummary, quranAdvanceBox, toggleWird, setPrayerClock, overlayVerseCards, overlayMark, quranMeaningReady } from './quran.js';
 import { renderBooks, bindBooks, SUBJECTS } from './books.js';
-import { renderCards, bindCards, setDeck, cardsReady, todayCards, answerCard, cardInline, getCard, answeredOn, dayTarget, nextDeck, answersOn } from './learn.js';
+import { renderCards, bindCards, setDeck, cardsReady, todayCards, answerCard, cardInline, getCard, answeredOn, dayTarget, nextDeck, answersOn, hintGaps } from './learn.js';
 import { D, DEMO, start, onChange, engineInput, doneMap, sessionAt, upsert, remove, saveSettings, saveNow, signIn, signOut, flush, verifyCode, signInPassword, setPassword } from './store.js';
 import { initAssist } from './assist.js';
 import { renderShop, shopClick, shopDate, shopDue } from './shop.js';
@@ -118,7 +118,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v68', WEB_AT = '19 Dec 2026, 12:37 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v69', WEB_AT = '19 Dec 2026, 12:54 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -588,9 +588,17 @@ document.addEventListener('scroll', e => { const el = e.target; if (!el.classLis
   const i = Math.round(Math.abs(el.scrollLeft) / Math.max(1, el.clientWidth)); if (el.dataset.k) SWP[el.dataset.k] = el.scrollLeft;
   const dots = el.nextElementSibling; if (dots?.classList.contains('qsw-dots')) [...dots.querySelectorAll('i')].forEach((d, j) => d.classList.toggle('on', j === i)); }, true);
 function swArrows() { document.querySelectorAll('.qsw-dots').forEach(d => { if (d.querySelector('.swb')) return; const el = d.previousElementSibling; if (!el?.matches('.qsw,.csw')) return;
-  const rtl = el.classList.contains('qsw'), L = rtl ? 'التالي' : 'Previous', Rt = rtl ? 'السابق' : 'Next';
-  d.insertAdjacentHTML('afterbegin', `<button type="button" class="swb" data-swb="-1" aria-label="${L}" title="${L}">‹</button>`); d.insertAdjacentHTML('beforeend', `<button type="button" class="swb" data-swb="1" aria-label="${Rt}" title="${Rt}">›</button>`); }); }
+  const left = '<button type="button" dir="ltr" class="swb" data-swb="-1" aria-label="L" title="L">◀</button>', right = '<button type="button" dir="ltr" class="swb" data-swb="1" aria-label="R" title="R">▶</button>';
+  if (el.classList.contains('qsw')) { d.insertAdjacentHTML('afterbegin', right.replace(/"R"/g, '"السابق"')); d.insertAdjacentHTML('beforeend', left.replace(/"L"/g, '"التالي"')); } // Arabic: pages run right → left; the first dot is on the right
+  else { d.insertAdjacentHTML('afterbegin', left.replace(/"L"/g, '"Previous"')); d.insertAdjacentHTML('beforeend', right.replace(/"R"/g, '"Next"')); } }); }
+// drag the line between the verses and the extras to give the verses more or less room (remembered on this device)
+try { const w = +localStorage.getItem('lp_qw'); if (w) document.documentElement.style.setProperty('--qw', w + '%'); } catch (e) {}
+document.addEventListener('pointerdown', e => { const g = e.target.closest('.qgrip'); if (!g) return; e.preventDefault(); const sp = g.closest('.qsplit'); g.setPointerCapture(e.pointerId);
+  const mv = ev => { const r = sp.getBoundingClientRect(), p = Math.max(30, Math.min(80, Math.round((r.right - ev.clientX) / r.width * 100))); document.documentElement.style.setProperty('--qw', p + '%'); try { localStorage.setItem('lp_qw', p); } catch (x) {} };
+  const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); }; g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-swb]'); if (!b) return; e.stopPropagation(); const el = b.closest('.qsw-dots')?.previousElementSibling; if (el) el.scrollBy({ left: +b.dataset.swb * el.clientWidth, behavior: 'smooth' }); }, true);
+function widenOpen() { if (innerWidth < 601) return; document.querySelectorAll('#v-today ol.tl > li').forEach(li => { const a = li.querySelector(':scope > .acts'); li.style.setProperty('--acw', (a && a.offsetWidth ? a.offsetWidth + 12 : 0) + 'px'); }); }
+addEventListener('resize', () => { clearTimeout(widenOpen.t); widenOpen.t = setTimeout(widenOpen, 200); });
 function keepSwipes() { document.querySelectorAll('.qsw[data-k], .csw[data-k]').forEach(el => { const v = SWP[el.dataset.k]; if (v) el.scrollLeft = v; }); }
 // ---- AI tasks (bottom of Today): work for Claude, split into small daily pieces so the weekly allowance is spread out.
 // Nothing runs by itself: Mo copies a task's prompt into a new chat in the project when he chooses. A task disappears once its content is in the app.
@@ -606,10 +614,24 @@ Then: validate the JSON, write the same file to both repos (lifeplanner content/
 Reply in one line: how many verses were added. Do not start any other task.`; }
 function aiTasksHTML() { let G = []; try { G = quranGaps(6); } catch (e) {}
   const rows = G.map((g, i) => `<li class="ai-t${i === 0 ? ' next' : ''}"><div><b>${i === 0 ? 'Next · ' : ''}Quran extras ${esc(g.from)}–${esc(g.to)}</b><div class="small mute">${g.refs.length} verses · dua + Egyptian meaning · needed ${g.day === 0 ? 'today' : g.day === 1 ? 'tomorrow' : 'in ' + g.day + ' days'} · about one short chat</div></div><button data-aicopy="${i}">📋 Copy prompt</button></li>`).join('');
+  let HG = []; try { HG = hintGaps(6, 20); } catch (e) {} window.__AIH = HG;
+  const hrows = HG.slice(0, 3).map((g, i) => `<li class="ai-t${!rows && i === 0 ? ' next' : ''}"><div><b>Card hints · ${g.ids.length} cards</b><div class="small mute">real hints for cards coming up ${g.day === 0 ? 'today' : 'in the next ' + (g.day + 1) + ' days'} (replaces the "It is not B" placeholders) · about one short chat</div></div><button data-aihint="${i}">📋 Copy prompt</button></li>`).join('');
   window.__AIG = G;
   return `<div class="card ai-tasks"><h2 style="margin-top:0">AI tasks <span class="small mute">(for Claude, not for you)</span></h2>
     <p class="small mute">Small pieces of content work for the coming days, so your weekly allowance is spread out. Tap Copy, open a new chat in this project, paste and send. Do one a day, earliest first; a task disappears once its content is in the app.</p>
-    ${rows ? `<ol class="ai-l">${rows}</ol>` : '<p class="small">Nothing due: the next 6 days of rak\'ah extras are ready ✓</p>'}</div>`; }
+    ${rows ? `<ol class="ai-l">${rows}</ol>` : '<p class="small">Quran: the next 6 days of rak\'ah extras are ready ✓</p>'}
+    ${hrows ? `<ol class="ai-l">${hrows}</ol>` : '<p class="small">Card hints: the cards for the next 6 days all have real hints ✓</p>'}</div>`; }
+function hintPrompt(g) { return `Task: write real hints for ${g.ids.length} LifePlanner study cards (LifePlanner AI task).
+Use the Supabase tool, project tkvxikgsivtzkevhkblq, table content_items. For each id below, read front, options, correct (0 = A) and explanation, then write three hints in English, each at most 25 words:
+- h1: the key concept or principle to recall (does not give the answer away);
+- h2: the mechanism or clue that narrows it to two options;
+- h3: almost the answer, but without naming the letter or quoting the correct option.
+Never write elimination hints such as "It is not B". Keep to the card's own facts; no patient details.
+Save each card with: update content_items set meta = coalesce(meta,'{}'::jsonb) || jsonb_build_object('h1', …, 'h2', …, 'h3', …), updated_at = now() where id = '<id>';
+Change nothing else: no other columns, no other rows, no files.
+Ids: ${g.ids.join(', ')}
+Reply in one line: how many cards got hints. Do not start any other task.`; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-aihint]'); if (!b) return; const g = (window.__AIH || [])[+b.dataset.aihint]; if (g) copyStr(hintPrompt(g), 'the hints prompt'); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-aicopy]'); if (!b) return; const g = (window.__AIG || [])[+b.dataset.aicopy]; if (!g) return;
   copyStr(aiPrompt(g), 'the task prompt'); });
 let ANC = null;
@@ -625,7 +647,7 @@ function render() {
   rq = requestAnimationFrame(() => {
     const a = document.activeElement; if (view === 'quran' && a && a.id === 'qSlider') return; if (view === 'plan' && a && a.closest('#v-plan') && a.matches('input,select')) return; // don't redraw under the cursor
     const sc = document.scrollingElement, sy = sc.scrollTop, hadA = ANC && Date.now() - ANC.t < 2500;
-    if (mode !== 'signin') { (R[view] || renderToday)(); if (view === 'today') $('v-today').insertAdjacentHTML('beforeend', aiTasksHTML()); swArrows(); keepSwipes(); keepPlace(); if (!hadA && Math.abs(sc.scrollTop - sy) > 2) sc.scrollTop = sy; }
+    if (mode !== 'signin') { (R[view] || renderToday)(); if (view === 'today') $('v-today').insertAdjacentHTML('beforeend', aiTasksHTML()); swArrows(); widenOpen(); keepSwipes(); keepPlace(); if (!hadA && Math.abs(sc.scrollTop - sy) > 2) sc.scrollTop = sy; }
     $('sync').textContent = WHERE + ' · ' + (DEMO ? 'Demo mode' : !D.online ? 'Offline · saved on this device' : D.pending ? `Syncing ${D.pending}…` : 'Synced');
   });
 }

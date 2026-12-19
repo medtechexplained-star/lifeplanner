@@ -340,6 +340,11 @@ export function todayCards(deck, n = 3, skip = []) { // Today/pop-up sessions: a
   const fresh = pool.filter(x => st(x) === 'new'), out = [...due.slice(0, 1), ...fresh.slice(0, n)];
   for (const x of due.slice(1)) if (out.length < n) out.push(x);
   return out.slice(0, n); }
+// AI tasks: the cards that will come up in the next days (same order todayCards uses) that still have only placeholder hints, in batches
+export function hintGaps(days = 6, size = 20) { if (!ITEMS) return []; const need = [];
+  for (const [dk, perDay] of [['anaes', 10], ['icu', 5]]) { const pool = ITEMS.filter(x => inPool(x, dk)), due = pool.filter(x => ['again', 'due'].includes(st(x))), fresh = pool.filter(x => st(x) === 'new');
+    [...due, ...fresh].slice(0, perDay * days).forEach((x, i) => { if (!x.meta?.h1) need.push({ id: String(x.id), day: Math.floor(i / perDay) }); }); }
+  need.sort((a, b) => a.day - b.day); const out = []; for (let i = 0; i < need.length; i += size) { const c = need.slice(i, i + size); out.push({ ids: c.map(x => x.id), day: c[c.length - 1].day }); } return out; }
 export const getCard = id => CMAP.get(String(id)) || ITEMS?.find(x => String(x.id) === String(id));
 export function answerCard(id, idx, src = 'today') { const it = ITEMS?.find(x => String(x.id) === String(id)); if (!it) return null; const ok = idx === it.correct; grade(it, ok, idx, src); return { ok, it }; }
 // ---- Hints: 3 per card, shown one at a time before answering. ChatGPT's hints (meta.h1–h3) where the card has them;

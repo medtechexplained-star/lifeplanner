@@ -54,7 +54,7 @@ function slotHTML(x, dayOk) {
   const txt = vs.map(v => `${esc(v[4])} <span class="q-n">${AN(v[1])}</span>`).join(' ');
   const btn = dayOk && x.st !== 'future' ? `<button data-qslot="${x.p}|${x.r}" class="${on ? 'on' : 'pri'}">${on ? '✓ Read' : 'Mark read'}</button>` : '';
   const meta = `<div class="qu-meta"><span>Rak'ah ${x.r + 1} · ${esc(QT.surahs[va[0] - 1][3])} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''} · p.${va[2]}</span><span>${btn}</span></div>`;
-  const pages = [`<div class="qsw-p"><div class="qu-t">${txt}</div>${btn && b - a >= 1 ? `<div class="qu-end">${btn}</div>` : ''}</div>`];
+  const main = `<div class="qmain"><div class="qu-t">${txt}</div>${btn && b - a >= 1 ? `<div class="qu-end">${btn}</div>` : ''}</div>`, pages = [];
   const tag = i => vs.length > 1 ? `<b class="qtg">${TAGS[i] || i + 1}</b>` : '';
   if (P.dua && ex.some(e => e?.d)) pages.push(`<div class="qsw-p qsw-dua" dir="rtl"><div class="qsw-h">أدعية تناسب الآيات</div>${vs.map((v, i) => ex[i]?.d ? `<div class="qsw-c">${tag(i)}<span class="qsw-s">${esc(v[1] + '')} · ${esc(ex[i].s || '')}</span><p class="qsw-d">${esc(ex[i].d)}</p></div>` : '').join('')}</div>`);
   if (P.mean && ex.some(e => e?.f || e?.m || e?.e)) { const has = { m: ex.some(e => e?.m), f: ex.some(e => e?.f), e: ex.some(e => e?.e) }, L = (window.QML && has[window.QML]) ? window.QML : has.m ? 'm' : 'f';
@@ -65,8 +65,10 @@ function slotHTML(x, dayOk) {
       <div class="qsw-a"><input data-qlinkin="${a}" placeholder="رابط (يوتيوب أو مقال)" dir="ltr"><button data-qlink="${a}">حفظ الرابط</button></div>
       <div class="qsw-a"><button disabled title="قريبًا">🎙 تسجيل صوت · قريبًا</button><button disabled title="قريبًا">🖌 رسم · قريبًا</button></div>
       ${N.map(n => `<div class="qsw-c"><span class="qsw-s">${esc(n.tag || '')} · ${esc(n.at || '')}</span>${n.kind === 'link' ? `<p class="qsw-t" dir="ltr"><a href="${esc(n.t)}" target="_blank" rel="noopener">${esc(n.t)}</a></p>` : `<p class="qsw-t">${esc(n.t)}</p>`}</div>`).join('')}</div>`); }
-  const dots = pages.length > 1 ? `<div class="qsw-dots" aria-hidden="true">${pages.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}<span>اسحب ← ${pages.length} صفحات</span></div>` : '';
-  return `<div class="qu-u r${x.r + 1}${on ? ' done' : ''}">${meta}<div class="qsw" dir="rtl" data-k="q${a}|${x.p}|${x.r}">${pages.join('')}</div>${dots}</div>`;
+  // the verses stay in view; only the extras (dua · meaning · my notes) swipe beside them (below them on a narrow screen)
+  const dots = pages.length > 1 ? `<div class="qsw-dots" dir="rtl" aria-hidden="true">${pages.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}<span>${pages.length} صفحات ←</span></div>` : '';
+  const side = pages.length ? `<div class="qgrip" title="اسحب لتغيير العرض · drag to resize" aria-hidden="true"></div><div class="qside"><div class="qsw" dir="rtl" data-k="q${a}|${x.p}|${x.r}">${pages.join('')}</div>${dots}</div>` : '';
+  return `<div class="qu-u r${x.r + 1}${on ? ' done' : ''}">${meta}<div class="qsplit${pages.length ? '' : ' solo'}" dir="rtl">${main}${side}</div></div>`;
 }
 export function qPaneBar() { const P = qp(); return `<div class="qpb small"><span>صفحات كل ركعة:</span>${[['dua', 'أدعية'], ['mean', 'المعنى'], ['mine', 'إضافاتي']].map(([k, l]) => `<button data-qpane="${k}" class="${P[k] ? 'on' : ''}" aria-pressed="${P[k]}">${P[k] ? '✓ ' : ''}${l}</button>`).join('')}</div>`; }
 const slotSum = x => { if (x.u == null) return `R${x.r + 1} missed`; const [a, b] = QU[x.u], va = QT.v[a - 1], vb = QT.v[b - 1]; return `R${x.r + 1} ${QT.surahs[va[0] - 1][3]} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''}${x.st === 'read' ? ' ✓' : ''}`; };

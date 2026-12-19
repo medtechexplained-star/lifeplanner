@@ -344,8 +344,26 @@ body.trailon main{padding-left:70px}
 @media (max-width:699px){.trail{width:var(--trw,46px)}body.trailon main{padding-left:calc(var(--trw,46px) + 8px)}}
 #trgrip{position:fixed;z-index:31;width:10px;cursor:ew-resize;touch-action:none;border-radius:6px}
 #trgrip:hover,#trgrip:active{background:rgba(15,118,110,.25)}#trgrip[hidden]{display:none}
-.qsw-dots{direction:ltr}.qsw-dots span{direction:rtl}
-.qsw-dots .swb{min-width:44px;min-height:34px;margin:0 6px;border-radius:999px;border:1.5px solid var(--teal);background:var(--sf);color:var(--teal);font-size:20px;font-weight:700;line-height:1;cursor:pointer}
+.qsw-dots .swb{min-width:44px;min-height:34px;margin:0 6px;border-radius:999px;border:1.5px solid var(--teal);background:var(--sf);color:var(--teal);font-size:14px;font-weight:700;line-height:1;cursor:pointer}
 .qsw-dots .swb:hover{background:var(--tealS)}
 .pweye{min-height:40px;margin-left:4px}
 tr.off input{opacity:.55}
+
+/* v69: verses stay in view, extras swipe beside them; resizable split */
+.qu-u{container-type:inline-size}
+.qsplit{display:block}
+.qside{margin-top:8px}
+.qgrip{display:none}
+@container (min-width:620px){
+  .qsplit:not(.solo){display:grid;grid-template-columns:var(--qw,55%) 12px minmax(0,1fr);align-items:start}
+  .qside{margin-top:0;position:sticky;top:70px}
+  .qgrip{display:block;align-self:stretch;cursor:ew-resize;touch-action:none;border-radius:6px;background:linear-gradient(var(--line),var(--line)) center/2px 100% no-repeat}
+  .qgrip:hover,.qgrip:active{background-color:rgba(15,118,110,.2)}
+}
+.qmain{min-width:0}
+
+/* open sessions use the full row: over the empty space under the Done button (wide screens) or under the time (phones) */
+@media (min-width:601px){#v-today ol.tl > li .tdx[open] > :not(summary){margin-right:calc(-1 * var(--acw,0px))}}
+@media (max-width:600px){#v-today ol.tl > li .tdx[open] > :not(summary){margin-left:-78px}}
+@media (max-width:600px){#v-today ol.tl > li:has(.tdx[open]) > .bar{visibility:hidden}}
+.qsw-dots .swb{unicode-bidi:isolate}
