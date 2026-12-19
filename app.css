@@ -405,3 +405,16 @@ tr.off input{opacity:.55}
 .qx-edb:hover{background:var(--tealS)}
 .qx-ed textarea{width:100%;box-sizing:border-box;font:inherit;line-height:1.7}
 @media (max-width:699px){#trail .fzb{flex-direction:column;gap:2px}#trail .fzb button{min-width:0;font-size:9px;padding:0 2px}}
+
+/* v72: one Quran settings card (order + what shows) in the Quran tab */
+.qset h3{margin:0 0 8px;font-size:16px}
+.qset-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ol.qset-l li{display:flex;align-items:center;gap:8px}
+.qset-t{flex:1;text-align:right;min-height:40px;padding:4px 12px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;font-weight:600}
+.qset-t.on{border-color:#1e40af;background:#eff6ff;color:#1e40af}
+.qset-mv{display:flex;gap:4px}.qset-mv button{min-width:40px;min-height:40px;border-radius:10px}
+.qset-fz{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;color:#475569}
+a.qset-l{display:inline-block;color:var(--teal);font-weight:600;text-decoration:none;padding:4px 0}
+@media (min-width:900px){.qset{max-width:520px}}
+.qset-d{margin:6px 0}.qset-d>summary{cursor:pointer;color:var(--teal);font-weight:600;padding:4px 0;list-style-position:inside}.qset-d .qset{margin:6px 0 4px;box-shadow:none}
+#v-today ol.tl li ol.qset-l li,ol.qset-l li{display:flex;padding:0;border:0;margin:0;box-shadow:none;background:none;min-height:0}
