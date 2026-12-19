@@ -14,7 +14,7 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const AREAS = { quran: ['Quran', '#0f8a6d'], health: ['Health', '#d6455d'], clinical: ['Anaesthesia & ICU', '#2563eb'], portfolio: ['Portfolio Pathway', '#7c5cbf'], people: ['Family & friends', '#be185d'], family: ['Family', '#d97706'], money: ['Finance', '#64748b'], reading: ['Reading', '#0891b2'], study: ['Study', '#0d9488'] };
 const areaC = a => (AREAS[a] || AREAS.reading)[1], areaN = a => (AREAS[a] || [a || 'Other'])[0];
 // Which copy of the app is this? Shown in the corner and in Me, so the installs can't be mixed up.
-export const WHERE = window.Android ? 'LifePlanner Android (overlay app)' : matchMedia('(display-mode: standalone)').matches ? (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner phone (browser install)' : 'LifePlanner desktop (browser install)') : (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner in phone browser' : 'LifePlanner in desktop browser');
+export const WHERE = window.Android?.isDesktop ? 'LifePlanner desktop app' : window.Android ? 'LifePlanner Android (overlay app)' : matchMedia('(display-mode: standalone)').matches ? (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner phone (browser install)' : 'LifePlanner desktop (browser install)') : (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner in phone browser' : 'LifePlanner in desktop browser');
 // One icon per kind of session, used on Today and on the phone pop-ups.
 export function iconFor(b) { const t = (b.title || '') + ' ' + (b.dom || '');
   if (b.kind === 'pcards') return '📝'; if (b.kind === 'meal') return b.meal === 'breakfast' ? '🍳' : b.meal === 'lunch' ? '🥗' : b.meal === 'dinner' ? '🍽' : '🍎'; if (b.kind === 'verses') return '📖'; if (b.kind === 'prayer') return '🕌'; if (b.kind === 'sleep') return '⏰'; if (b.kind === 'work') return '🏥';
@@ -118,7 +118,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v69', WEB_AT = '19 Dec 2026, 12:54 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v70', WEB_AT = '19 Dec 2026, 1:19 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -726,7 +726,7 @@ function buildTodayRail() {
   const subsOf = z => { const rows = z.rows.filter(li => li.dataset.g === 'prayer' || li.dataset.g === 'cards' || (!li.classList.contains('k-fixed') && /squat|pull-?down/i.test(li.querySelector('.nm')?.textContent || '')));
     if (z.name !== 'Fajr' || !shq) return rows.map(li => rowBtn(li, z)).join(''); const sm = mins(shq); let out = '', put = false;
     rows.forEach(li => { const tm = tOf(li); if (!put && tm != null && tm >= sm) { out += shqBtn(z); put = true; } out += rowBtn(li, z); }); return out + (put ? '' : shqBtn(z)); };
-  const keepTop = nav.scrollTop; nav.innerHTML = zones.filter(z => z.name !== 'Wake').map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="zb${done(z) ? ' dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}</span></button>${subsOf(z)}`).join(''); nav.scrollTop = keepTop; placeGrip();
+  const keepTop = nav.scrollTop; nav.innerHTML = fzBar('tr') + zones.filter(z => z.name !== 'Wake').map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="zb${done(z) ? ' dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}</span></button>${subsOf(z)}`).join(''); nav.scrollTop = keepTop; placeGrip();
   spyToday();
 }
 let RAILHOLD = 0; const railHold = () => { RAILHOLD = Date.now() + 5000; };
@@ -749,3 +749,24 @@ let trT = 0; addEventListener('scroll', e => { if (view !== 'today' || e.target 
 
 // show / hide a password while typing
 document.addEventListener('click', e => { const b = e.target.closest('[data-pweye]'); if (!b) return; e.preventDefault(); const i = document.getElementById(b.dataset.pweye); if (!i) return; const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? '🙈 Hide' : '👁 Show'; b.setAttribute('aria-pressed', String(show)); });
+
+// ---------- pane sizes: every pane can be made wider/narrower (drag handle) and its text bigger/smaller (A− A+). Remembered on this device. ----------
+const FZK = { sb: 'menu', tr: 'side pane', q: 'verses', x: 'extras' };
+function fzGet(k) { try { return +localStorage.getItem('lp_fz_' + k) || 1; } catch (e) { return 1; } }
+function fzApply() { Object.keys(FZK).forEach(k => document.documentElement.style.setProperty('--fz-' + k, fzGet(k))); }
+function fzBar(k) { return `<div class="fzb" dir="ltr" data-fzbar="${k}"><button type="button" data-fz="${k}|-1" title="Smaller text (${FZK[k]})" aria-label="Smaller text, ${FZK[k]}">A−</button><button type="button" data-fz="${k}|1" title="Bigger text (${FZK[k]})" aria-label="Bigger text, ${FZK[k]}">A+</button></div>`; }
+window.fzBar = fzBar; fzApply();
+document.addEventListener('click', e => { const b = e.target.closest('[data-fz]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const [k, d] = b.dataset.fz.split('|');
+  if (k === 'pg') { const l = { ...(D.settings.look || {}) }; l.size = Math.max(70, Math.min(160, (l.size || 100) + 10 * +d)); D.settings.look = l; applyLook(); saveSettings({ look: l }); toast('Page text ' + l.size + '%'); return; }
+  const v = Math.max(.7, Math.min(2, Math.round((fzGet(k) + .1 * +d) * 10) / 10)); try { localStorage.setItem('lp_fz_' + k, v); } catch (x) {} fzApply(); toast(`${FZK[k][0].toUpperCase() + FZK[k].slice(1)} text ${Math.round(v * 100)}%`); setTimeout(() => { placeGrip(); placeSbGrip(); }, 50); }, true);
+// left menu: drag its right edge; narrow = icons only; double-click the edge to switch between narrow and normal
+(function sbSetup() { const nav = $('nav'); if (!nav) return;
+  nav.querySelector('.sync')?.insertAdjacentHTML('beforebegin', `<div class="fzrow"><span>Menu</span>${fzBar('sb')}</div><div class="fzrow"><span>Page</span><div class="fzb"><button type="button" data-fz="pg|-1" title="Smaller page text" aria-label="Smaller page text">A−</button><button type="button" data-fz="pg|1" title="Bigger page text" aria-label="Bigger page text">A+</button></div></div>`);
+  const g = document.createElement('div'); g.id = 'sbgrip'; g.title = 'Drag to resize the menu · double-click: icons only / full'; document.body.appendChild(g);
+  const setW = w => { w = Math.max(64, Math.min(300, Math.round(w))); document.documentElement.style.setProperty('--sbw', w + 'px'); document.body.classList.toggle('sbmini', w < 140); placeSbGrip(); placeGrip(); return w; };
+  try { const w = +localStorage.getItem('lp_sbw'); if (w) setW(w); } catch (e) {}
+  const save = w => { try { localStorage.setItem('lp_sbw', w); } catch (x) {} };
+  g.addEventListener('dblclick', () => save(setW(nav.getBoundingClientRect().width < 140 ? 210 : 72)));
+  g.addEventListener('pointerdown', e => { e.preventDefault(); g.setPointerCapture(e.pointerId); let w = 0; const mv = ev => { w = setW(ev.clientX); }; const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); if (w) save(w); }; g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); });
+  addEventListener('resize', placeSbGrip); setTimeout(placeSbGrip, 300); })();
+function placeSbGrip() { const g = $('sbgrip'), nav = $('nav'); if (!g || !nav) return; const wide = innerWidth >= 700; g.hidden = !wide; if (wide) g.style.left = (nav.getBoundingClientRect().right - 5) + 'px'; }
