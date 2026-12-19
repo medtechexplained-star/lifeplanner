@@ -40,7 +40,7 @@ setTimeout(function(){ if (window.__lpBooted) return; var d=document.createEleme
       <h1>LifePlanner</h1>
       <p class="mute">Sign in with your email. You will get a link; open it on this device and you are in. No password.</p>
       <form id="siForm"><input id="siEmail" type="email" autocomplete="email" required placeholder="you@example.com"><button class="pri" type="submit">Email me a sign-in link</button></form>
-      <form id="siPwForm" style="margin-top:10px"><input id="siPw" type="password" autocomplete="current-password" placeholder="password (if you have set one)"><button type="submit">Sign in with password</button></form>
+      <form id="siPwForm" style="margin-top:10px"><input id="siPw" type="password" autocomplete="current-password" placeholder="password (if you have set one)"><button type="button" class="ghost pweye" data-pweye="siPw" aria-pressed="false">👁 Show</button><button type="submit">Sign in with password</button></form>
       <form id="siCodeForm" style="margin-top:10px"><input id="siCode" autocomplete="one-time-code" placeholder="or paste the sign-in link (or code) from the email"><button type="submit">Sign in</button></form>
       <p id="siMsg" class="small"></p>
     </div>

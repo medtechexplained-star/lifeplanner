@@ -335,3 +335,17 @@ body.trailon main{padding-left:70px}
   body.trailon main{padding-left:72px}
   .view.frame{margin:-10px -16px -16px}.view.frame iframe{height:100vh}
 }
+
+/* v68: time column clear of the zone line; resizable side pane; swipe arrows; password eye; switched-off commitments */
+#v-today ol.tl > li{padding-left:16px}
+@media (max-width:600px){#v-today ol.tl > li{padding-left:12px}}
+.trail{width:var(--trw,58px)}.trail button{width:auto!important;align-self:stretch}.trail button.sub{margin-left:6px}.trail button span{max-width:100%!important}
+@media (min-width:700px){body.trailon main{padding-left:calc(var(--trw,58px) + 38px)}}
+@media (max-width:699px){.trail{width:var(--trw,46px)}body.trailon main{padding-left:calc(var(--trw,46px) + 8px)}}
+#trgrip{position:fixed;z-index:31;width:10px;cursor:ew-resize;touch-action:none;border-radius:6px}
+#trgrip:hover,#trgrip:active{background:rgba(15,118,110,.25)}#trgrip[hidden]{display:none}
+.qsw-dots{direction:ltr}.qsw-dots span{direction:rtl}
+.qsw-dots .swb{min-width:44px;min-height:34px;margin:0 6px;border-radius:999px;border:1.5px solid var(--teal);background:var(--sf);color:var(--teal);font-size:20px;font-weight:700;line-height:1;cursor:pointer}
+.qsw-dots .swb:hover{background:var(--tealS)}
+.pweye{min-height:40px;margin-left:4px}
+tr.off input{opacity:.55}

@@ -118,7 +118,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v67', WEB_AT = '19 Dec 2026, 12:13 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v68', WEB_AT = '19 Dec 2026, 12:37 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -466,8 +466,8 @@ function renderPlan() {
     <td><b>${DAYF[i]}</b></td><td><input type="checkbox" data-f="on_duty" ${r.on_duty ? 'checked' : ''} aria-label="Working"></td>
     <td><input type="time" data-f="start_time" value="${(r.start_time || '08:00').slice(0, 5)}"></td><td><input type="time" data-f="end_time" value="${(r.end_time || '18:00').slice(0, 5)}"></td>
     <td><input data-f="label" value="${esc(r.label || '')}"></td><td><input type="time" data-o="wake" value="${o.wake || ''}"></td><td><input type="time" data-o="sleep" value="${o.sleep || ''}"></td></tr>`; }).join('');
-  const fx = D.commitments.slice().sort((a, b) => (a.weekdays[0] ?? 9) - (b.weekdays[0] ?? 9) || String(a.start_time).localeCompare(b.start_time)).map(c => `<tr data-t="commitments" data-id="${c.id}">
-    <td><input data-f="title" value="${esc(c.title)}"></td><td><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label>${DAYN[i][0]}<input type="checkbox" data-wdx="${i}" ${(c.weekdays || []).includes(i) ? 'checked' : ''} aria-label="${DAYF[i]}"></label>`).join('')}</div></td>
+  const fx = D.commitments.slice().sort((a, b) => (a.weekdays[0] ?? 9) - (b.weekdays[0] ?? 9) || String(a.start_time).localeCompare(b.start_time)).map(c => `<tr data-t="commitments" data-id="${c.id}"${c.active === false ? ' class="off"' : ''}>
+    <td><input type="checkbox" data-f="active" ${c.active !== false ? 'checked' : ''} aria-label="On"></td><td><input data-f="title" value="${esc(c.title)}"></td><td><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label>${DAYN[i][0]}<input type="checkbox" data-wdx="${i}" ${(c.weekdays || []).includes(i) ? 'checked' : ''} aria-label="${DAYF[i]}"></label>`).join('')}</div></td>
     <td><input type="time" data-f="start_time" value="${String(c.start_time).slice(0, 5)}"></td><td><input type="time" data-f="end_time" value="${String(c.end_time).slice(0, 5)}"></td><td><button class="ghost" data-del="commitments|${c.id}" aria-label="Delete">✕</button></td></tr>`).join('');
   const dl = D.deadlines.slice().sort((a, b) => a.due.localeCompare(b.due)).map(d => `<tr data-t="deadlines" data-id="${d.id}"><td><input type="checkbox" data-f="done" ${d.done ? 'checked' : ''} aria-label="Done"></td><td><input data-f="title" value="${esc(d.title)}"></td><td><input type="date" data-f="due" value="${d.due}"></td><td><button class="ghost" data-del="deadlines|${d.id}" aria-label="Delete">✕</button></td></tr>`).join('');
   $('v-plan').innerHTML = `<div class="head"><div><h1>Plan</h1><div class="mute">Week of ${ws.getDate()} ${MON[ws.getMonth()]}</div></div><div class="daynav"><button data-wk="-7" aria-label="Previous week">‹</button><button data-wk="0">This week</button><button data-wk="7" aria-label="Next week">›</button><button class="ghost" data-wkcopy="plan">📋 Copy week</button></div></div>
@@ -477,7 +477,7 @@ function renderPlan() {
   <div class="card scroll"><table class="ed"><thead><tr><th>On</th><th>Target</th><th>Area</th><th>Min/week</th><th>Session</th><th>Time</th><th>Priority</th><th>Daily</th><th></th></tr></thead><tbody>${tg}</tbody></table><button data-add="targets" style="margin-top:8px">Add target</button></div>
   <h2>Working week (rota)</h2><p class="small mute">Travel time is blocked either side of each shift. Leave wake/sleep blank to use the defaults in Me.</p>
   <div class="card scroll"><table class="ed"><thead><tr><th>Day</th><th>Working</th><th>Start</th><th>End</th><th>Label</th><th>Wake</th><th>Sleep</th></tr></thead><tbody>${rota}</tbody></table></div>
-  <h2>Fixed commitments</h2><div class="card scroll"><table class="ed"><thead><tr><th>Title</th><th>Days</th><th>Start</th><th>End</th><th></th></tr></thead><tbody>${fx}</tbody></table><button data-add="commitments" style="margin-top:8px">Add commitment</button></div>`;
+  <h2>Fixed commitments</h2><p class="small mute">Only ticked (On) ones appear on Today. They never get side-pane buttons.</p><div class="card scroll"><table class="ed"><thead><tr><th>On</th><th>Title</th><th>Days</th><th>Start</th><th>End</th><th></th></tr></thead><tbody>${fx}</tbody></table><button data-add="commitments" style="margin-top:8px">Add commitment</button></div>`;
 }
 $('v-plan').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -517,7 +517,7 @@ function renderMe() {
   ${window.Android?.overlayShow ? `<div class="card" style="margin:10px 0"><h3 style="margin-top:0">Pop-up (overlay) test</h3><p class="small mute">Show now, or tap ⏱ and lock the phone / switch app: it pops up in 1 minute. Test cards log nothing.</p>
     ${[['prayer', '🕌 Prayer'], ['verses', '📖 Verses'], ['wake', '⏰ Wake-up'], ['portfolio', '💼 Portfolio'], ['exercise', '🦵 Exercise'], ['study', '💉 Study card']].map(([k, l]) => `<span style="display:inline-flex;gap:4px;margin:3px 6px 3px 0"><button data-ovtest="${k}">${l}</button><button class="ghost" data-ovtest1="${k}" title="in 1 minute">⏱</button></span>`).join('')}
     <p class="small" style="margin-bottom:0">Permission: <b>${window.Android.overlayReady?.() ? 'allowed ✓' : 'not yet: tap any test to allow'}</b></p></div>` : ''}
-  ${D.user ? `<div class="card" style="margin:10px 0"><h3 style="margin-top:0">Password for other devices</h3><p class="small mute">Set a password once, then sign in on your phone or another computer with email + password (no sign-in email needed).</p><input id="mePw" type="password" autocomplete="new-password" placeholder="new password (at least 8 characters)" minlength="8"> <button class="pri" data-setpw>Save password</button></div>` : ''}
+  ${D.user ? `<div class="card" style="margin:10px 0"><h3 style="margin-top:0">Password for other devices</h3><p class="small mute">Set a password once, then sign in on your phone or another computer with email + password (no sign-in email needed).</p><input id="mePw" type="password" autocomplete="new-password" placeholder="new password (at least 8 characters)" minlength="8"> <button type="button" class="ghost pweye" data-pweye="mePw" aria-pressed="false">👁 Show</button> <button class="pri" data-setpw>Save password</button></div>` : ''}
   <div class="card"><h3>Account</h3><p><b>This copy: ${esc(WHERE)}</b></p><p class="small">${DEMO ? 'Demo mode (nothing is saved).' : `Signed in as <b>${esc(D.user?.email)}</b>. Phone and computer share this account; a tick on one shows on the other within seconds.`}</p>
     <p class="small mute">${D.online ? 'Online' : 'Offline: changes are kept on this device and sent when you are back online.'}${D.pending ? ` · ${D.pending} change(s) waiting to sync` : ''}</p>
     <div class="row">${DEMO ? '' : '<button id="soBtn">Sign out</button>'}<button id="exBtn">Download my data (JSON)</button></div></div>
@@ -587,6 +587,10 @@ const SWP = {};
 document.addEventListener('scroll', e => { const el = e.target; if (!el.classList || !(el.classList.contains('qsw') || el.classList.contains('csw'))) return;
   const i = Math.round(Math.abs(el.scrollLeft) / Math.max(1, el.clientWidth)); if (el.dataset.k) SWP[el.dataset.k] = el.scrollLeft;
   const dots = el.nextElementSibling; if (dots?.classList.contains('qsw-dots')) [...dots.querySelectorAll('i')].forEach((d, j) => d.classList.toggle('on', j === i)); }, true);
+function swArrows() { document.querySelectorAll('.qsw-dots').forEach(d => { if (d.querySelector('.swb')) return; const el = d.previousElementSibling; if (!el?.matches('.qsw,.csw')) return;
+  const rtl = el.classList.contains('qsw'), L = rtl ? 'التالي' : 'Previous', Rt = rtl ? 'السابق' : 'Next';
+  d.insertAdjacentHTML('afterbegin', `<button type="button" class="swb" data-swb="-1" aria-label="${L}" title="${L}">‹</button>`); d.insertAdjacentHTML('beforeend', `<button type="button" class="swb" data-swb="1" aria-label="${Rt}" title="${Rt}">›</button>`); }); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-swb]'); if (!b) return; e.stopPropagation(); const el = b.closest('.qsw-dots')?.previousElementSibling; if (el) el.scrollBy({ left: +b.dataset.swb * el.clientWidth, behavior: 'smooth' }); }, true);
 function keepSwipes() { document.querySelectorAll('.qsw[data-k], .csw[data-k]').forEach(el => { const v = SWP[el.dataset.k]; if (v) el.scrollLeft = v; }); }
 // ---- AI tasks (bottom of Today): work for Claude, split into small daily pieces so the weekly allowance is spread out.
 // Nothing runs by itself: Mo copies a task's prompt into a new chat in the project when he chooses. A task disappears once its content is in the app.
@@ -620,12 +624,14 @@ function render() {
   cancelAnimationFrame(rq);
   rq = requestAnimationFrame(() => {
     const a = document.activeElement; if (view === 'quran' && a && a.id === 'qSlider') return; if (view === 'plan' && a && a.closest('#v-plan') && a.matches('input,select')) return; // don't redraw under the cursor
-    if (mode !== 'signin') { (R[view] || renderToday)(); if (view === 'today') $('v-today').insertAdjacentHTML('beforeend', aiTasksHTML()); keepSwipes(); keepPlace(); }
+    const sc = document.scrollingElement, sy = sc.scrollTop, hadA = ANC && Date.now() - ANC.t < 2500;
+    if (mode !== 'signin') { (R[view] || renderToday)(); if (view === 'today') $('v-today').insertAdjacentHTML('beforeend', aiTasksHTML()); swArrows(); keepSwipes(); keepPlace(); if (!hadA && Math.abs(sc.scrollTop - sy) > 2) sc.scrollTop = sy; }
     $('sync').textContent = WHERE + ' · ' + (DEMO ? 'Demo mode' : !D.online ? 'Offline · saved on this device' : D.pending ? `Syncing ${D.pending}…` : 'Synced');
   });
 }
 onChange(() => { render(); clearTimeout(render.r); render.r = setTimeout(scheduleReminders, 1000); });
-setInterval(() => { if (view === 'today') render(); }, 60e3);
+let LASTSCR = 0; addEventListener('scroll', () => { LASTSCR = Date.now(); }, { passive: true, capture: true });
+setInterval(() => { if (view === 'today' && Date.now() - LASTSCR > 4000 && !document.querySelector('#v-today :focus')) render(); }, 60e3);
 addEventListener('lp-cards', () => render()); // cards refreshed from the cloud in the background
 document.addEventListener('change', e => { const i = e.target; if (!i.dataset?.mv) return; const k = ymd(dayView), mv = { ...(D.settings.moves || {}) }; mv[k] = { ...(mv[k] || {}), [i.dataset.mv]: toMin(i.value) }; saveSettings({ moves: mv }); D.settings.moves = mv; toast('Moved to ' + i.value); render(); });
 function applyLook() { const l = D.settings.look || {}, r = document.documentElement.style; r.fontSize = (l.size || 100) + '%'; if (l.accent) r.setProperty('--teal', l.accent); else r.removeProperty('--teal'); }
@@ -666,6 +672,7 @@ const TR_COL = { prayer: '#0f8a6d', cards: '#7c3aed', meals: '#d97706', work: '#
 function buildTodayRail() {
   const sec = $('v-today'); if (!sec) return;
   let nav = $('trail'); if (!nav) { nav = document.createElement('nav'); nav.id = 'trail'; nav.className = 'trail'; nav.setAttribute('aria-label', 'Prayer zones'); document.body.appendChild(nav);
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(ev => nav.addEventListener(ev, railHold, { passive: true })); railGrip(nav);
     nav.addEventListener('click', e => { const b = e.target.closest('button[data-ti]'); if (!b) return; const li = document.getElementById(b.dataset.ti); if (li) { try { li.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) { li.scrollIntoView(); } } }); }
   const rows = [...sec.querySelectorAll('ol.tl > li')];
   const on = view === 'today' && rows.length > 0; nav.hidden = !on; document.body.classList.toggle('trailon', on); if (!on) return;
@@ -686,7 +693,7 @@ function buildTodayRail() {
   const done = z => z.rows.every(li => li.classList.contains('done') || li.classList.contains('skip'));
   // under each zone: one indented button per activity, and (for open activities) one more-indented button per part: rak'ah verses, wird, each card
   const rowBtn = (li, z) => { const nm = (li.querySelector('.nm')?.textContent || '').replace(/[▸▾]/g, '').trim(), t = (li.querySelector('.t')?.childNodes[0]?.textContent || '').trim().slice(0, 5);
-    const short = /R1 \+ R2 verses/.test(nm) ? 'Quran' : /Education after/.test(nm) ? 'Education' : nm.replace(/^[^A-Za-z؀-ۿ]+/, '').split(/[ ·(:]/)[0].slice(0, 7);
+    const short = /R1 \+ R2 verses/.test(nm) ? 'Quran' : /Education after/.test(nm) ? 'Education' : nm.replace(/^[^A-Za-z؀-ۿ]+/, '').split(/[·(:]/)[0].trim().slice(0, 28);
     const dn = li.classList.contains('done') || li.classList.contains('skip'), parts = '';
     return `<button type="button" class="sub${dn ? ' dn' : ''}" data-ti="${li.id}" style="--rc:${z.c};--rl:${z.tint}" title="${esc(t + ' ' + nm)}"><span>${esc(short)}</span></button>${parts}`; };
   // Shurooq (end of Fajr time): its own button straight after the Fajr zone; it jumps to the first activity at or after sunrise
@@ -694,16 +701,29 @@ function buildTodayRail() {
   const shqBtn = z => { const tgt = z.rows.find(li => li.dataset.g === 'prayer' && /Fajr ends at Shurooq/.test(li.textContent)) || z.rows[0];
     return `<button type="button" data-ti="${tgt.id}" style="--rc:#d97706;--rl:rgba(217,119,6,.2)" class="sub shqb" title="Shurooq: Fajr time ends ${esc(shq)}"><span>Shurooq</span><span>${esc(shq)}</span></button>`; };
   const tOf = li => mins(li.querySelector('.t')?.childNodes[0]?.textContent);
-  const subsOf = z => { const rows = z.rows.filter(li => li.dataset.g === 'prayer' || li.dataset.g === 'cards' || /squat|pull-down|exercise|workout|gym|walk/i.test(li.querySelector('.nm')?.textContent || ''));
+  const subsOf = z => { const rows = z.rows.filter(li => li.dataset.g === 'prayer' || li.dataset.g === 'cards' || (!li.classList.contains('k-fixed') && /squat|pull-?down/i.test(li.querySelector('.nm')?.textContent || '')));
     if (z.name !== 'Fajr' || !shq) return rows.map(li => rowBtn(li, z)).join(''); const sm = mins(shq); let out = '', put = false;
     rows.forEach(li => { const tm = tOf(li); if (!put && tm != null && tm >= sm) { out += shqBtn(z); put = true; } out += rowBtn(li, z); }); return out + (put ? '' : shqBtn(z)); };
-  nav.innerHTML = zones.filter(z => z.name !== 'Wake').map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="zb${done(z) ? ' dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}</span></button>${subsOf(z)}`).join('');
+  const keepTop = nav.scrollTop; nav.innerHTML = zones.filter(z => z.name !== 'Wake').map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="zb${done(z) ? ' dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}</span></button>${subsOf(z)}`).join(''); nav.scrollTop = keepTop; placeGrip();
   spyToday();
 }
+let RAILHOLD = 0; const railHold = () => { RAILHOLD = Date.now() + 5000; };
+function railGrip(nav) { let g = $('trgrip'); if (g) return; g = document.createElement('div'); g.id = 'trgrip'; g.title = 'Drag to widen the side pane'; document.body.appendChild(g);
+  try { const w = +localStorage.getItem('lp_trw'); if (w) document.documentElement.style.setProperty('--trw', w + 'px'); } catch (e) {}
+  g.addEventListener('pointerdown', e => { e.preventDefault(); g.setPointerCapture(e.pointerId); const x0 = e.clientX, w0 = nav.getBoundingClientRect().width;
+    const mv = ev => { const w = Math.max(46, Math.min(240, Math.round(w0 + ev.clientX - x0))); document.documentElement.style.setProperty('--trw', w + 'px'); placeGrip(); };
+    const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); try { localStorage.setItem('lp_trw', Math.round(nav.getBoundingClientRect().width)); } catch (x) {} };
+    g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); });
+  addEventListener('resize', placeGrip); }
+function placeGrip() { const nav = $('trail'), g = $('trgrip'); if (!nav || !g) return; if (nav.hidden) { g.hidden = true; return; } g.hidden = false; const r = nav.getBoundingClientRect();
+  Object.assign(g.style, { left: (r.right - 5) + 'px', top: r.top + 'px', height: r.height + 'px' }); }
 function spyToday() {
   const nav = $('trail'); if (!nav || nav.hidden) return; const btns = [...nav.querySelectorAll('button[data-ti]')]; let cur = null, first = null;
   for (const b of btns) { const li = document.getElementById(b.dataset.ti); if (!li) continue; const r = li.getBoundingClientRect(); if (!r.height) continue; if (!first) first = b; if (r.top <= Math.min(160, innerHeight * .3)) cur = b; }
   cur = cur || first; btns.forEach(b => b.classList.toggle('spy', b === cur));
-  if (cur) { const br = cur.getBoundingClientRect(), nr = nav.getBoundingClientRect(); if (br.top < nr.top + 4 || br.bottom > nr.bottom - 4) nav.scrollTop += br.top - nr.top - nr.height / 2; }
+  if (cur && Date.now() > RAILHOLD) { const br = cur.getBoundingClientRect(), nr = nav.getBoundingClientRect(); if (br.top < nr.top + 4 || br.bottom > nr.bottom - 4) nav.scrollTop += br.top - nr.top - nr.height / 2; }
 }
-let trT = 0; addEventListener('scroll', () => { if (view !== 'today') return; clearTimeout(trT); trT = setTimeout(spyToday, 120); }, { passive: true, capture: true });
+let trT = 0; addEventListener('scroll', e => { if (view !== 'today' || e.target === $('trail')) return; clearTimeout(trT); trT = setTimeout(spyToday, 120); }, { passive: true, capture: true });
+
+// show / hide a password while typing
+document.addEventListener('click', e => { const b = e.target.closest('[data-pweye]'); if (!b) return; e.preventDefault(); const i = document.getElementById(b.dataset.pweye); if (!i) return; const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? '🙈 Hide' : '👁 Show'; b.setAttribute('aria-pressed', String(show)); });
