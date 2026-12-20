@@ -1,5 +1,5 @@
 import { ymd, parseYmd, addDays, hm, toMin, weekStart, planWeek } from './engine.js';
-import { threadFor, renderQuran as drawQuran, bindQuran, quranReady, prayerVerses, quranDaySummary, quranAdvanceBox, toggleWird, setPrayerClock, overlayVerseCards, overlayMark, quranMeaningReady } from './quran.js';
+import { threadFor, renderQuran as drawQuran, bindQuran, quranReady, prayerVerses, wirdBlock, quranDaySummary, quranAdvanceBox, toggleWird, setPrayerClock, overlayVerseCards, overlayMark, quranMeaningReady } from './quran.js';
 import { renderBooks, bindBooks, SUBJECTS } from './books.js';
 import { renderCards, bindCards, setDeck, cardsReady, todayCards, answerCard, cardInline, getCard, answeredOn, dayTarget, nextDeck, answersOn, hintGaps, nextReading, readingHTML, isReadDone, readDone } from './learn.js';
 import { D, DEMO, start, onChange, engineInput, doneMap, sessionAt, upsert, remove, saveSettings, saveNow, signIn, signOut, flush, verifyCode, signInPassword, setPassword } from './store.js';
@@ -17,7 +17,7 @@ const areaC = a => (AREAS[a] || AREAS.reading)[1], areaN = a => (AREAS[a] || [a 
 export const WHERE = window.Android?.isDesktop ? 'LifePlanner desktop app' : window.Android ? 'LifePlanner Android (overlay app)' : matchMedia('(display-mode: standalone)').matches ? (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner phone (browser install)' : 'LifePlanner desktop (browser install)') : (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? 'LifePlanner in phone browser' : 'LifePlanner in desktop browser');
 // One icon per kind of session, used on Today and on the phone pop-ups.
 export function iconFor(b) { const t = (b.title || '') + ' ' + (b.dom || '');
-  if (b.kind === 'pcards') return '📝'; if (b.kind === 'meal') return b.meal === 'breakfast' ? '🍳' : b.meal === 'lunch' ? '🥗' : b.meal === 'dinner' ? '🍽' : '🍎'; if (b.kind === 'verses') return '📖'; if (b.kind === 'prayer') return '🕌'; if (b.kind === 'sleep') return '⏰'; if (b.kind === 'work') return '🏥';
+  if (b.kind === 'pcards') return '📝'; if (b.kind === 'meal') return b.meal === 'breakfast' ? '🍳' : b.meal === 'lunch' ? '🥗' : b.meal === 'dinner' ? '🍽' : '🍎'; if (b.kind === 'verses') return '📖'; if (b.kind === 'wird') return '📿'; if (b.kind === 'prayer') return '🕌'; if (b.kind === 'sleep') return '⏰'; if (b.kind === 'work') return '🏥';
   if (/quran/i.test(t)) return '📖'; if (/squat/i.test(t)) return '🦵'; if (/pull-down|pulldown|exercise|health/i.test(t)) return '💪';
   if (/portfolio|logbook|llp/i.test(t)) return '💼'; if (/anaes/i.test(t)) return '💉'; if (/icu/i.test(t)) return '🫁';
   if (/reading|book/i.test(t)) return '📚'; if (/family|wife|call/i.test(t)) return '👨‍👩‍👧'; if (/financ|money/i.test(t)) return '💷';
@@ -118,7 +118,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v77', WEB_AT = '20 Dec 2026, 7:20 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v78', WEB_AT = '20 Dec 2026, 8:25 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -233,8 +233,8 @@ function renderToday0() {
   const mealT = [['breakfast', 'Breakfast', 0.25], ['snack1', 'Snack', 0.1], ['lunch', 'Lunch', 0.3], ['snack2', 'Snack', 0.1], ['dinner', 'Dinner', 0.2], ['snack3', 'Snack', 0.05]];
   const wakeM = toMin(engineInput().settings.wake || '06:30'), mt = [wakeM + 30, 630, w0.on && toMin(w0.start || '08:00') < 600 ? 750 : 780, 960, 1140, 1260];
   const mealItems = mealT.map(([id, nm, f], i) => ({ s: mt[i], e: mt[i] + 20, kind: 'meal', title: nm, meal: id, kcal: Math.round(kcal * f / 10) * 10 }));
-  const tkey = b => b.kind === 'sleep' && b.s === 0 ? b.e : b.kind === 'prayer' || b.kind === 'verses' || b.kind === 'pcards' ? b.at : b.kind === 'work' ? b.core[0] : b.s;
-  const rows = [...day.all.flatMap(b => b.kind === 'prayer' && PRN.includes(b.title) ? [{ ...b, kind: 'verses', title: `R1 + R2 verses · before ${b.title}`, vfor: b.title }, b, { ...b, kind: 'pcards', at: b.at + 15, title: `Education after ${b.title}`, pfor: b.title }] : [b]), ...mealItems].sort((a, b) => tkey(a) - tkey(b)).map(b => {
+  const tkey = b => b.kind === 'sleep' && b.s === 0 ? b.e : b.kind === 'prayer' || b.kind === 'verses' || b.kind === 'wird' || b.kind === 'pcards' ? b.at : b.kind === 'work' ? b.core[0] : b.s;
+  const rows = [...day.all.flatMap(b => b.kind === 'prayer' && PRN.includes(b.title) ? [{ ...b, kind: 'verses', title: `R1 + R2 verses · before ${b.title}`, vfor: b.title }, ...(b.title === 'Fajr' || b.title === 'Isha' ? [{ ...b, kind: 'wird', title: `Wird · ${b.title === 'Fajr' ? 'morning' : 'evening'} (الورد)`, wfor: b.title }] : []), b, { ...b, kind: 'pcards', at: b.at + 15, title: `Education after ${b.title}`, pfor: b.title }] : [b]), ...mealItems].sort((a, b) => tkey(a) - tkey(b)).map(b => {
     let t = hm(b.s), sub = hm(b.e), title = iconFor(b) + ' ' + esc(b.title), meta = '', acts = '', cls = 'k-' + b.kind, st = '';
     if (b.kind === 'sleep') { if (b.s === 0) { t = hm(b.e); sub = ''; title = '⏰ Wake'; acts = `<button class="${marks.wake ? 'on' : 'pri'}" data-mark="wake">${marks.wake ? '✓ Up' : 'Done'}</button>`; if (marks.wake) cls += ' done'; } else { sub = ''; title = '🌙 Wind down and sleep'; } }
     let extra = '';
@@ -247,7 +247,7 @@ function renderToday0() {
       if (set && !set.rd && isT) { const usedR = Object.entries(CS).filter(([x]) => x.startsWith(k)).map(([, v]) => v.rd).filter(Boolean), rd = nextReading(usedR); if (rd) { set = { ...set, rd: String(rd.id) }; D.settings.cardSets = { ...(D.settings.cardSets || {}), [key]: set }; setTimeout(() => saveSettings({ cardSets: D.settings.cardSets }), 0); } } // sets made before 20 Dec get their reading too
       if (set) { const items = set.ids.map(getCard).filter(Boolean), A2 = Object.fromEntries(set.ids.map(id => [id, set.ans[id] || answeredOn(id, k)]).filter(([, v]) => v)), nA = Object.keys(A2).length, rdIt = set.rd ? getCard(set.rd) : null, rdOk = rdIt ? isReadDone(rdIt.id) : true;
         if (nA >= set.ids.length && rdOk) cls += ' done'; meta = `${nA}/${set.ids.length} answered${rdIt ? ` · reading ${rdOk ? '✓' : 'to do'}` : ''} · today ${Object.entries(CS).filter(([x]) => x.startsWith(k + '|pc')).reduce((s2, [, v]) => s2 + v.ids.filter(id => v.ans[id] || answeredOn(id, k)).length, 0)}/15`;
-        extra = `<details class="tdx" data-grp="cards" data-tdk="pc${pi}"${window.TDO?.['pc' + pi] ? ' open' : ''}><summary>${nA}/${set.ids.length} answered · answer here</summary><div class="csw" data-k="c${key}">${items.map((it, ci) => `<div class="csw-p">${cardInline(it, key, set.ans[it.id]?.i ?? (A2[it.id] ? -1 : undefined))}</div><div class="csw-p csw-x">${cardExtras(it, ci + 1)}</div>`).join('')}${rdIt ? `<div class="csw-p">${readingHTML(rdIt)}</div>` : ''}</div><div class="qsw-dots csw-dots" aria-hidden="true">${items.flatMap(() => ['<i class="q"></i>', '<i></i>']).join('')}${rdIt ? '<i class="q"></i>' : ''}<span>swipe → card, then its extras</span></div><button class="tgl tgl-b" data-tdclose="pc${pi}" aria-label="Close these cards">▴ Close cards</button></details>`; }
+        extra = `<details class="tdx" data-grp="cards" data-tdk="pc${pi}"${window.TDO?.['pc' + pi] ? ' open' : ''}><summary>${nA}/${set.ids.length} answered · answer here</summary><div class="cs-top"><button type="button" class="ghost" data-cs="-1" aria-label="Previous card">‹ Prev</button><span class="cs-pos small mute">Card 1 of ${items.length}</span><button type="button" class="ghost" data-cs="1" aria-label="Next card">Next ›</button></div><div class="cs-sticky"><button type="button" class="cs-side cs-l" data-cs="-1" aria-label="Previous card">‹</button><button type="button" class="cs-side cs-r" data-cs="1" aria-label="Next card">›</button></div><div class="csw" data-k="c${key}">${items.map((it, ci) => `<div class="csw-p" data-pl="Card ${ci + 1} of ${items.length}">${cardInline(it, key, set.ans[it.id]?.i ?? (A2[it.id] ? -1 : undefined))}<div class="cx-plus"><button type="button" class="cx-pb" data-cxp="${esc(it.id)}" aria-label="Add a note, link or search to this card" title="Add a note, link or search">${(D.settings.cnotes || {})[it.id]?.length ? '＋ ' + (D.settings.cnotes || {})[it.id].length : '＋'}</button></div><div class="cx-box" hidden>${cardExtras(it, ci + 1)}</div></div>`).join('')}${rdIt ? `<div class="csw-p" data-pl="Reading">${readingHTML(rdIt)}</div>` : ''}</div><div class="qsw-dots csw-dots" aria-hidden="true">${items.map(() => '<i class="q"></i>').join('')}${rdIt ? '<i class="q"></i>' : ''}<span>use ‹ › or swipe</span></div><button class="tgl tgl-b" data-tdclose="pc${pi}" aria-label="Close these cards">▴ Close cards</button></details>`; }
       else meta = isT ? (T && !T.left ? "Today's target met ✓ (extra cards are in Education)" : `about ${nEst} card${nEst === 1 ? '' : 's'}, set when the prayer is due`) : '3+ cards, chosen on the day'; }
     if (b.kind === 'meal') { const m = MEALS[b.meal] || {}; meta = `about ${b.kcal} kcal of ${kcal} today`; if (m.done) cls += ' done';
       const mine = true, opts = myMeals(b.meal) /* only foods Mo actually buys (Medina / Eurospar) */, sg = opts.length ? opts[(doy(dayView) + (m.sug || 0)) % opts.length] : null;
@@ -258,6 +258,8 @@ function renderToday0() {
       const T = (() => { try { return threadFor(dayView).filter(x => x.p === pi); } catch (e) { return []; } })(), allR = T.length && T.every(x => x.st === 'read' || x.u == null);
       if (allR) cls += ' done';
       acts = allR ? '<span class="small mute">Read ✓</span>' : (isT ? `<button class="pri" data-vdone="${pi}">Done (both read)</button>` : ''); }
+    if (b.kind === 'wird') { t = hm(b.at); sub = ''; const W = wirdBlock(dayView, b.wfor === 'Fajr' ? 'am' : 'pm', isT ? b.wfor === nextPr : false);
+      meta = b.wfor === 'Fajr' ? 'Morning wird: read it after Fajr' : 'Evening wird: read it after Isha'; extra = W.html; if (W.done) cls += ' done'; acts = W.done ? '<span class="small mute">Read ✓</span>' : ''; }
     if (b.kind === 'prayer') { t = hm(b.at); sub = b.title === 'Fajr' && day.prayers.Sunrise ? `☀ ${hm(day.prayers.Sunrise)}` : ''; meta = `Kept free ${hm(b.s)}–${hm(b.e)}${b.title === 'Fajr' && day.prayers.Sunrise ? ` · Fajr ends at Shurooq ${hm(day.prayers.Sunrise)}` : ''}`;
       const pd = prayed(k).includes(b.title), pi = PRN.indexOf(b.title);
       const late = prayed(k).includes('Fajr-late'), vr = (() => { try { return threadFor(dayView).filter(x => x.p === pi && x.st === 'read').length; } catch (e) { return 0; } })();
@@ -288,7 +290,7 @@ function renderToday0() {
     if (cur === b) cls += ' cur';
     const rk = 'r' + (b.tid || b.title) + '|' + b.s, col = window.TDO[rk] ?? (/\bdone\b/.test(cls) || st === 'done');
     if (col) cls += ' col';
-    const gq = b.kind === 'prayer' || b.kind === 'verses' ? 'prayer' : b.kind === 'pcards' || /<details class="tdx" data-grp="cards"/.test(extra || '') ? 'cards' : b.kind === 'meal' ? 'meals' : 'other';
+    const gq = b.kind === 'prayer' || b.kind === 'verses' || b.kind === 'wird' ? 'prayer' : b.kind === 'pcards' || /<details class="tdx" data-grp="cards"/.test(extra || '') ? 'cards' : b.kind === 'meal' ? 'meals' : 'other';
     return `<li data-g="${gq}" class="${cls}" style="${b.kind === 'target' ? '--c:' + areaC(b.dom) : ''}"><div class="t">${t}${sub ? `<small>to ${sub}</small>` : ''}</div><div class="bar"></div><div class="mainc"><div class="nm"><button class="tgl" data-tgl="${esc(rk)}" aria-expanded="${!col}" aria-label="${col ? 'Expand' : 'Minimise'} this session">${col ? '▸' : '▾'}</button>${title}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}${extra}${extra && !col ? `<button class="tgl tgl-b" data-tgl="${esc(rk)}" data-tgscroll="1" aria-label="Minimise this session">▴ Minimise session</button>` : ''}</div><div class="acts">${acts}</div></li>`;
   }).join('');
   const nT = day.items.length, nD = day.items.filter(b => slotStatus(k, b) === 'done').length;
@@ -600,6 +602,7 @@ document.addEventListener('click', e => { const b = e.target.closest('button'); 
 const SWP = {};
 document.addEventListener('scroll', e => { const el = e.target; if (!el.classList || !(el.classList.contains('qsw') || el.classList.contains('csw'))) return;
   const i = Math.round(Math.abs(el.scrollLeft) / Math.max(1, el.clientWidth)); if (el.dataset.k) SWP[el.dataset.k] = el.scrollLeft;
+  if (el.classList.contains('csw')) csLabel(el);
   const dots = el.nextElementSibling; if (dots?.classList.contains('qsw-dots')) [...dots.querySelectorAll('i')].forEach((d, j) => d.classList.toggle('on', j === i)); }, true);
 function swArrows() { document.querySelectorAll('.qsw-dots').forEach(d => { if (d.querySelector('.swb')) return; const el = d.previousElementSibling; if (!el?.matches('.qsw,.csw')) return;
   const left = '<button type="button" dir="ltr" class="swb" data-swb="-1" aria-label="L" title="L">◀</button>', right = '<button type="button" dir="ltr" class="swb" data-swb="1" aria-label="R" title="R">▶</button>';
@@ -610,6 +613,9 @@ try { const w = +localStorage.getItem('lp_qw'); if (w) document.documentElement.
 document.addEventListener('pointerdown', e => { const g = e.target.closest('.qgrip'); if (!g) return; e.preventDefault(); const sp = g.closest('.qsplit'); g.setPointerCapture(e.pointerId);
   const mv = ev => { const r = sp.getBoundingClientRect(), p = Math.max(30, Math.min(80, Math.round((r.right - ev.clientX) / r.width * 100))); document.documentElement.style.setProperty('--qw', p + '%'); try { localStorage.setItem('lp_qw', p); } catch (x) {} };
   const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); }; g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-cs]'); if (!b) return; e.stopPropagation(); const el = b.closest('details')?.querySelector('.csw'); if (el) el.scrollBy({ left: +b.dataset.cs * el.clientWidth, behavior: 'smooth' }); }, true);
+document.addEventListener('click', e => { const b = e.target.closest('[data-cxp]'); if (!b) return; e.stopPropagation(); const box = b.closest('.csw-p')?.querySelector('.cx-box'); if (box) { box.hidden = !box.hidden; b.classList.toggle('on', !box.hidden); } }, true);
+function csLabel(el) { const i = Math.round(Math.abs(el.scrollLeft) / Math.max(1, el.clientWidth)), p = el.querySelectorAll(':scope > .csw-p')[i], lab = p?.dataset.pl || '', pos = el.closest('details')?.querySelector('.cs-pos'); if (pos && lab) pos.textContent = lab; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-swb]'); if (!b) return; e.stopPropagation(); const el = b.closest('.qsw-dots')?.previousElementSibling; if (el) el.scrollBy({ left: +b.dataset.swb * el.clientWidth, behavior: 'smooth' }); }, true);
 function widenOpen() { if (innerWidth < 601) return; document.querySelectorAll('#v-today ol.tl > li').forEach(li => { const a = li.querySelector(':scope > .acts'); li.style.setProperty('--acw', (a && a.offsetWidth ? a.offsetWidth + 12 : 0) + 'px'); }); }
 addEventListener('resize', () => { clearTimeout(widenOpen.t); widenOpen.t = setTimeout(widenOpen, 200); });
@@ -673,7 +679,7 @@ document.addEventListener('change', e => { const i = e.target; if (!i.dataset?.m
 function applyLook() { const l = D.settings.look || {}, r = document.documentElement.style; r.fontSize = (l.size || 100) + '%'; if (l.accent) r.setProperty('--teal', l.accent); else r.removeProperty('--teal'); }
 document.addEventListener('input', e => { const k = e.target.dataset?.look; if (!k) return; const l = { ...(D.settings.look || {}), [k]: k === 'size' ? +e.target.value : e.target.value }; D.settings.look = l; applyLook(); if (k === 'size') e.target.nextElementSibling.textContent = l.size + '%'; clearTimeout(applyLook.t); applyLook.t = setTimeout(() => saveSettings({ look: l }), 600); });
 onChange(() => applyLook());
-document.addEventListener('focusout', e => { if (e.target.closest?.('.qvs,.qsw-mine,.csw-x')) return; if (e.target.matches?.('input,select,textarea,[contenteditable]')) setTimeout(render, 0); }); // not while writing a verse note/edit: the Save tap must land
+document.addEventListener('focusout', e => { if (e.target.closest?.('.qvs,.qsw-mine,.csw-x,.cx-box')) return; if (e.target.matches?.('input,select,textarea,[contenteditable]')) setTimeout(render, 0); }); // not while writing a verse note/edit: the Save tap must land
 
 // ---------- sign-in ----------
 const siSubmit = async e => {
@@ -729,7 +735,7 @@ function buildTodayRail() {
   const done = z => z.rows.every(li => li.classList.contains('done') || li.classList.contains('skip'));
   // under each zone: one indented button per activity, and (for open activities) one more-indented button per part: rak'ah verses, wird, each card
   const rowBtn = (li, z) => { const nm = (li.querySelector('.nm')?.textContent || '').replace(/[▸▾]/g, '').trim(), t = (li.querySelector('.t')?.childNodes[0]?.textContent || '').trim().slice(0, 5);
-    const short = /R1 \+ R2 verses/.test(nm) ? 'Quran' : /Education after/.test(nm) ? 'Education' : li.dataset.g === 'prayer' && PR.some(x => new RegExp('^\\W*' + x + '\\b').test(nm.replace(/^[^A-Za-z]+/, ''))) ? 'Prayer' : nm.replace(/^[^A-Za-z؀-ۿ]+/, '').split(/[·(:]/)[0].trim().slice(0, 28);
+    const short = /R1 \+ R2 verses/.test(nm) ? 'Quran' : /^\W*Wird/.test(nm) ? 'Wird' : /Education after/.test(nm) ? 'Education' : li.dataset.g === 'prayer' && PR.some(x => new RegExp('^\\W*' + x + '\\b').test(nm.replace(/^[^A-Za-z]+/, ''))) ? 'Prayer' : nm.replace(/^[^A-Za-z؀-ۿ]+/, '').split(/[·(:]/)[0].trim().slice(0, 28);
     const dn = li.classList.contains('done') || li.classList.contains('skip'), parts = '';
     return `<button type="button" class="sub${dn ? ' dn' : ''}" data-ti="${li.id}" style="--rc:${z.c};--rl:${z.tint}" title="${esc(t + ' ' + nm)}"><span>${esc(short)}</span></button>${parts}`; };
   // Shurooq (end of Fajr time): its own button straight after the Fajr zone; it jumps to the first activity at or after sunrise

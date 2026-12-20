@@ -51,7 +51,7 @@ function slotHTML(x, dayOk) {
   if (x.u == null) return `<div class="qu-u r${x.r + 1} missed"><div class="qu-meta"><span>Rak'ah ${x.r + 1} · missed: its verses moved on to the next rak'ah</span></div></div>`;
   const [a, b] = QU[x.u], va = QT.v[a - 1], vb = QT.v[b - 1], on = x.st === 'read';
   const btn = dayOk && x.st !== 'future' ? `<button data-qslot="${x.p}|${x.r}" class="${on ? 'on' : 'pri'}">${on ? '✓ Read' : 'Mark read'}</button>` : '';
-  const meta = `<div class="qu-meta"><span>Rak'ah ${x.r + 1} · ${esc(QT.surahs[va[0] - 1][3])} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''} · p.${va[2]}</span><span>${btn}</span></div>`;
+  const meta = `<div class="qu-meta"><span>Rak'ah ${x.r + 1} · ${esc(QT.surahs[va[0] - 1][3])} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''} · p.${va[2]}</span><span><button class="ghost" data-qpeek="${va[2]}|${a}|${b}" title="Peruse: see these verses on the Mushaf page">📖 Page ${va[2]}</button> ${btn}</span></div>`;
   // each verse, then its own extras (dua · meaning in Fusha / Egyptian / English · my notes), then the next verse: one seamless read
   const S = qshow(), X = QX || {}, Q = D.settings.qnotes || {}, oldN = Q[a] || [];
   const body = [];
@@ -104,6 +104,7 @@ const oddOf = p => p % 2 ? p : p - 1; // first (right-hand) page of the spread
 const surahOn = p => { if (!QT) return ''; const v = QT.v[QT.pages[p][0]]; return QT.surahs[v[0] - 1]; };
 const juzOn = p => QT ? QT.v[QT.pages[p][0]][3] : '';
 
+let HL = null;
 function pageHTML(p, cls) {
   if (!QT.pages[p]) return '';
   let h = '';
@@ -111,7 +112,7 @@ function pageHTML(p, cls) {
     const [s, a, , , t] = QT.v[i];
     if (a === 1) { const su = QT.surahs[s - 1]; h += `</div><div class="q-shead">${esc(su[1])}</div>${s !== 1 && s !== 9 ? '<div class="q-basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>' : ''}<div class="q-text">`; }
     const tm = TMAP[i + 1], st2 = tm ? ` style="background:rgba(${PRAYERS[tm[0]][2]},${tm[1] ? .38 : .16})" title="${PRAYERS[tm[0]][0]} · rak'ah ${tm[1] + 1}"` : '';
-    h += `<span class="q-v"${st2}>${esc(t)}</span> <span class="q-n">${AN(a)}</span> `;
+    h += `<span class="q-v${HL && i + 1 >= HL[0] && i + 1 <= HL[1] ? ' q-hl' : ''}"${st2}>${esc(t)}</span> <span class="q-n">${AN(a)}</span> `;
   }
   return `<article class="${cls}" data-p="${p}"><div class="q-text">${h}</div><div class="q-pno">${AN(p)}</div></article>`.replace('<div class="q-text"></div>', '');
 }
@@ -120,6 +121,7 @@ export async function renderQuran(el) {
   const s = st();
   if (!el.querySelector('.q-bar')) el.innerHTML = `<div class="q-bar"></div><div class="q-body"><p class="mute">Loading the Mushaf…</p></div><div class="q-meaning"></div>`;
   await load();
+  HL = s.hl || null;
   const p = Math.min(604, Math.max(1, s.page)), read = D.quranRead || {}, n = Object.keys(read).length;
   const spread = s.stage === 'spread', first = spread ? oddOf(p) : p;
   const su = surahOn(first);
@@ -138,8 +140,9 @@ export async function renderQuran(el) {
   el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = false;
   if (s.stage === 'wird') { if (!body.querySelector('iframe')) body.innerHTML = '<iframe class="q-wird" src="legacy/wird.html" title="Wird"></iframe>'; el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = true; el.querySelector('.q-meaning').innerHTML = ''; return; }
   if (s.stage === 'text') body.innerHTML = `<div class="q-plain">${pageHTML(p, 'q-pg-plain')}</div>`;
-  else if (s.stage === 'page') body.innerHTML = `<div class="q-one">${pageHTML(p, 'q-pg')}</div>`;
-  else body.innerHTML = `<div class="q-spread">${pageHTML(first, 'q-pg right')}${first < 604 ? pageHTML(first + 1, 'q-pg left') : ''}</div>`;
+  else if (s.stage === 'page') { const rt = p % 2 === 1, fp = rt ? p + 1 : p - 1; // odd pages are right-hand pages: spine on their left; even pages are left-hand pages: spine on their right
+    body.innerHTML = `<div class="q-bookwrap"><div class="q-book ${rt ? 'rt' : 'lf'}"><div class="q-facing" aria-hidden="true"><span>${fp >= 1 && fp <= 604 ? AN(fp) : ''}</span></div>${pageHTML(p, 'q-pg')}<i class="q-ribbon"></i></div><div class="q-side-lbl ${rt ? 'rt' : 'lf'}">${rt ? 'Right-hand page · الصفحة اليمنى' : 'Left-hand page · الصفحة اليسرى'}</div></div>`; }
+  else body.innerHTML = `<div class="q-spread">${pageHTML(first, 'q-pg right')}${first < 604 ? pageHTML(first + 1, 'q-pg left') : ''}<i class="q-ribbon mid"></i></div>`;
   const pages = spread ? [first, first + 1].filter(x => x <= 604) : [p];
   body.insertAdjacentHTML('beforeend', `<div class="q-read">${pages.map(x => `<button data-qread="${x}" class="${read[x] ? 'on' : 'pri'}">${read[x] ? `✓ Page ${x} read` : `I read page ${x}`}</button>`).join('')}<span class="small mute">${n} of 604 pages read · <button class="ghost" data-qmean>${s.meaning ? 'Hide' : 'Show'} meaning</button></span></div>`);
   const m = el.querySelector('.q-meaning');
@@ -158,8 +161,11 @@ function salahHTML() {
   <p class="small mute">Each rak'ah is exactly 3 verses, never crossing a surah; at the end of a surah the last rak'ah repeats a verse or two so it is still 3. A rak'ah you miss passes its verses to the next one. Light shade = rak'ah 1, dark = rak'ah 2.</p></div>`;
 }
 
+// Peruse: from a rak'ah card, open the Mushaf page with these verses lit
+document.addEventListener('click', e => { const b = e.target.closest('[data-qpeek]'); if (!b) return; e.stopPropagation(); const [pg, a, z] = b.dataset.qpeek.split('|').map(Number); keep({ stage: 'page', page: pg, hl: [a, z] });
+  if (location.hash.startsWith('#quran')) document.querySelector('.q-bar [data-qs="page"]')?.click(); else location.hash = '#quran'; }, true);
 export function bindQuran(el, rerender) {
-  const go = p => { keep({ page: Math.min(604, Math.max(1, p)) }); rerender(); el.scrollTo?.(0, 0); window.scrollTo(0, 0); };
+  const go = p => { keep({ page: Math.min(604, Math.max(1, p)), hl: null }); rerender(); el.scrollTo?.(0, 0); window.scrollTo(0, 0); };
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const s = st();
     if (b.dataset.qs) { let page = s.page; if (b.dataset.qs === 'spread') page = oddOf(page); keep({ stage: b.dataset.qs, page }); rerender(); }
@@ -191,10 +197,15 @@ const PN = { Fajr: 0, Dhuhr: 1, Asr: 2, Maghrib: 3, Isha: 4 };
 export function prayerVerses(date, name, open) {
   const p = PN[name]; if (p == null || !QU || !QT) return '';
   const T = threadFor(date).filter(x => x.p === p), [en, , rgb] = PRAYERS[p], isT = dayN(date) === dayN(new Date());
-  let wird = '';
-  if (p === 0 && WIRD) { let v = 0; try { v = (D.settings.wird || {})[ymd(date)] ?? JSON.parse(localStorage.getItem('wird') || '{}')[ymd(date)] ?? 0; } catch (e) {}
-    wird = WIRD.r.map((r, k) => `<div class="qu-u wd"><div class="qu-meta"><span>${esc(r.n)}</span><button data-wird="${k}" class="${v & (1 << k) ? 'on' : 'pri'}">${v & (1 << k) ? '✓ Read' : 'Mark read'}</button></div><div class="qu-t">${r.t}</div></div>`).join(''); }
-  return `<details class="tdx" data-tdk="${en}" data-grp="prayer" style="--c:${rgb}"${(window.TDO?.[en] ?? open) ? ' open' : ''}><summary class="${T.every(x => x.st === 'read') ? 'vdone' : ''}">${T.map(slotSum).join(' · ')}${p === 0 ? ' · الورد' : ''}</summary>${T.map(x => slotHTML(x, isT)).join('')}${wird}</details>`;
+  return `<details class="tdx" data-tdk="${en}" data-grp="prayer" style="--c:${rgb}"${(window.TDO?.[en] ?? open) ? ' open' : ''}><summary class="${T.every(x => x.st === 'read') ? 'vdone' : ''}">${T.map(slotSum).join(' · ')}</summary>${T.map(x => slotHTML(x, isT)).join('')}</details>`;
+}
+// Wird: its own item at Fajr (morning) and at Isha (evening). Same text both times, ticked separately (bits 0-1 morning, 8-9 evening)
+export function wirdBlock(date, ph, open) {
+  if (!WIRD) return { html: '', done: false };
+  let v = 0; try { v = (D.settings.wird || {})[ymd(date)] ?? JSON.parse(localStorage.getItem('wird') || '{}')[ymd(date)] ?? 0; } catch (e) {}
+  const off = ph === 'pm' ? 8 : 0, all = WIRD.r.every((r, k) => v & (1 << (k + off)));
+  const body = WIRD.r.map((r, k) => `<div class="qu-u wd"><div class="qu-meta"><span>${esc(r.n)}</span><button data-wird="${k + off}" class="${v & (1 << (k + off)) ? 'on' : 'pri'}">${v & (1 << (k + off)) ? '✓ Read' : 'Mark read'}</button></div><div class="qu-t">${r.t}</div></div>`).join('');
+  return { done: all, html: `<details class="tdx" data-tdk="wird-${ph}" data-grp="prayer"${(window.TDO?.['wird-' + ph] ?? open) ? ' open' : ''}><summary class="${all ? 'vdone' : ''}">${esc(WIRD.title || 'الورد')}</summary>${body}</details>` };
 }
 export function quranDaySummary(date) { if (!QU) return ''; return `${threadFor(date).filter(x => x.st === 'read').length} of 10 rak'ah units read today`; }
 export function quranAdvanceBox() { return QU ? advBox() : ''; }
