@@ -60,7 +60,7 @@ function slotHTML(x, dayOk) {
     const ex = [], vk = `${v[0]}:${v[1]}`, U = (D.settings.qedit || {})[vk] || {}, val = k => (k in U ? U[k] : e[k]) || '';
     const box = (k, cls, lab, extra = '') => { const t = val(k), mine = k in U, ed = QED === gi + '|' + k;
       if (ed) return `<div class="qx ${cls} qx-ed"${k === 'e' ? ' dir="ltr"' : ''}><span class="qx-l">${lab} · تعديل</span><textarea data-qedin="${gi}|${k}" rows="3">${esc(t)}</textarea><div class="qsw-a"><button class="pri" data-qedsave="${gi}|${k}|${vk}">حفظ</button><button data-qed="">إلغاء</button>${mine && e[k] ? `<button data-qedreset="${vk}|${k}">رجوع للأصل</button>` : ''}</div></div>`;
-      if (!t) return '';
+      if (!t) return `<div class="qx ${cls} qx-miss"${k === 'e' ? ' dir="ltr"' : ''}><span class="qx-l">${lab} · لم يُكتب بعد<button class="qx-edb" data-qed="${gi}|${k}" title="اكتبه بنفسك" aria-label="Write your own">✍</button></span></div>`;
       return `<div class="qx ${cls}"${k === 'e' ? ' dir="ltr"' : ''}><span class="qx-l">${lab}${extra}${mine ? ' · نسختي' : ''}<button class="qx-edb" data-qed="${gi}|${k}" title="تعديل" aria-label="Edit">✎</button></span>${esc(t)}</div>`; };
     const one = { d: () => box('d', 'qx-d', 'دعاء', !('d' in U) && e.s ? ' · ' + esc(e.s) : ''), f: () => box('f', 'qx-f', 'المعنى'), m: () => box('m', 'qx-m', 'بالمصري'), e: () => box('e', 'qx-e', 'English') };
     for (const k of qorder()) { if (!S[k]) continue; if (k !== 'n') { ex.push(one[k]()); continue; }
