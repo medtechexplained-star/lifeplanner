@@ -72,7 +72,7 @@ function slotHTML(x, dayOk) {
       <div class="qsw-a"><button class="pri" data-qvnote="${gi}">حفظ الملاحظة</button><input data-qvlinkin="${gi}" placeholder="رابط (يوتيوب أو مقال)" dir="ltr"><button data-qvlink="${gi}">حفظ الرابط</button><button data-qsearch="${ref}">🔍 بحث</button></div>
       <div class="qsw-a"><span class="small">اكتب لهذه الآية:</span><button data-qed="${gi}|d">✍ دعائي</button><button data-qed="${gi}|f">✍ المعنى</button><button data-qed="${gi}|m">✍ بالمصري</button><button data-qed="${gi}|e">✍ English</button></div>
       <div class="qsw-a"><button disabled title="قريبًا">🎙 صوت · قريبًا</button><button disabled title="قريبًا">🖌 رسم · قريبًا</button><button data-qadd="${gi}">إغلاق</button></div></div>` : '';
-    body.push(`<div class="qv"><p class="qu-t qv-t">${esc(v[4])} <span class="q-n">${AN(v[1])}</span><button class="qv-add" data-qadd="${gi}" title="إضافة ملاحظة أو رابط لهذه الآية" aria-label="Add a note to this verse">${open ? '−' : '+'}</button></p>${ex.join('')}${add}</div>`); }
+    body.push(`<div class="qv"><p class="qu-t qv-t">${esc(v[4])} <span class="q-n">${AN(v[1])}</span></p>${ex.join('')}<div class="qv-plus"><button class="qv-add" data-qadd="${gi}" title="إضافة ملاحظة أو رابط لهذه الآية" aria-label="Add a note to this verse">${open ? '−' : '+'}</button></div>${add}</div>`); }
   return `<div class="qu-u r${x.r + 1}${on ? ' done' : ''}">${meta}${x.r === 0 && !location.hash.startsWith('#quran') ? `<details class="qset-d" dir="rtl"${qsetOpen() ? ' open' : ''}><summary>⚙ ما يظهر تحت كل آية وترتيبه</summary>${qShowBar()}</details>` : ''}<div class="qvs" dir="rtl">${body.join('')}</div>${btn && b - a >= 1 ? `<div class="qu-end">${btn}</div>` : ''}</div>`;
 }
 const QADD = new Set(); let QED = '';
@@ -232,7 +232,7 @@ document.addEventListener('click', e => {
 function verseWithExtras(a, b) { const S = qshow(), O = qorder(), X = QX || {}, E = D.settings.qedit || {}, Q = D.settings.qnotes || {}, out = [];
   const lab = { d: 'دعاء', f: 'المعنى', m: 'بالمصري', e: 'English', n: 'ملاحظتي' };
   for (let gi = a; gi <= b; gi++) { const v = QT.v[gi - 1], vk = `${v[0]}:${v[1]}`, e = X[vk] || {}, U = E[vk] || {}, lines = [`${v[4]} ﴿${AN(v[1])}﴾`];
-    for (const k of O) { if (!S[k]) continue; if (k === 'n') { (Q['v' + gi] || []).forEach(n => lines.push(`◂ ${lab.n}: ${n.t}`)); continue; } const t = (k in U ? U[k] : e[k]) || ''; if (t) lines.push(`◂ ${lab[k]}: ${t}`); }
+    for (const k of O) { if (!S[k]) continue; if (k === 'n') { (Q['v' + gi] || []).forEach(n => lines.push(`◂ ${lab.n}: ${n.t}`)); continue; } const t = (k in U ? U[k] : e[k]) || ''; lines.push(t ? `◂ ${lab[k]}: ${t}` : `◂ ${lab[k]}: (لم يُكتب بعد)`); }
     out.push(lines.join('\n')); }
   return out.join('\n\n'); }
 export function overlayVerseCards(date, onlyP) {

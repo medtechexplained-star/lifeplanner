@@ -250,7 +250,10 @@ li.k-pcards .nm{color:#1d4ed8}
 .shopdue{display:block;margin-top:12px;text-decoration:none;color:inherit;border-left:4px solid var(--teal)}
 .meal-add{margin-top:4px}.meal-add summary{cursor:pointer}.meal-add .chip{min-height:32px;padding:2px 10px;margin:3px 4px 0 0;border-radius:999px;font-size:13px}
 #v-shop .card+.card{margin-top:14px}
-.ed{padding-bottom:72px}
+.ed{padding-bottom:72px}.ed.mc{padding-bottom:8px}
+.ed-nav{gap:8px;flex-wrap:wrap}.ed-pn{display:flex;align-items:center;gap:8px}.ed-pn button{min-height:38px;padding:4px 12px}
+.mc-wrap{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:6px;align-items:start}.mc-mid{min-width:0}
+.mc-side{position:sticky;top:40vh;width:32px;height:72px;padding:0;font-size:28px;line-height:1;border-radius:12px;background:var(--sf2);opacity:.9}.mc-side:disabled{opacity:.25}
 
 /* v48 selection area, Save button */
 .selbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.selc{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--sf);color:inherit;font-size:14px}
@@ -394,7 +397,7 @@ tr.off input{opacity:.55}
 .qv{padding:2px 0 6px}.qv+.qv{border-top:1px dashed rgba(100,116,139,.25);padding-top:6px}
 .qv-t{margin:0;zoom:var(--fz-q,1)}
 .qv-add{margin-inline-start:8px;min-width:30px;min-height:28px;padding:0 6px;border-radius:999px;border:1px dashed #64748b;background:transparent;color:#475569;font-size:16px;line-height:1;vertical-align:middle;cursor:pointer;opacity:.6}
-.qv-add:hover{opacity:1;background:#fff}
+.qv-add:hover{opacity:1;background:#fff}.qv-plus{text-align:center;margin:2px 0}.qv-plus .qv-add{margin:0}
 .qx{zoom:var(--fz-x,1);margin:4px 0 2px;padding:4px 10px;border-inline-start:3px solid #cbd5e1;font-size:16px;line-height:1.8;color:#1e293b;background:rgba(255,255,255,.55);border-radius:0 8px 8px 0}
 .qx-l{display:block;font-size:11px;font-weight:700;color:#64748b;line-height:1.4}
 .qx-d{border-color:#d97706}.qx-f{border-color:#2563eb}.qx-m{border-color:#0f766e}.qx-e{border-color:#7c3aed;text-align:left;border-radius:8px 0 0 8px}.qx-n{border-color:#db2777}

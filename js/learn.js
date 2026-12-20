@@ -63,7 +63,7 @@ function chapterOf(it) {
 }
 
 let ITEMS = null, PROG = {}, NOTE = '', seeded = false;
-const S = { deck: 'all', screen: 'curr', sec: 'clin', stf: 'all', q: '', openG: new Set(), chap: null, list: [], idx: 0, picked: null, level: 0, open: null, busy: '' };
+const S = { ans: {}, deck: 'all', screen: 'curr', sec: 'clin', stf: 'all', q: '', openG: new Set(), chap: null, list: [], idx: 0, picked: null, level: 0, open: null, busy: '' };
 
 async function seed() {
   const J = await (await fetch('content/mcq-anaes-icu.json')).json(); NOTE = J.note;
@@ -247,11 +247,12 @@ function cardHTML(it, review) {
 
 function study() {
   const it = S.list[S.idx];
-  const top = `<div class="ed-nav"><button class="ghost" data-home>← Education</button><span class="small mute">${S.list.length ? `Card ${Math.min(S.idx + 1, S.list.length)} of ${S.list.length}` : ''}</span></div>`;
+  const n = S.list.length, pv = S.idx <= 0 ? 'disabled' : '', nx = S.idx >= n ? 'disabled' : '';
+  const top = `<div class="ed-nav"><button class="ghost" data-home>← Education</button>${n ? `<span class="ed-pn"><button class="ghost" data-mprev ${pv} aria-label="Previous card">‹ Prev</button><span class="small mute">Card ${Math.min(S.idx + 1, n)} of ${n}</span><button class="ghost" data-mnext ${nx} aria-label="Next card">Next ›</button></span>` : ''}</div>`;
   if (!it) return `<div class="ed">${top}<div class="card mc-card"><h2>Set finished ✓</h2><p class="mute">Missed cards come back in about 10 minutes; the rest return on their spaced dates. You can re-read any card under Browse.</p><button class="pri" data-home>Back to Education</button></div></div>`;
   const ans = S.picked !== null;
-  return `<div class="ed mc">${top}${cardHTML(it, false)}
-    ${ans ? `<div class="row mc-acts">${S.level < 2 ? '<button data-ml="2">Read more</button>' : ''}${S.level === 2 ? '<button data-ml="3">Read the full page</button>' : ''}<button class="pri" data-mnext>Next card →</button></div>` : ''}</div>`;
+  return `<div class="ed mc">${top}<div class="mc-wrap"><button class="mc-side" data-mprev ${pv} aria-label="Previous card">‹</button><div class="mc-mid">${cardHTML(it, false)}
+    ${ans ? `<div class="row mc-acts">${S.level < 2 ? '<button data-ml="2">Read more</button>' : ''}${S.level === 2 ? '<button data-ml="3">Read the full page</button>' : ''}<button class="pri" data-mnext>Next card →</button></div>` : ''}</div><button class="mc-side" data-mnext ${nx} aria-label="Next card">›</button></div></div>`;
 }
 
 function browse() {
@@ -307,15 +308,16 @@ export function bindCards(el, rerender) {
     if (b.dataset.home !== undefined) { S.screen = 'curr'; S.open = null; return rerender(); }
     if (b.dataset.go) { const [mode, deck, chap] = b.dataset.go.split('|');
       if (mode === 'browse') { S.screen = 'browse'; S.bdeck = deck; S.chap = chap || null; S.open = null; }
-      else { S.screen = 'study'; S.list = pick(mode, deck, chap || null); S.idx = 0; S.picked = null; S.level = 0; }
+      else { S.screen = 'study'; S.list = pick(mode, deck, chap || null); S.ans = {}; S.idx = 0; S.picked = null; S.level = 0; }
       el.scrollTop = 0; window.scrollTo(0, 0); return rerender(); }
     if (b.dataset.open) { S.open = b.dataset.open; window.scrollTo(0, 0); return rerender(); }
     if (b.dataset.close !== undefined) { S.open = null; return rerender(); }
-    if (b.dataset.retry) { S.screen = 'study'; S.list = [ITEMS.find(x => x.id === b.dataset.retry)]; S.idx = 0; S.picked = null; S.level = 0; return rerender(); }
-    if (b.dataset.mo !== undefined && it && S.picked === null && S.screen === 'study') { S.picked = +b.dataset.mo; S.level = 1; grade(it, S.picked === it.correct, S.picked, 'education'); return rerender(); }
+    if (b.dataset.retry) { S.screen = 'study'; S.list = [ITEMS.find(x => x.id === b.dataset.retry)]; S.ans = {}; S.idx = 0; S.picked = null; S.level = 0; return rerender(); }
+    if (b.dataset.mo !== undefined && it && S.picked === null && S.screen === 'study') { S.picked = +b.dataset.mo; S.level = 1; S.ans[S.idx] = S.picked; grade(it, S.picked === it.correct, S.picked, 'education'); return rerender(); }
     if (b.dataset.rep) { const R = answerReport(b.dataset.rep); copyText(R.text).then(ok => { b.textContent = ok ? `✓ Copied (${R.tot} answers, ${R.missed} weak cards)` : 'Copy failed'; setTimeout(() => { b.textContent = b.dataset.rep === 'all' ? '📋 Full answer report' : '📋 Report'; }, 3500); }); return; }
     if (b.dataset.ml) { S.level = +b.dataset.ml; return rerender(); }
-    if (b.dataset.mnext !== undefined) { S.idx++; S.picked = null; S.level = 0; window.scrollTo(0, 0); return rerender(); }
+    if (b.dataset.mnext !== undefined) { if (S.idx < S.list.length) S.idx++; S.picked = S.ans[S.idx] ?? null; S.level = S.picked !== null ? 1 : 0; window.scrollTo(0, 0); return rerender(); }
+    if (b.dataset.mprev !== undefined) { if (S.idx > 0) S.idx--; S.picked = S.ans[S.idx] ?? null; S.level = S.picked !== null ? 1 : 0; window.scrollTo(0, 0); return rerender(); }
     if (b.dataset.gen) { if (DEMO) return alert('Demo mode'); const [dk, ch] = b.dataset.gen.split('|'); S.busy = b.dataset.gen; rerender();
       try { const n = await generate(dk, ch); S.busy = ''; rerender(); } catch (err) { S.busy = ''; rerender(); alert('Could not write cards: ' + err.message); } }
   });
