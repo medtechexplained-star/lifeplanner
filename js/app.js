@@ -118,7 +118,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v73', WEB_AT = '20 Dec 2026, 1:53 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v74', WEB_AT = '20 Dec 2026, 5:09 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -787,3 +787,12 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-fz]'
   addEventListener('resize', placeSbGrip); setTimeout(placeSbGrip, 300); })();
 function placeSbGrip() { const g = $('sbgrip'), nav = $('nav'); if (!g || !nav) return; const wide = innerWidth >= 700; g.hidden = !wide; if (wide) g.style.left = (nav.getBoundingClientRect().right - 5) + 'px'; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) drainOverlay(); });
+// Opening the app (or coming back after 5+ minutes, or tapping Today) jumps once to the prayer whose time it is now; after that the page scrolls freely.
+let SNAPWANT = true, HIDDENAT = 0;
+function snapNow() { if (!SNAPWANT || view !== 'today' || !D.settings || (!D.user && !DEMO)) return; const zs = [...document.querySelectorAll('#trail button.zb[data-ti]')]; if (!zs.length) return;
+  const now = new Date(), m = now.getHours() * 60 + now.getMinutes(), t = b => { const x = /(\d\d?):(\d\d)/.exec(b.querySelector('span')?.textContent || ''); return x ? +x[1] * 60 + +x[2] : null; };
+  let z = null; zs.forEach(b => { const v = t(b); if (v != null && v <= m) z = b; }); if (!z) z = zs[zs.length - 1]; // before Fajr: still Isha
+  const li = document.getElementById(z.dataset.ti); if (!li) return; SNAPWANT = false; li.scrollIntoView({ block: 'start' }); }
+addEventListener('hashchange', () => { if (location.hash === '#today' || location.hash === '') SNAPWANT = true; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) HIDDENAT = Date.now(); else if (HIDDENAT && Date.now() - HIDDENAT > 5 * 60e3) SNAPWANT = true; });
+onChange(() => setTimeout(snapNow, 150)); setInterval(snapNow, 1000);
