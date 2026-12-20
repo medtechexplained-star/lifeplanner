@@ -1,7 +1,7 @@
 import { ymd, parseYmd, addDays, hm, toMin, weekStart, planWeek } from './engine.js';
 import { threadFor, renderQuran as drawQuran, bindQuran, quranReady, prayerVerses, quranDaySummary, quranAdvanceBox, toggleWird, setPrayerClock, overlayVerseCards, overlayMark, quranMeaningReady } from './quran.js';
 import { renderBooks, bindBooks, SUBJECTS } from './books.js';
-import { renderCards, bindCards, setDeck, cardsReady, todayCards, answerCard, cardInline, getCard, answeredOn, dayTarget, nextDeck, answersOn, hintGaps } from './learn.js';
+import { renderCards, bindCards, setDeck, cardsReady, todayCards, answerCard, cardInline, getCard, answeredOn, dayTarget, nextDeck, answersOn, hintGaps, nextReading, readingHTML, isReadDone, readDone } from './learn.js';
 import { D, DEMO, start, onChange, engineInput, doneMap, sessionAt, upsert, remove, saveSettings, saveNow, signIn, signOut, flush, verifyCode, signInPassword, setPassword } from './store.js';
 import { initAssist } from './assist.js';
 import { renderShop, shopClick, shopDate, shopDue } from './shop.js';
@@ -118,7 +118,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v72', WEB_AT = '19 Dec 2026, 2:13 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v73', WEB_AT = '20 Dec 2026, 1:53 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -145,17 +145,26 @@ function dayBox(k, day, FE) {
 }
 // Pop-up taps are queued (kept on the phone) until the account, Quran and cards have loaded, then recorded and only then removed.
 const OVQ = 'lp_ovq'; let ovReady = false;
-window.lpOverlayEvent = (ev, id) => { if (ev !== 'done' || !id) return; let q = []; try { q = JSON.parse(localStorage.getItem(OVQ) || '[]'); } catch (e) {} q.push([ev, id, Date.now()]); try { localStorage.setItem(OVQ, JSON.stringify(q)); } catch (e) {} drainOverlay(); };
+window.lpOverlayEvent = (ev, id) => { if (!id) return; let q = []; try { q = JSON.parse(localStorage.getItem(OVQ) || '[]'); } catch (e) {} q.push([ev, id, Date.now()]); try { localStorage.setItem(OVQ, JSON.stringify(q)); } catch (e) {} drainOverlay(); };
+let DRAINING = false;
 async function drainOverlay() {
-  if (!D.user && !DEMO) return; if (!ovReady) { try { await Promise.all([quranReady(), cardsReady()]); ovReady = true; } catch (e) { return; } }
-  let q = []; try { q = JSON.parse(localStorage.getItem(OVQ) || '[]'); } catch (e) {} if (!q.length) return;
-  for (const [ev, id] of q) { try { ovApply(ev, id); } catch (e) { console.warn('overlay event', id, e); } }
-  try { localStorage.setItem(OVQ, '[]'); } catch (e) {} render(); }
+  if (!D.user && !DEMO) return; if (DRAINING) return; DRAINING = true;
+  try { if (!ovReady) { try { await Promise.all([quranReady(), cardsReady()]); ovReady = true; } catch (e) { return; } }
+    // collect taps the phone or desktop app kept (they stay there until collected, so none is lost while the app was closed)
+    try { const ext = JSON.parse(window.Android?.takeEvents?.() || '[]'); if (ext.length) { let q0 = []; try { q0 = JSON.parse(localStorage.getItem(OVQ) || '[]'); } catch (e) {} ext.forEach(e => { const i = e.indexOf('|'); if (i > 0) q0.push([e.slice(0, i), e.slice(i + 1), Date.now()]); }); localStorage.setItem(OVQ, JSON.stringify(q0)); } } catch (e) {}
+    let q = []; try { q = JSON.parse(localStorage.getItem(OVQ) || '[]'); } catch (e) {} if (!q.length) return;
+    if (!DEMO && navigator.onLine) { try { await saveNow(); } catch (e) {} } // fresh copy first, so this device never overwrites marks made on another
+    const log = (() => { try { return JSON.parse(localStorage.getItem('lp_ovlog') || '[]'); } catch (e) { return []; } })();
+    for (const [ev, id] of q) { let ok = 'ok'; try { if (ev === 'done') ovApply(ev, id); else ok = 'skip'; } catch (e) { ok = 'error'; console.warn('overlay event', id, e); } log.push([Date.now(), ev, id, ok]); }
+    try { localStorage.setItem('lp_ovlog', JSON.stringify(log.slice(-40))); const now = JSON.parse(localStorage.getItem(OVQ) || '[]'); localStorage.setItem(OVQ, JSON.stringify(now.slice(q.length))); } catch (e) {}
+    render(); } finally { DRAINING = false; } }
+window.lpPullEvents = () => drainOverlay();
 setInterval(drainOverlay, 5000);
 // Tapping a pop-up opens the app at its screen (Android calls this; also on a cold start via takePending)
 window.openSession = route => { const r = String(route || '').split(/[|/#]/)[0]; if (VIEWS.includes(r)) location.hash = '#' + r; };
 setTimeout(() => { try { const p = window.Android?.takePending?.(); if (p) window.openSession(p); } catch (e) {} }, 1500);
 function ovApply(ev, id) { const [t, a, b2, c] = id.split('|'); if (t === 'x') return;
+  if (t === 'r') { if (!isReadDone(a)) readDone(a); return; }
   if (t === 'q') { const it = getCard(a); if (!it || answeredOn(a, todayK())) return; const pick = c != null && c !== '' ? +c : it.correct; const r = answerCard(a, pick, 'popup'); const set = String(b2 || '').replace(/~/g, '|'), CS = D.settings.cardSets || {};
     if (CS[set]) { D.settings.cardSets = { ...CS, [set]: { ...CS[set], ans: { ...CS[set].ans, [a]: { i: pick, ok: !!r?.ok } } } }; saveSettings({ cardSets: D.settings.cardSets }); } return; }
   if (t === 'p') { const pk = { ...(D.settings.prayed || {}) }, L = new Set(pk[b2] || []); L.add(a); pk[b2] = [...L]; D.settings.prayed = pk; saveSettings({ prayed: pk }); }
@@ -232,12 +241,13 @@ function renderToday0() {
     if (b.kind === 'pcards') { const pi = PRN.indexOf(b.pfor), key = `${k}|pc${pi}`, CS = D.settings.cardSets || {}; t = hm(b.at); sub = '';
       let set = CS[key]; const T = isT ? dayTarget() : null;
       const pending = Object.entries(CS).filter(([x]) => x.startsWith(k + '|pc')).reduce((a, [, v]) => a + v.ids.filter(id => !v.ans[id] && !answeredOn(id, k)).length, 0);
-      const later = PRN.filter(n2 => !CS[`${k}|pc${PRN.indexOf(n2)}`]).length || 1, nEst = 3; // fixed: 3 after every prayer (2 anaesthesia + 1 ICU)
+      const later = PRN.filter(n2 => !CS[`${k}|pc${PRN.indexOf(n2)}`]).length || 1, nEst = 3; // fixed: 3 clinical questions + 1 basics reading after every prayer
       if (!set && isT && T && at(dayView, b.at) <= Date.now() + 3600e3) { const n = nEst; // made when the prayer is due (or within the hour), so extra work earlier shrinks it
-        if (n > 0) { const used = Object.entries(CS).filter(([x]) => x.startsWith(k)).flatMap(([, v]) => v.ids), cs = (() => { const a2 = todayCards('anaes', 2, used), i1 = todayCards('icu', 1, [...used, ...a2.map(c => String(c.id))]), got = [...a2, ...i1]; return got.length < 3 ? [...got, ...todayCards('anaes', 3 - got.length, [...used, ...got.map(c => String(c.id))])] : got; })(); if (cs.length) { set = { ids: cs.map(c => String(c.id)), ans: {} }; D.settings.cardSets = { ...CS, [key]: set }; setTimeout(() => saveSettings({ cardSets: D.settings.cardSets }), 0); } } }
-      if (set) { const items = set.ids.map(getCard).filter(Boolean), A2 = Object.fromEntries(set.ids.map(id => [id, set.ans[id] || answeredOn(id, k)]).filter(([, v]) => v)), nA = Object.keys(A2).length;
-        if (nA >= set.ids.length) cls += ' done'; meta = `${nA}/${set.ids.length} answered · today ${Object.entries(CS).filter(([x]) => x.startsWith(k + '|pc')).reduce((s2, [, v]) => s2 + v.ids.filter(id => v.ans[id] || answeredOn(id, k)).length, 0)}/15`;
-        extra = `<details class="tdx" data-grp="cards" data-tdk="pc${pi}"${window.TDO?.['pc' + pi] ? ' open' : ''}><summary>${nA}/${set.ids.length} answered · answer here</summary><div class="csw" data-k="c${key}">${items.map((it, ci) => `<div class="csw-p">${cardInline(it, key, set.ans[it.id]?.i ?? (A2[it.id] ? -1 : undefined))}</div><div class="csw-p csw-x">${cardExtras(it, ci + 1)}</div>`).join('')}</div><div class="qsw-dots csw-dots" aria-hidden="true">${items.flatMap(() => ['<i class="q"></i>', '<i></i>']).join('')}<span>swipe → card, then its extras</span></div><button class="tgl tgl-b" data-tdclose="pc${pi}" aria-label="Close these cards">▴ Close cards</button></details>`; }
+        if (n > 0) { const used = Object.entries(CS).filter(([x]) => x.startsWith(k)).flatMap(([, v]) => v.ids), cs = todayCards('clin', 3, used), usedR = Object.entries(CS).filter(([x]) => x.startsWith(k)).map(([, v]) => v.rd).filter(Boolean), rd = nextReading(usedR); if (cs.length) { set = { ids: cs.map(c => String(c.id)), ans: {}, ...(rd ? { rd: String(rd.id) } : {}) }; D.settings.cardSets = { ...CS, [key]: set }; setTimeout(() => saveSettings({ cardSets: D.settings.cardSets }), 0); } } }
+      if (set && !set.rd && isT) { const usedR = Object.entries(CS).filter(([x]) => x.startsWith(k)).map(([, v]) => v.rd).filter(Boolean), rd = nextReading(usedR); if (rd) { set = { ...set, rd: String(rd.id) }; D.settings.cardSets = { ...(D.settings.cardSets || {}), [key]: set }; setTimeout(() => saveSettings({ cardSets: D.settings.cardSets }), 0); } } // sets made before 20 Dec get their reading too
+      if (set) { const items = set.ids.map(getCard).filter(Boolean), A2 = Object.fromEntries(set.ids.map(id => [id, set.ans[id] || answeredOn(id, k)]).filter(([, v]) => v)), nA = Object.keys(A2).length, rdIt = set.rd ? getCard(set.rd) : null, rdOk = rdIt ? isReadDone(rdIt.id) : true;
+        if (nA >= set.ids.length && rdOk) cls += ' done'; meta = `${nA}/${set.ids.length} answered${rdIt ? ` · reading ${rdOk ? '✓' : 'to do'}` : ''} · today ${Object.entries(CS).filter(([x]) => x.startsWith(k + '|pc')).reduce((s2, [, v]) => s2 + v.ids.filter(id => v.ans[id] || answeredOn(id, k)).length, 0)}/15`;
+        extra = `<details class="tdx" data-grp="cards" data-tdk="pc${pi}"${window.TDO?.['pc' + pi] ? ' open' : ''}><summary>${nA}/${set.ids.length} answered · answer here</summary><div class="csw" data-k="c${key}">${items.map((it, ci) => `<div class="csw-p">${cardInline(it, key, set.ans[it.id]?.i ?? (A2[it.id] ? -1 : undefined))}</div><div class="csw-p csw-x">${cardExtras(it, ci + 1)}</div>`).join('')}${rdIt ? `<div class="csw-p">${readingHTML(rdIt)}</div>` : ''}</div><div class="qsw-dots csw-dots" aria-hidden="true">${items.flatMap(() => ['<i class="q"></i>', '<i></i>']).join('')}${rdIt ? '<i class="q"></i>' : ''}<span>swipe → card, then its extras</span></div><button class="tgl tgl-b" data-tdclose="pc${pi}" aria-label="Close these cards">▴ Close cards</button></details>`; }
       else meta = isT ? (T && !T.left ? "Today's target met ✓ (extra cards are in Education)" : `about ${nEst} card${nEst === 1 ? '' : 's'}, set when the prayer is due`) : '3+ cards, chosen on the day'; }
     if (b.kind === 'meal') { const m = MEALS[b.meal] || {}; meta = `about ${b.kcal} kcal of ${kcal} today`; if (m.done) cls += ' done';
       const mine = true, opts = myMeals(b.meal) /* only foods Mo actually buys (Medina / Eurospar) */, sg = opts.length ? opts[(doy(dayView) + (m.sug || 0)) % opts.length] : null;
@@ -265,7 +275,8 @@ function renderToday0() {
       else if (D.settings.revCards && (tt.slot_type === 'cards' || tt.source_id || /anaes|icu|card/i.test(b.title))) { const dk = /icu/i.test(b.title) ? 'icu' : /anaes/i.test(b.title) ? 'anaes' : 'all', key = `${k}|${b.tid}|${b.s0 ?? b.s}`, CS = D.settings.cardSets || {};
         let set = CS[key];
         if (!set) { const used = Object.entries(CS).filter(([x]) => x.startsWith(k)).flatMap(([, v]) => v.ids), cs = todayCards(dk, CARDS_PER, used); if (cs.length) { set = { ids: cs.map(c => String(c.id)), ans: {} }; D.settings.cardSets = { ...CS, [key]: set }; saveSettings({ cardSets: D.settings.cardSets }); } }
-        if (set) { const items = set.ids.map(getCard).filter(Boolean), A = Object.fromEntries(set.ids.map(id => [id, set.ans[id] || answeredOn(id, k)]).filter(([, v]) => v)), nA = Object.keys(A).length, nC = Object.values(A).filter(v => v.ok).length;
+        if (set && !set.rd && isT) { const usedR = Object.entries(CS).filter(([x]) => x.startsWith(k)).map(([, v]) => v.rd).filter(Boolean), rd = nextReading(usedR); if (rd) { set = { ...set, rd: String(rd.id) }; D.settings.cardSets = { ...(D.settings.cardSets || {}), [key]: set }; setTimeout(() => saveSettings({ cardSets: D.settings.cardSets }), 0); } } // sets made before 20 Dec get their reading too
+      if (set) { const items = set.ids.map(getCard).filter(Boolean), A = Object.fromEntries(set.ids.map(id => [id, set.ans[id] || answeredOn(id, k)]).filter(([, v]) => v)), nA = Object.keys(A).length, nC = Object.values(A).filter(v => v.ok).length;
           if (nA >= set.ids.length && !slotStatus(k, b) && !b._auto) { b._auto = 1; const st0 = new Date(dayView); st0.setMinutes(b.s); setTimeout(() => upsert('sessions', { day: k, target_id: b.tid, slot_min: b.s, minutes: b.e - b.s, title: b.title, status: 'done', planned_start: st0.toISOString() }), 0); }
           meta += ` · cards ${nA}/${set.ids.length}${nA ? ` (${nC} right)` : ''}`;
           extra = `<details class="tdx" data-grp="cards" data-tdk="c${b.s}"${(window.TDO?.['c' + b.s] ?? cur === b) ? ' open' : ''}><summary>${nA}/${set.ids.length} answered · answer here</summary>${items.map(it => cardInline(it, key, set.ans[it.id]?.i ?? (A[it.id] ? -1 : undefined))).join('')}<button class="tgl tgl-b" data-tdclose="c${b.s}" aria-label="Close these cards">▴ Close cards</button></details>`; } }
@@ -372,6 +383,7 @@ document.addEventListener('click', e => {
   if (x.dataset.tdall) { window.TDSEL = new Set(x.dataset.tdall === 'all' ? SELG.map(z => z[0]) : []); applySel(); return; }
   if (x.dataset.tdsel) { const S = new Set(window.TDSEL || []), g = x.dataset.tdsel; S.has(g) ? S.delete(g) : S.add(g); window.TDSEL = S; applySel(); return; }
   if (x.dataset.ovtog !== undefined) { const on = D.settings.ovAuto === false; D.settings.ovAuto = on; saveSettings({ ovAuto: on }); if (!on) { try { window.Android?.overlaySchedule?.('[]'); } catch (e) {} } else scheduleOverlays(true); toast(on ? 'Pop-ups on screen: on' : 'Pop-ups on screen: off'); render(); return; }
+  if (x.dataset.rdone && !x.closest('.ed')) { readDone(x.dataset.rdone, !isReadDone(x.dataset.rdone)); render(); return; }
   if (x.dataset.save !== undefined) { x.disabled = true; x.querySelector('span').textContent = 'Saving…'; drainOverlay().catch(() => {}).then(() => saveNow()).then(r => { toast(r.demo ? 'Demo mode: nothing to save' : !r.online ? `Saved on this phone · ${r.left} change${r.left === 1 ? '' : 's'} will upload when you're online` : r.left ? `${r.left} change${r.left === 1 ? '' : 's'} still waiting: tap Save again in a moment` : 'Saved ✓ everything is in the cloud, and the latest is loaded'); x.disabled = false; x.querySelector('span').textContent = 'Save'; render(); }); return; }
   if (x.dataset.mvbtn !== undefined) { const i = x.nextElementSibling; i.hidden = false; i.focus(); i.showPicker?.(); return; }
   if (x.dataset.wird) { toggleWird(dayView, +x.dataset.wird); render(); return; }
@@ -506,6 +518,8 @@ function renderMe() {
   const ap = D.settings.look || {}, upd = window.Android?.checkUpdate;
   const OR = D.settings.orient || 'auto';
   $('v-me').innerHTML = `<h1>Profile</h1>
+  ${(() => { let L = []; try { L = JSON.parse(localStorage.getItem('lp_ovlog') || '[]'); } catch (e) {} const nm = id => { const [t, a2, b2] = id.split('|'); return t === 'p' ? 'Prayed ' + a2 : t === 'v' ? `Verses (prayer ${+a2 + 1}, rak'ah ${+b2 + 1}) read` : t === 'q' ? 'Card answered' : t === 'r' ? 'Reading done' : t === 't' ? 'Session done' : t === 'x' ? 'Test card' : id; };
+    return `<details class="card" style="margin:10px 0"><summary><b>Pop-up taps received on this device</b> <span class="small mute">${L.length ? 'last ' + new Date(L[L.length - 1][0]).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'none yet'}</span></summary><p class="small mute">Every Done (or Snooze) tapped on a pop-up is listed here once it reaches the screens and is saved to your account.</p><ol class="small">${L.slice().reverse().slice(0, 20).map(([t, ev, id, ok]) => `<li>${new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${esc(ev)} · ${esc(nm(id))}${ok === 'ok' ? ' ✓' : ok === 'error' ? ' ⚠ not saved' : ''}</li>`).join('')}</ol></details>`; })()}
   ${window.Android?.isDesktop ? '' : `<div class="card" style="margin:10px 0"><h3 style="margin-top:0">Screen direction</h3><div class="qsw-a">${[['auto', 'Turn with the phone'], ['land', 'Always sideways (landscape)'], ['port', 'Always upright (portrait)']].map(([k, l]) => `<button data-orient="${k}" class="${OR === k ? 'pri' : ''}" aria-pressed="${OR === k}">${OR === k ? '✓ ' : ''}${l}</button>`).join('')}</div>
   <p class="small mute" style="margin:6px 0 0">${window.Android?.setOrientation ? 'Sideways turns both ways and keeps the top at the top. It stays like this every time the app opens.' : 'Locking the direction works in the phone app from v1.0.27; in a browser the page follows the screen.'}</p></div>`}
   <div class="card" style="margin:10px 0"><h3 style="margin-top:0">Version</h3><p style="margin:4px 0">${(() => { let v = ''; try { v = window.Android?.appVersion?.() || ''; } catch (e) {} return v ? `${window.Android?.isDesktop ? 'Desktop app' : 'Phone app'}: <b>LifePlanner ${esc(v)}</b><br>` : (window.Android ? 'Phone app: an older build (before v1.0.25): download the latest from Releases<br>' : ''); })()}Screens running: <b>${WEB_V}</b> · published ${WEB_AT}</p><p class="small mute" style="margin:4px 0">The phone app shows these screens from the website, so a new screens version arrives without a new download. Only a new phone-app number needs a fresh APK.</p><button data-webcheck>Check for newer screens</button> <span id="webMsg" class="small"></span></div>
@@ -715,7 +729,7 @@ function buildTodayRail() {
   const done = z => z.rows.every(li => li.classList.contains('done') || li.classList.contains('skip'));
   // under each zone: one indented button per activity, and (for open activities) one more-indented button per part: rak'ah verses, wird, each card
   const rowBtn = (li, z) => { const nm = (li.querySelector('.nm')?.textContent || '').replace(/[▸▾]/g, '').trim(), t = (li.querySelector('.t')?.childNodes[0]?.textContent || '').trim().slice(0, 5);
-    const short = /R1 \+ R2 verses/.test(nm) ? 'Quran' : /Education after/.test(nm) ? 'Education' : nm.replace(/^[^A-Za-z؀-ۿ]+/, '').split(/[·(:]/)[0].trim().slice(0, 28);
+    const short = /R1 \+ R2 verses/.test(nm) ? 'Quran' : /Education after/.test(nm) ? 'Education' : li.dataset.g === 'prayer' && PR.some(x => new RegExp('^\\W*' + x + '\\b').test(nm.replace(/^[^A-Za-z]+/, ''))) ? 'Prayer' : nm.replace(/^[^A-Za-z؀-ۿ]+/, '').split(/[·(:]/)[0].trim().slice(0, 28);
     const dn = li.classList.contains('done') || li.classList.contains('skip'), parts = '';
     return `<button type="button" class="sub${dn ? ' dn' : ''}" data-ti="${li.id}" style="--rc:${z.c};--rl:${z.tint}" title="${esc(t + ' ' + nm)}"><span>${esc(short)}</span></button>${parts}`; };
   // Shurooq (end of Fajr time): its own button straight after the Fajr zone; it jumps to the first activity at or after sunrise
@@ -723,10 +737,12 @@ function buildTodayRail() {
   const shqBtn = z => { const tgt = z.rows.find(li => li.dataset.g === 'prayer' && /Fajr ends at Shurooq/.test(li.textContent)) || z.rows[0];
     return `<button type="button" data-ti="${tgt.id}" style="--rc:#d97706;--rl:rgba(217,119,6,.2)" class="sub shqb" title="Shurooq: Fajr time ends ${esc(shq)}"><span>Shurooq</span><span>${esc(shq)}</span></button>`; };
   const tOf = li => mins(li.querySelector('.t')?.childNodes[0]?.textContent);
+  const PT = {}; document.querySelectorAll('#v-today .prs > *').forEach(c => { const m = /^\s*([A-Za-z]+)\s+(\d\d?:\d\d)/.exec(c.textContent || ''); if (m) PT[m[1]] = m[2]; });
+  const zEnd = n => ({ Fajr: PT.Shurooq || shq, Dhuhr: PT.Asr, Asr: PT.Maghrib, Maghrib: PT.Isha, Isha: PT.Fajr })[n] || '';
   const subsOf = z => { const rows = z.rows.filter(li => li.dataset.g === 'prayer' || li.dataset.g === 'cards' || (!li.classList.contains('k-fixed') && /squat|pull-?down/i.test(li.querySelector('.nm')?.textContent || '')));
     if (z.name !== 'Fajr' || !shq) return rows.map(li => rowBtn(li, z)).join(''); const sm = mins(shq); let out = '', put = false;
     rows.forEach(li => { const tm = tOf(li); if (!put && tm != null && tm >= sm) { out += shqBtn(z); put = true; } out += rowBtn(li, z); }); return out + (put ? '' : shqBtn(z)); };
-  const keepTop = nav.scrollTop; nav.innerHTML = fzBar('tr') + zones.filter(z => z.name !== 'Wake').map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="zb${done(z) ? ' dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}</span></button>${subsOf(z)}`).join(''); nav.scrollTop = keepTop; placeGrip();
+  const keepTop = nav.scrollTop; nav.innerHTML = fzBar('tr') + zones.filter(z => z.name !== 'Wake').map(z => `<button type="button" data-ti="${z.first}" style="--rc:${z.c};--rl:${z.tint}" class="zb${done(z) ? ' dn' : ''}" title="${esc(z.name)} zone"><i>${ZI[z.name]}</i><b>${esc(z.name)}</b><span>${esc(z.time || '')}${zEnd(z.name) ? '<br>–' + esc(zEnd(z.name)) : ''}</span></button>${subsOf(z)}`).join(''); nav.scrollTop = keepTop; placeGrip();
   spyToday();
 }
 let RAILHOLD = 0; const railHold = () => { RAILHOLD = Date.now() + 5000; };
@@ -770,3 +786,4 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-fz]'
   g.addEventListener('pointerdown', e => { e.preventDefault(); g.setPointerCapture(e.pointerId); let w = 0; const mv = ev => { w = setW(ev.clientX); }; const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); if (w) save(w); }; g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); });
   addEventListener('resize', placeSbGrip); setTimeout(placeSbGrip, 300); })();
 function placeSbGrip() { const g = $('sbgrip'), nav = $('nav'); if (!g || !nav) return; const wide = innerWidth >= 700; g.hidden = !wide; if (wide) g.style.left = (nav.getBoundingClientRect().right - 5) + 'px'; }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) drainOverlay(); });

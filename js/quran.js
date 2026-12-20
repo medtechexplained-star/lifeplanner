@@ -228,12 +228,19 @@ document.addEventListener('click', e => {
 });
 
 // ---- Android overlay: today's unread rak'ah units as cards ----
+// pop-up text: each verse, then the extras chosen in the Quran settings (same order), then the next verse
+function verseWithExtras(a, b) { const S = qshow(), O = qorder(), X = QX || {}, E = D.settings.qedit || {}, Q = D.settings.qnotes || {}, out = [];
+  const lab = { d: 'دعاء', f: 'المعنى', m: 'بالمصري', e: 'English', n: 'ملاحظتي' };
+  for (let gi = a; gi <= b; gi++) { const v = QT.v[gi - 1], vk = `${v[0]}:${v[1]}`, e = X[vk] || {}, U = E[vk] || {}, lines = [`${v[4]} ﴿${AN(v[1])}﴾`];
+    for (const k of O) { if (!S[k]) continue; if (k === 'n') { (Q['v' + gi] || []).forEach(n => lines.push(`◂ ${lab.n}: ${n.t}`)); continue; } const t = (k in U ? U[k] : e[k]) || ''; if (t) lines.push(`◂ ${lab[k]}: ${t}`); }
+    out.push(lines.join('\n')); }
+  return out.join('\n\n'); }
 export function overlayVerseCards(date, onlyP) {
   if (!QU || !QT) return [];
   return threadFor(date).filter(x => x.st !== 'read' && x.u != null && (onlyP == null || x.p === onlyP)).map(x => {
     const [a, b] = QU[x.u], va = QT.v[a - 1], vb = QT.v[b - 1], [en, , rgb] = PRAYERS[x.p], [r, g, bl] = rgb.split(',').map(Number);
     return { id: `v|${x.p}|${x.r}`, kind: 'verses', title: `${en} · rak'ah ${x.r + 1} · ${QT.surahs[va[0] - 1][3]} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''}`,
-      body: QT.v.slice(a - 1, b).map(v => `${v[4]} ﴿${AN(v[1])}﴾`).join(' '), rtl: true, meaning: ENG ? QT.v.slice(a - 1, b).map((v, i) => ENG[a - 1 + i]).join(' ') : null, color: (255 << 24) | (r << 16) | (g << 8) | bl };
+      body: verseWithExtras(a, b), rtl: true, meaning: qshow().e ? null : ENG ? QT.v.slice(a - 1, b).map((v, i) => ENG[a - 1 + i]).join(' ') : null, color: (255 << 24) | (r << 16) | (g << 8) | bl };
   });
 }
 export function overlayMark(p, r) { const t = threadFor(new Date()).find(x => x.p === p && x.r === r); if (t && t.st !== 'read') markSlot(p, r); }

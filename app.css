@@ -418,3 +418,22 @@ a.qset-l{display:inline-block;color:var(--teal);font-weight:600;text-decoration:
 @media (min-width:900px){.qset{max-width:520px}}
 .qset-d{margin:6px 0}.qset-d>summary{cursor:pointer;color:var(--teal);font-weight:600;padding:4px 0;list-style-position:inside}.qset-d .qset{margin:6px 0 4px;box-shadow:none}
 #v-today ol.tl li ol.qset-l li,ol.qset-l li{display:flex;padding:0;border:0;margin:0;box-shadow:none;background:none;min-height:0}
+/* v73: curriculum view, reading items */
+.cu-top{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 4px}
+.cu-top .row{gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.cu-q{flex:1;min-width:200px;min-height:40px}
+.chip{min-height:36px;border-radius:999px;padding:0 12px;border:1.5px solid var(--line);background:var(--sf)}.chip.on{border-color:var(--teal);background:var(--tealS);color:var(--teal);font-weight:700}
+.cu-g{margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--sf);padding:4px 10px}
+.cu-g>summary{cursor:pointer;padding:8px 2px;font-size:16px}
+.cu-c{margin:4px 0 4px 8px;border-left:3px solid var(--line);padding-left:8px}
+.cu-c>summary{cursor:pointer;padding:6px 2px;font-weight:600}
+.cu-n{flex:none;min-width:48px;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
+.rd-card{border:1px solid var(--line);border-left:4px solid #2563eb;border-radius:12px;background:var(--sf);padding:12px 14px}
+.rd-card.done{opacity:.75}
+.rd-tag{font-size:12px;color:var(--mute);font-weight:600}
+.rd-h{margin:6px 0 4px;font-size:16px}
+.rd-q{font-weight:600;margin:6px 0}
+.rd-a{background:#eff6ff;border-radius:8px;padding:6px 10px;margin:6px 0}
+.rd-p{margin:6px 0;line-height:1.6}
+.rd-more summary{cursor:pointer;color:var(--teal)}
+.trail .zb span{line-height:1.25}

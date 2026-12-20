@@ -63,7 +63,7 @@ function chapterOf(it) {
 }
 
 let ITEMS = null, PROG = {}, NOTE = '', seeded = false;
-const S = { deck: 'all', screen: 'home', chap: null, list: [], idx: 0, picked: null, level: 0, open: null, busy: '' };
+const S = { deck: 'all', screen: 'curr', sec: 'clin', stf: 'all', q: '', openG: new Set(), chap: null, list: [], idx: 0, picked: null, level: 0, open: null, busy: '' };
 
 async function seed() {
   const J = await (await fetch('content/mcq-anaes-icu.json')).json(); NOTE = J.note;
@@ -92,17 +92,17 @@ const idbCards = (op, val) => new Promise(res => { try { const r = indexedDB.ope
   r.onsuccess = () => { try { const tx = r.result.transaction('k', op === 'get' ? 'readonly' : 'readwrite'), q = op === 'get' ? tx.objectStore('k').get('items') : tx.objectStore('k').put(val, 'items'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }; r.onerror = () => res(null); } catch (e) { res(null); } });
 const deckKeys = () => Object.fromEntries(D.sources.filter(s => s.kind === 'deck').map(s => [s.id, s.meta?.key]));
 // Light first: only what's needed to show and answer a card (~3 MB of the 13 MB). The long "full page" notes follow in the background.
-const LIGHT = 'id,source_id,seq,ext_key,topic,front,options,correct,back,explanation,m_subject:meta->>subject,m_level:meta->>level,m_check:meta->>claude_check,m_h1:meta->>h1,m_h2:meta->>h2,m_h3:meta->>h3';
+const LIGHT = 'id,source_id,seq,ext_key,topic,front,options,correct,back,explanation,m_subject:meta->>subject,m_level:meta->>level,m_check:meta->>claude_check,m_h1:meta->>h1,m_h2:meta->>h2,m_h3:meta->>h3,m_qt:meta->>qtype,m_sys:meta->>system,m_ch:meta->>chapter,m_sub:meta->>subchapter,m_obj:meta->>objective';
 async function fetchRows(keys) { const data = [];
   for (let f = 0; ; f += 400) { // small pages so a slow phone connection never stalls on one huge reply
     const r = await sb.from('content_items').select(LIGHT).in('source_id', Object.keys(keys)).not('options', 'is', null).order('source_id').order('seq').range(f, f + 399);
-    if (r.error) throw r.error; data.push(...r.data.map(x => { const { m_subject, m_level, m_check, m_h1, m_h2, m_h3, ...y } = x; y.meta = { subject: m_subject, level: m_level, claude_check: m_check, h1: m_h1, h2: m_h2, h3: m_h3 }; return y; })); if (r.data.length < 400) break; }
+    if (r.error) throw r.error; data.push(...r.data.map(x => { const { m_subject, m_level, m_check, m_h1, m_h2, m_h3, m_qt, m_sys, m_ch, m_sub, m_obj, ...y } = x; y.meta = { subject: m_subject, level: m_level, claude_check: m_check, h1: m_h1, h2: m_h2, h3: m_h3, qtype: m_qt, system: m_sys, chapter: m_ch, subchapter: m_sub, objective: m_obj }; return y; })); if (r.data.length < 400) break; }
   return data; }
 async function fetchBodies(keys, rows) { const by = new Map(rows.map(x => [String(x.id), x]));
   for (let f = 0; ; f += 150) { const r = await sb.from('content_items').select('id,body').in('source_id', Object.keys(keys)).not('options', 'is', null).not('body', 'is', null).order('id').range(f, f + 149);
     if (r.error) return false; r.data.forEach(x => { const row = by.get(String(x.id)); if (row) row.body = x.body; const it = CMAP.get(String(x.id)); if (it) it.body = x.body; }); if (r.data.length < 150) break; }
   return true; }
-const withBodies = (uid, fp, keys, rows) => fetchBodies(keys, rows).then(ok => ok && idbCards('put', { uid, fp, rows, bodies: true })).catch(() => {});
+const withBodies = (uid, fp, keys, rows) => fetchBodies(keys, rows).then(ok => ok && idbCards('put', { uid, fp, rows, bodies: true, lv: 2 })).catch(() => {});
 async function fingerprint(keys) { const r = await sb.from('content_items').select('updated_at', { count: 'exact' }).in('source_id', Object.keys(keys)).order('updated_at', { ascending: false }).limit(1);
   return r.error ? null : `${r.count}|${r.data?.[0]?.updated_at || ''}|${Object.keys(keys).sort().join(',')}`; }
 async function loadProg() {
@@ -121,14 +121,14 @@ async function build(rows, keys) {
 async function load() {
   if (DEMO) { await seed(); await build(null); return; }
   const uid = D.user.id, cached = await idbCards('get');
-  if (cached && cached.uid === uid && cached.rows?.length) { // instant start from the phone's copy
+  if (cached && cached.uid === uid && cached.rows?.length && cached.lv === 2) { // instant start from the phone's copy
     await build(cached.rows, deckKeys()); await loadProg();
     (async () => { try { await seed(); const keys = deckKeys(), fp = await fingerprint(keys);
-      if (fp && fp !== cached.fp) { const rows = await fetchRows(keys); await idbCards('put', { uid, fp, rows }); await build(rows, keys); await loadProg(); dispatchEvent(new Event('lp-cards')); withBodies(uid, fp, keys, rows); }
+      if (fp && fp !== cached.fp) { const rows = await fetchRows(keys); await idbCards('put', { uid, fp, rows, lv: 2 }); await build(rows, keys); await loadProg(); dispatchEvent(new Event('lp-cards')); withBodies(uid, fp, keys, rows); }
       else { await loadProg(); dispatchEvent(new Event('lp-cards')); if (!cached.bodies) withBodies(uid, cached.fp, keys, cached.rows); } } catch (e) { console.warn('card refresh', e); } })();
     return; }
   await seed(); const keys = deckKeys(), rows = await fetchRows(keys), fp = await fingerprint(keys);
-  await idbCards('put', { uid, fp, rows }); await build(rows, keys); await loadProg();
+  await idbCards('put', { uid, fp, rows, lv: 2 }); await build(rows, keys); await loadProg();
   withBodies(uid, fp, keys, rows); // full pages arrive later; cards work without them
 }
 function mix(it) { // stable shuffle per card so the right answer isn't always in the same place
@@ -209,6 +209,21 @@ function home() {
     <p class="small mute mc-note">Green = learnt, amber = to review. Cards come from your Clauder folder: 11 Education Sources › Medicine Cards (one txt per card). ${esc(NOTE)}</p></div>`;
 }
 
+// ---- Curriculum: every card numbered and grouped (subject › chapter › subchapter); clinical questions and basics reading kept apart
+function curriculum() { const X = sections(), icon = { new: '○', again: '↻', due: '↻', known: '✓' };
+  if (S.open) { const it = ITEMS.find(x => String(x.id) === String(S.open)); if (it) return `<div class="ed mc"><div class="ed-nav"><button class="ghost" data-close>← Back to the curriculum</button><span class="small mute">${cardNo(it.id)}</span></div>${isRead(it) ? readingHTML(it) : cardHTML(it, true) + `<div class="row mc-acts"><button class="pri" data-retry="${it.id}">Try this card again</button></div>`}</div>`; }
+  const L = S.sec === 'read' ? X.read : X.clin, q = S.q.trim().toLowerCase();
+  const stOf = x => S.sec === 'read' ? (isReadDone(x.id) ? 'known' : 'new') : st(x);
+  const keep = x => (S.stf === 'all' || (S.stf === 'todo' ? stOf(x) !== 'known' : S.stf === 'rev' ? ['again', 'due'].includes(stOf(x)) : stOf(x) === 'known')) && (!q || (cardNo(x.id).toLowerCase() === q) || plain(x.front).toLowerCase().includes(q) || String(x.meta?.chapter || '').toLowerCase().includes(q) || String(x.meta?.subchapter || '').toLowerCase().includes(q));
+  const groups = new Map(); for (const x of L) { const g = x.deck === 'mc' ? x.meta?.subject || 'GEN' : 'old-' + x.deck, c = x.meta?.chapter || chapName(x) || 'General'; if (!groups.has(g)) groups.set(g, new Map()); const G = groups.get(g); if (!G.has(c)) G.set(c, []); G.get(c).push(x); }
+  const gName = g => g.startsWith('old-') ? (g === 'old-icu' ? 'ICU (first deck)' : 'Anaesthesia (first deck)') : `${g} · ${subjName(g)}`;
+  const done = a => a.filter(x => stOf(x) === 'known').length;
+  const body = [...groups].map(([g, G]) => { const all = [...G.values()].flat(), shown = all.filter(keep); if (!shown.length) return ''; const gk = 'g:' + g, gOpen = S.openG.has(gk) || !!q;
+    return `<details class="cu-g" data-cg="${gk}"${gOpen ? ' open' : ''}><summary><b>${esc(gName(g))}</b> <span class="small mute">${cardNo(all[0].id)}–${cardNo(all[all.length - 1].id).slice(1)} · ${done(all)}/${all.length} ${S.sec === 'read' ? 'read' : 'learnt'}</span></summary>${gOpen ? [...G].map(([c, arr]) => { const sh = arr.filter(keep); if (!sh.length) return ''; const ck = gk + '|' + c, cOpen = S.openG.has(ck) || !!q;
+      return `<details class="cu-c" data-cg="${esc(ck)}"${cOpen ? ' open' : ''}><summary>${esc(c)} <span class="small mute">${done(arr)}/${arr.length}</span></summary>${cOpen ? `<div class="ed-list">${sh.map(x => `<button data-open="${x.id}" class="ed-li ${stOf(x)}"><span class="cu-n">${cardNo(x.id)}</span><span class="ed-ic">${icon[stOf(x)]}</span><span><b>${esc(plain(x.front))}</b>${x.meta?.subchapter ? `<span class="small mute">${esc(x.meta.subchapter)}</span>` : ''}</span></button>`).join('')}</div>` : ''}</details>`; }).join('') : ''}</details>`; }).join('');
+  return `<div class="ed cu"><div class="cu-top"><div class="row"><button class="${S.sec === 'clin' ? 'pri' : 'ghost'}" data-sec="clin">🩺 Clinical questions · ${X.clin.length}</button><button class="${S.sec === 'read' ? 'pri' : 'ghost'}" data-sec="read">📘 Basics reading · ${X.read.length}</button><button class="ghost" data-shome>📊 Progress and plan</button></div>
+    <div class="row"><input class="cu-q" data-cuq placeholder="Find: number (Q12, R40), words or chapter" value="${esc(S.q)}">${[['all', 'All'], ['todo', S.sec === 'read' ? 'Not read' : 'Not learnt'], ...(S.sec === 'read' ? [] : [['rev', 'To review']]), ['known', S.sec === 'read' ? 'Read' : 'Learnt']].map(([k, l]) => `<button class="chip${S.stf === k ? ' on' : ''}" data-stf="${k}">${l}</button>`).join('')}<button class="ghost" data-cuall="1">Open all</button><button class="ghost" data-cuall="0">Close all</button></div>
+    <p class="small mute">${S.sec === 'read' ? 'Physiology, pharmacology, physics, anatomy and statistics, to read. Numbered R1, R2… in curriculum order.' : 'Clinical anaesthesia and ICU questions. Numbered Q1, Q2… in curriculum order.'} Tap a card to open it.</p></div>${body || '<p class="mute">Nothing matches.</p>'}</div>`; }
 function pick(mode, deck, chap) {
   const pool = ITEMS.filter(x => (deck === 'all' || x.deck === deck) && (!chap || x.chap === chap));
   if (mode === 'random') return shuffle(pool).slice(0, 10);
@@ -270,19 +285,26 @@ async function generate(deck, chap) {
   return ins.data.length;
 }
 
-export function setDeck(d) { if (S.deck !== d) { S.deck = d; S.screen = 'home'; S.open = null; } }
+export function setDeck(d) { if (S.deck !== d) { S.deck = d; S.screen = d === 'all' ? 'curr' : 'home'; S.open = null; } }
 export async function renderCards(el) {
   if (!ITEMS) { el.innerHTML = '<p class="mute" style="padding:16px">Loading cards…</p>'; try { await load(); } catch (e) { el.innerHTML = `<p style="padding:16px">Cards could not load: ${esc(e.message)}</p>`; return; } }
-  el.innerHTML = S.screen === 'study' ? study() : S.screen === 'browse' ? browse() : home();
+  el.innerHTML = S.screen === 'study' ? study() : S.screen === 'browse' ? browse() : S.screen === 'curr' ? curriculum() : home();
 }
 export function bindCards(el, rerender) {
+  el.addEventListener('toggle', e => { const d = e.target; if (!d.dataset?.cg) return; const was = S.openG.has(d.dataset.cg); if (d.open) S.openG.add(d.dataset.cg); else S.openG.delete(d.dataset.cg); if (d.open !== was && d.open) rerender(); }, true);
+  let qT = 0; el.addEventListener('input', e => { if (!e.target.matches('[data-cuq]')) return; S.q = e.target.value; clearTimeout(qT); qT = setTimeout(() => { const pos = e.target.selectionStart; rerender(); const i = el.querySelector('[data-cuq]'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }, 350); });
   el.addEventListener('change', e => { const x = e.target.closest('[data-plexam]'); if (!x || !x.value) return; setPlan(x.dataset.plexam, 'turbo', x.value); rerender(); });
   el.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
     const it = S.list[S.idx];
     if (b.dataset.deck) { S.deck = b.dataset.deck; return rerender(); }
+    if (b.dataset.sec) { S.sec = b.dataset.sec; S.stf = 'all'; return rerender(); }
+    if (b.dataset.stf) { S.stf = b.dataset.stf; return rerender(); }
+    if (b.dataset.shome !== undefined) { S.screen = 'home'; return rerender(); }
+    if (b.dataset.cuall) { const X = sections(), L = S.sec === 'read' ? X.read : X.clin; if (b.dataset.cuall === '1') L.forEach(x => { const g = 'g:' + (x.deck === 'mc' ? x.meta?.subject || 'GEN' : 'old-' + x.deck); S.openG.add(g); S.openG.add(g + '|' + (x.meta?.chapter || chapName(x) || 'General')); }); else S.openG.clear(); return rerender(); }
+    if (b.dataset.rdone) { readDone(b.dataset.rdone, !isReadDone(b.dataset.rdone)); return rerender(); }
     if (b.dataset.plmode) { const [d, m] = b.dataset.plmode.split('|'); setPlan(d, m, m === 'turbo' ? ((D.settings.studyPlan || {})[d] || {}).end : null); return rerender(); }
-    if (b.dataset.home !== undefined) { S.screen = 'home'; S.open = null; return rerender(); }
+    if (b.dataset.home !== undefined) { S.screen = 'curr'; S.open = null; return rerender(); }
     if (b.dataset.go) { const [mode, deck, chap] = b.dataset.go.split('|');
       if (mode === 'browse') { S.screen = 'browse'; S.bdeck = deck; S.chap = chap || null; S.open = null; }
       else { S.screen = 'study'; S.list = pick(mode, deck, chap || null); S.idx = 0; S.picked = null; S.level = 0; }
@@ -302,7 +324,28 @@ export function bindCards(el, rerender) {
 // ---- Today sheet: a few cards inline, answered in place ----
 let READY = null;
 export function cardsReady() { return READY ||= load().then(() => true).catch(e => { console.warn(e); READY = null; return false; }); }
-const inPool = (x, deck) => deck === 'all' ? true : deck === 'icu' ? (x.deck === 'icu' || (x.deck === 'mc' && x.meta?.subject === 'ICU')) : deck === 'anaes' ? (x.deck === 'anaes' || (x.deck === 'mc' && !['ICU', 'QUR'].includes(x.meta?.subject))) : x.deck === deck;
+// Clinical questions vs basic-science reading (Mo, 20 Dec 2026): the clinical subjects (and any next-step / scenario card) stay as questions; physiology, pharmacology, physics, anatomy and statistics are read.
+const CLIN = new Set(['GAN', 'PER', 'PRO', 'REG', 'RES', 'SED', 'SPC', 'PAI', 'ICU']);
+export const isClin = x => x.deck !== 'mc' ? (x.deck === 'icu' || x.deck === 'anaes') : (CLIN.has(x.meta?.subject) || ['next-step', 'scenario'].includes(x.meta?.qtype));
+export const isRead = x => x.deck === 'mc' && !isClin(x) && x.meta?.subject !== 'QUR';
+const SUBJ_ORDER = MC_PLAN.map(x => x[0]);
+const subjName = k => (MC_PLAN.find(x => x[0] === k) || [, k])[1];
+const corder = (a, b) => { const sa = a.deck === 'mc' ? SUBJ_ORDER.indexOf(a.meta?.subject) : 90 + (a.deck === 'icu' ? 1 : 0), sb2 = b.deck === 'mc' ? SUBJ_ORDER.indexOf(b.meta?.subject) : 90 + (b.deck === 'icu' ? 1 : 0);
+  return sa - sb2 || String(a.meta?.system || '').localeCompare(String(b.meta?.system || '')) || String(a.meta?.chapter || a.chap || '').localeCompare(String(b.meta?.chapter || b.chap || '')) || String(a.meta?.subchapter || '').localeCompare(String(b.meta?.subchapter || '')) || (a.seq || 0) - (b.seq || 0) || String(a.ext_key || '').localeCompare(String(b.ext_key || '')); };
+let SECS = null; // {clin: [...], read: [...]} in curriculum order, numbered
+function sections() { if (SECS && SECS.n === ITEMS.length) return SECS; const c = ITEMS.filter(isClin).sort(corder), r = ITEMS.filter(isRead).sort(corder); const num = new Map(); c.forEach((x, i) => num.set(String(x.id), 'Q' + (i + 1))); r.forEach((x, i) => num.set(String(x.id), 'R' + (i + 1))); return SECS = { clin: c, read: r, num, n: ITEMS.length }; }
+export const cardNo = id => (ITEMS ? sections().num.get(String(id)) : '') || '';
+const readLog = () => D.settings.readLog || {};
+export const isReadDone = id => !!readLog()[String(id)];
+export function readDone(id, on = true) { const L = { ...readLog() }; if (on) L[String(id)] = new Date().toISOString().slice(0, 10); else delete L[String(id)]; D.settings.readLog = L; saveSettings({ readLog: L }); }
+export function nextReading(skip = []) { if (!ITEMS) return null; return sections().read.find(x => !isReadDone(x.id) && !skip.includes(String(x.id))) || null; }
+export function readingHTML(it, opts = {}) { if (!it) return ''; const m = it.meta || {}, done = isReadDone(it.id);
+  return `<div class="rd-card${done ? ' done' : ''}"><div class="rd-tag">📘 Reading ${cardNo(it.id)} · ${esc(subjName(m.subject))}${m.chapter ? ' › ' + esc(m.chapter) : ''}${m.subchapter ? ' › ' + esc(m.subchapter) : ''}</div>
+    ${m.objective ? `<h4 class="rd-h">${esc(m.objective)}</h4>` : ''}<div class="rd-q">${rich(it.front)}</div>
+    <div class="rd-a"><b>Answer:</b> ${esc(it.options?.[it.correct] ?? '')}</div>${it.back ? `<div class="rd-p">${rich(it.back)}</div>` : ''}${it.explanation ? `<div class="rd-p">${rich(it.explanation)}</div>` : ''}
+    ${it.body ? `<details class="rd-more"><summary>Full page</summary>${rich(it.body)}</details>` : ''}
+    <div class="row"><button class="${done ? 'on' : 'pri'}" data-rdone="${it.id}">${done ? '✓ Read' : 'Mark read'}</button></div></div>`; }
+const inPool = (x, deck) => deck === 'clin' ? isClin(x) : deck === 'read' ? isRead(x) : deck === 'all' ? true : deck === 'icu' ? (x.deck === 'icu' || (x.deck === 'mc' && x.meta?.subject === 'ICU')) : deck === 'anaes' ? (x.deck === 'anaes' || (x.deck === 'mc' && !['ICU', 'QUR'].includes(x.meta?.subject))) : x.deck === deck;
 // ---- Study plan (per deck): minimum / intermediate / turbo. Cheap arithmetic only: cards left ÷ days left.
 export const PLAN_DECKS = [['anaes', 'Anaesthesia (incl. curriculum)'], ['icu', 'Intensive care']];
 const MODE = { min: ['Minimum', 211], mid: ['Intermediate', 105], turbo: ['Turbo (exam)', 30] };
@@ -335,7 +378,7 @@ function planPanel() {
       <span class="small mute">${p.newLeft} new of ${p.total} · ${p.due} to review · about <b>${p.newPerDay} new + reviews a day</b> · finish by ${p.end} (${p.daysLeft} days) · ${p.doneToday} done today</span></div>`; }).join('')}</div>`;
 }
 export function todayCards(deck, n = 3, skip = []) { // Today/pop-up sessions: anaesthesia = old deck + curriculum (not ICU/Quran); ICU = old ICU deck + curriculum ICU. At most 1 review card per set, the rest new.
-  if (!ITEMS) return []; const pool = ITEMS.filter(x => inPool(x, deck) && !skip.includes(String(x.id)));
+  if (!ITEMS) return []; const pool = (deck === 'clin' ? sections().clin : ITEMS).filter(x => inPool(x, deck) && !skip.includes(String(x.id)));
   const due = pool.filter(x => ['again', 'due'].includes(st(x))).sort((a, b) => new Date(PROG[a.id].next_due) - new Date(PROG[b.id].next_due));
   const fresh = pool.filter(x => st(x) === 'new'), out = [...due.slice(0, 1), ...fresh.slice(0, n)];
   for (const x of due.slice(1)) if (out.length < n) out.push(x);
