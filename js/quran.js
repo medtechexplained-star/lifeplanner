@@ -117,6 +117,26 @@ function pageHTML(p, cls) {
   return `<article class="${cls}" data-p="${p}"><div class="q-text">${h}</div><div class="q-pno">${AN(p)}</div></article>`.replace('<div class="q-text"></div>', '');
 }
 
+// An open book: the page on its true side (odd = right-hand, even = left-hand) with the inner part of the facing page showing beside it, a curved spine shadow and a ribbon at the spine
+function bookHTML(p, hl) {
+  const rt = p % 2 === 1, fp = rt ? p + 1 : p - 1, save = HL; HL = hl || null;
+  const pg = pageHTML(p, 'q-pg'), fg = fp >= 1 && fp <= 604 ? pageHTML(fp, 'q-pg') : ''; HL = save;
+  return `<div class="q-bookwrap"><div class="q-book ${rt ? 'rt' : 'lf'}"><div class="q-facing" aria-hidden="true">${fg}</div>${pg}<i class="q-ribbon"></i></div><div class="q-side-lbl ${rt ? 'rt' : 'lf'}">${rt ? 'Right-hand page · الصفحة اليمنى' : 'Left-hand page · الصفحة اليسرى'}</div></div>`;
+}
+// Peruse overlay (Today and Quran tab): the page(s) these verses are on, the verses lit; ✕ closes it
+function closePeek() { document.getElementById('qpeek')?.remove(); }
+function openPeek(a, z) {
+  if (!QT) return; closePeek();
+  const pgs = [...new Set([QT.v[a - 1][2], QT.v[z - 1][2]])], d = document.createElement('div'); d.id = 'qpeek'; d.className = 'qpk';
+  d.innerHTML = '<div class="qpk-card" role="dialog" aria-modal="true" aria-label="Mushaf page"><div class="qpk-h"><b></b><span class="qpk-tabs"></span><button type="button" class="qpk-x" data-qpkx aria-label="Close the page">✕</button></div><div class="qpk-body"></div></div>';
+  document.body.appendChild(d);
+  const show = p => { TMAP = TMAP || {}; const su = surahOn(p); d.querySelector('b').textContent = `Page ${p} · ${su ? su[3] : ''}`;
+    d.querySelector('.qpk-tabs').innerHTML = pgs.length > 1 ? pgs.map(x => `<button type="button" class="${x === p ? 'on' : ''}" data-qpkp="${x}">p.${x}</button>`).join('') : '';
+    const bd = d.querySelector('.qpk-body'); bd.innerHTML = bookHTML(p, [a, z]); setTimeout(() => bd.querySelector('.q-book > .q-pg .q-hl')?.scrollIntoView({ block: 'center' }), 30); };
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-qpkx]')) { closePeek(); return; } const t = e.target.closest('[data-qpkp]'); if (t) show(+t.dataset.qpkp); });
+  show(pgs[0]);
+}
+addEventListener('keydown', e => { if (e.key === 'Escape') closePeek(); });
 export async function renderQuran(el) {
   const s = st();
   if (!el.querySelector('.q-bar')) el.innerHTML = `<div class="q-bar"></div><div class="q-body"><p class="mute">Loading the Mushaf…</p></div><div class="q-meaning"></div>`;
@@ -140,8 +160,7 @@ export async function renderQuran(el) {
   el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = false;
   if (s.stage === 'wird') { if (!body.querySelector('iframe')) body.innerHTML = '<iframe class="q-wird" src="legacy/wird.html" title="Wird"></iframe>'; el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = true; el.querySelector('.q-meaning').innerHTML = ''; return; }
   if (s.stage === 'text') body.innerHTML = `<div class="q-plain">${pageHTML(p, 'q-pg-plain')}</div>`;
-  else if (s.stage === 'page') { const rt = p % 2 === 1, fp = rt ? p + 1 : p - 1; // odd pages are right-hand pages: spine on their left; even pages are left-hand pages: spine on their right
-    body.innerHTML = `<div class="q-bookwrap"><div class="q-book ${rt ? 'rt' : 'lf'}"><div class="q-facing" aria-hidden="true"><span>${fp >= 1 && fp <= 604 ? AN(fp) : ''}</span></div>${pageHTML(p, 'q-pg')}<i class="q-ribbon"></i></div><div class="q-side-lbl ${rt ? 'rt' : 'lf'}">${rt ? 'Right-hand page · الصفحة اليمنى' : 'Left-hand page · الصفحة اليسرى'}</div></div>`; }
+  else if (s.stage === 'page') body.innerHTML = bookHTML(p, s.hl);
   else body.innerHTML = `<div class="q-spread">${pageHTML(first, 'q-pg right')}${first < 604 ? pageHTML(first + 1, 'q-pg left') : ''}<i class="q-ribbon mid"></i></div>`;
   const pages = spread ? [first, first + 1].filter(x => x <= 604) : [p];
   body.insertAdjacentHTML('beforeend', `<div class="q-read">${pages.map(x => `<button data-qread="${x}" class="${read[x] ? 'on' : 'pri'}">${read[x] ? `✓ Page ${x} read` : `I read page ${x}`}</button>`).join('')}<span class="small mute">${n} of 604 pages read · <button class="ghost" data-qmean>${s.meaning ? 'Hide' : 'Show'} meaning</button></span></div>`);
@@ -161,9 +180,8 @@ function salahHTML() {
   <p class="small mute">Each rak'ah is exactly 3 verses, never crossing a surah; at the end of a surah the last rak'ah repeats a verse or two so it is still 3. A rak'ah you miss passes its verses to the next one. Light shade = rak'ah 1, dark = rak'ah 2.</p></div>`;
 }
 
-// Peruse: from a rak'ah card, open the Mushaf page with these verses lit
-document.addEventListener('click', e => { const b = e.target.closest('[data-qpeek]'); if (!b) return; e.stopPropagation(); const [pg, a, z] = b.dataset.qpeek.split('|').map(Number); keep({ stage: 'page', page: pg, hl: [a, z] });
-  if (location.hash.startsWith('#quran')) document.querySelector('.q-bar [data-qs="page"]')?.click(); else location.hash = '#quran'; }, true);
+// Peruse: from a rak'ah card, an overlay with the Mushaf page and these verses lit
+document.addEventListener('click', e => { const b = e.target.closest('[data-qpeek]'); if (!b) return; e.stopPropagation(); const [, a, z] = b.dataset.qpeek.split('|').map(Number); openPeek(a, z); }, true);
 export function bindQuran(el, rerender) {
   const go = p => { keep({ page: Math.min(604, Math.max(1, p)), hl: null }); rerender(); el.scrollTo?.(0, 0); window.scrollTo(0, 0); };
   el.addEventListener('click', e => {
