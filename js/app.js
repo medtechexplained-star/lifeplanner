@@ -118,7 +118,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v74', WEB_AT = '20 Dec 2026, 5:09 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v75', WEB_AT = '20 Dec 2026, 5:10 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -796,3 +796,7 @@ function snapNow() { if (!SNAPWANT || view !== 'today' || !D.settings || (!D.use
 addEventListener('hashchange', () => { if (location.hash === '#today' || location.hash === '') SNAPWANT = true; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) HIDDENAT = Date.now(); else if (HIDDENAT && Date.now() - HIDDENAT > 5 * 60e3) SNAPWANT = true; });
 onChange(() => setTimeout(snapNow, 150)); setInterval(snapNow, 1000);
+// the prayer times at the top of Today jump to that prayer's section, like the side-pane buttons
+document.addEventListener('click', e => { const c = e.target.closest('#v-today .prs > span'); if (!c) return; const n = (c.textContent || '').trim().split(/\s+/)[0];
+  const b = [...document.querySelectorAll('#trail button[data-ti]')].find(x => (x.querySelector('b')?.textContent || x.textContent || '').trim().startsWith(n)); const li = b && document.getElementById(b.dataset.ti);
+  if (li) { SNAPWANT = false; li.scrollIntoView({ block: 'start', behavior: 'smooth' }); } });

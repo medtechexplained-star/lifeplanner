@@ -437,3 +437,4 @@ a.qset-l{display:inline-block;color:var(--teal);font-weight:600;text-decoration:
 .rd-p{margin:6px 0;line-height:1.6}
 .rd-more summary{cursor:pointer;color:var(--teal)}
 .trail .zb span{line-height:1.25}
+#v-today .prs > span{cursor:pointer}#v-today .prs > span:hover{border-color:var(--teal)}
