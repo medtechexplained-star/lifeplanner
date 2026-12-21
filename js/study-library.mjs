@@ -61,3 +61,7 @@ export async function setResourceActive(id,active,date,prayer){
 export async function setResourceSpeed(id,speed,day=1){if(!SPEEDS.includes(speed))throw Error('Unsupported speed');const b=await getResource(id);b.book.speed=speed;await saveResource(b);return mapResourceDay(id,day);}
 export async function setResourceDone(id,pageId,done){const b=await getResource(id);if(!pageId.startsWith(id+':')||!resourceSchedule(b).some(s=>s.pages.some(p=>p.id===pageId)))throw Error('Unknown page');const set=new Set(b.completed);if(done)set.add(pageId);else set.delete(pageId);b.completed=[...set];await saveResource(b);return b;}
 export {PRAYERS,SPEEDS};
+export async function setResourceSide(id,viewer,side){
+ const b=await getResource(id);if(!b||!Number.isInteger(viewer)||viewer<b.book.firstViewerPage||viewer>b.book.pageCount||!['left','right','auto'].includes(side))throw Error('Invalid page orientation');
+ b.sideOverrides={...(b.sideOverrides||{})};if(side==='auto')delete b.sideOverrides[viewer];else b.sideOverrides[viewer]=side;await saveResource(b);return b;
+}
