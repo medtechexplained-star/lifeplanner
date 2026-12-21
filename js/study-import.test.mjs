@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {prayerSlot,importedBook,scheduleBook,mappingBatch,spreadFor} from './study-import.mjs';
+let b=importedBook({id:'demo',title:'Private book',pageCount:100,startDate:'2026-12-21',startPrayer:'Asr'});
+let s=scheduleBook(b);
+assert.equal(s.length,100);
+assert.deepEqual(s.slice(0,5).map(x=>[x.date,x.prayer,x.studyDay]),[['2026-12-21','Asr',1],['2026-12-21','Maghrib',1],['2026-12-21','Isha',1],['2026-12-22','Fajr',1],['2026-12-22','Dhuhr',1]]);
+assert.equal(mappingBatch(s,1).length,5);
+assert.deepEqual(mappingBatch(s,2).map(x=>x.printed),[6,7,8,9,10]);
+assert.equal(mappingBatch(s,2,['demo:6']).length,4);
+assert.equal(scheduleBook(b,{speed:2}).length,50);
+assert.equal(mappingBatch(scheduleBook(b,{speed:2}),1).length,10);
+assert.equal(scheduleBook(b,{speed:.5}).length,200);
+assert.deepEqual(scheduleBook(b,{completed:['demo:1'],fromSlot:1})[0].pages.map(x=>x.viewer),[2]);
+assert.deepEqual(spreadFor(1),{left:null,right:1});assert.deepEqual(spreadFor(4),{left:4,right:5});
+assert.equal(prayerSlot('2026-12-21','Isha',1).date,'2026-12-22');
+assert.throws(()=>importedBook({...b,firstViewerPage:101}));
+console.log('13 generic scheduling and batch tests passed.');
