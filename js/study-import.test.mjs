@@ -24,3 +24,12 @@ assert.equal(combineStudyBooks([{book:b,active:false},{book:b4}])[0].assignments
 assert.deepEqual(combineStudyBooks([{book:b},{book:b4,options:{completed:['masterpass4:1']}}])[0].assignments.map(x=>x.pages[0].printed),[1,2]);
 assert.deepEqual(combineStudyBooks([{book:b},{book:b4,options:{speed:2}}])[0].assignments.map(x=>x.pages.length),[1,2]);
 console.log('5 multi-book scheduling tests passed.');
+const {pageSide,correctedSpread}=await import('./study-import.mjs');
+assert.equal(pageSide(b,1),'right');assert.equal(pageSide(b,2),'left');
+assert.equal(pageSide(b,2,{2:'right'}),'right');assert.equal(pageSide(b,3,{2:'right'}),'left');
+assert.equal(pageSide(b,9,{2:'right',7:'right'}),'right');
+assert.deepEqual(correctedSpread(b,2,{2:'right'}),{left:null,right:2});
+assert.deepEqual(correctedSpread(b,1,{2:'right'}),{left:null,right:1});
+assert.deepEqual(correctedSpread(b,3,{2:'right'}),{left:3,right:4});
+assert.deepEqual(correctedSpread(b,4,{2:'right',4:'left'}),{left:4,right:5});
+console.log('9 page orientation tests passed.');
