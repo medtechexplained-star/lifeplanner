@@ -1,0 +1,545 @@
+{
+  "schemaVersion": 1,
+  "book": {
+    "id": "masterpass-3",
+    "title": "MasterPass Three",
+    "language": "en",
+    "direction": "ltr",
+    "subject": "Anaesthesia",
+    "assetPolicy": "private-local-pdf",
+    "pageNumbering": "printed",
+    "pdfPageOffset": null,
+    "chapters": [
+      {
+        "title": "Neurosurgery, neuroradiology and neurocritical care",
+        "startPage": 1
+      },
+      {
+        "title": "Cardiothoracic surgery",
+        "startPage": 23
+      },
+      {
+        "title": "Airway management",
+        "startPage": 47
+      }
+    ]
+  },
+  "queue": {
+    "active": true,
+    "basePages": 5,
+    "speed": 1,
+    "speeds": [
+      0.5,
+      1,
+      1.5,
+      2
+    ],
+    "horizonDays": 30,
+    "missedPolicy": "retain",
+    "autoDouble": false,
+    "reviewEvery": 7,
+    "entryPoints": [
+      "today",
+      "education"
+    ],
+    "sessions": [
+      {
+        "id": "mp3-page-1",
+        "date": "2026-12-21",
+        "anchor": "Fajr",
+        "kind": "reading",
+        "startPage": 1,
+        "endPage": 1
+      },
+      {
+        "id": "mp3-page-2",
+        "date": "2026-12-21",
+        "anchor": "Dhuhr",
+        "kind": "reading",
+        "startPage": 2,
+        "endPage": 2
+      },
+      {
+        "id": "mp3-page-3",
+        "date": "2026-12-21",
+        "anchor": "Asr",
+        "kind": "reading",
+        "startPage": 3,
+        "endPage": 3
+      },
+      {
+        "id": "mp3-page-4",
+        "date": "2026-12-21",
+        "anchor": "Maghrib",
+        "kind": "reading",
+        "startPage": 4,
+        "endPage": 4
+      },
+      {
+        "id": "mp3-page-5",
+        "date": "2026-12-21",
+        "anchor": "Isha",
+        "kind": "reading",
+        "startPage": 5,
+        "endPage": 5
+      },
+      {
+        "id": "mp3-page-6",
+        "date": "2026-12-22",
+        "anchor": "Fajr",
+        "kind": "reading",
+        "startPage": 6,
+        "endPage": 6
+      },
+      {
+        "id": "mp3-page-7",
+        "date": "2026-12-22",
+        "anchor": "Dhuhr",
+        "kind": "reading",
+        "startPage": 7,
+        "endPage": 7
+      },
+      {
+        "id": "mp3-page-8",
+        "date": "2026-12-22",
+        "anchor": "Asr",
+        "kind": "reading",
+        "startPage": 8,
+        "endPage": 8
+      },
+      {
+        "id": "mp3-page-9",
+        "date": "2026-12-22",
+        "anchor": "Maghrib",
+        "kind": "reading",
+        "startPage": 9,
+        "endPage": 9
+      },
+      {
+        "id": "mp3-page-10",
+        "date": "2026-12-22",
+        "anchor": "Isha",
+        "kind": "reading",
+        "startPage": 10,
+        "endPage": 10
+      },
+      {
+        "id": "mp3-page-11",
+        "date": "2026-12-23",
+        "anchor": "Fajr",
+        "kind": "reading",
+        "startPage": 11,
+        "endPage": 11
+      },
+      {
+        "id": "mp3-page-12",
+        "date": "2026-12-23",
+        "anchor": "Dhuhr",
+        "kind": "reading",
+        "startPage": 12,
+        "endPage": 12
+      },
+      {
+        "id": "mp3-page-13",
+        "date": "2026-12-23",
+        "anchor": "Asr",
+        "kind": "reading",
+        "startPage": 13,
+        "endPage": 13
+      },
+      {
+        "id": "mp3-page-14",
+        "date": "2026-12-23",
+        "anchor": "Maghrib",
+        "kind": "reading",
+        "startPage": 14,
+        "endPage": 14
+      },
+      {
+        "id": "mp3-page-15",
+        "date": "2026-12-23",
+        "anchor": "Isha",
+        "kind": "reading",
+        "startPage": 15,
+        "endPage": 15
+      },
+      {
+        "id": "mp3-page-16",
+        "date": "2026-12-24",
+        "anchor": "Fajr",
+        "kind": "reading",
+        "startPage": 16,
+        "endPage": 16
+      },
+      {
+        "id": "mp3-page-17",
+        "date": "2026-12-24",
+        "anchor": "Dhuhr",
+        "kind": "reading",
+        "startPage": 17,
+        "endPage": 17
+      },
+      {
+        "id": "mp3-page-18",
+        "date": "2026-12-24",
+        "anchor": "Asr",
+        "kind": "reading",
+        "startPage": 18,
+        "endPage": 18
+      },
+      {
+        "id": "mp3-page-19",
+        "date": "2026-12-24",
+        "anchor": "Maghrib",
+        "kind": "reading",
+        "startPage": 19,
+        "endPage": 19
+      },
+      {
+        "id": "mp3-page-20",
+        "date": "2026-12-24",
+        "anchor": "Isha",
+        "kind": "reading",
+        "startPage": 20,
+        "endPage": 20
+      },
+      {
+        "id": "mp3-page-21",
+        "date": "2026-12-25",
+        "anchor": "Fajr",
+        "kind": "reading",
+        "startPage": 21,
+        "endPage": 21
+      },
+      {
+        "id": "mp3-page-22",
+        "date": "2026-12-25",
+        "anchor": "Dhuhr",
+        "kind": "reading",
+        "startPage": 22,
+        "endPage": 22
+      },
+      {
+        "id": "mp3-page-23",
+        "date": "2026-12-25",
+        "anchor": "Asr",
+        "kind": "reading",
+        "startPage": 23,
+        "endPage": 23
+      },
+      {
+        "id": "mp3-page-24",
+        "date": "2026-12-25",
+        "anchor": "Maghrib",
+        "kind": "reading",
+        "startPage": 24,
+        "endPage": 24
+      },
+      {
+        "id": "mp3-page-25",
+        "date": "2026-12-25",
+        "anchor": "Isha",
+        "kind": "reading",
+        "startPage": 25,
+        "endPage": 25
+      },
+      {
+        "id": "mp3-page-26",
+        "date": "2026-12-26",
+        "anchor": "Fajr",
+        "kind": "reading",
+        "startPage": 26,
+        "endPage": 26
+      },
+      {
+        "id": "mp3-page-27",
+        "date": "2026-12-26",
+        "anchor": "Dhuhr",
+        "kind": "reading",
+        "startPage": 27,
+        "endPage": 27
+      },
+      {
+        "id": "mp3-page-28",
+        "date": "2026-12-26",
+        "anchor": "Asr",
+        "kind": "reading",
+        "startPage": 28,
+        "endPage": 28
+      },
+      {
+        "id": "mp3-page-29",
+        "date": "2026-12-26",
+        "anchor": "Maghrib",
+        "kind": "reading",
+        "startPage": 29,
+        "endPage": 29
+      },
+      {
+        "id": "mp3-page-30",
+        "date": "2026-12-26",
+        "anchor": "Isha",
+        "kind": "reading",
+        "startPage": 30,
+        "endPage": 30
+      },
+      {
+        "id": "mp3-review-6",
+        "date": "2026-12-27",
+        "kind": "review"
+      },
+      {
+        "id": "mp3-page-31",
+        "date": "2026-12-28",
+        "anchor": "Fajr",
+        "kind": "reading",
+        "startPage": 31,
+        "endPage": 31
+      },
+      {
+        "id": "mp3-page-32",
+        "date": "2026-12-28",
+        "anchor": "Dhuhr",
+        "kind": "reading",
+        "startPage": 32,
+        "endPage": 32
+      },
+      {
+        "id": "mp3-page-33",
+        "date": "2026-12-28",
+        "anchor": "Asr",
+        "kind": "reading",
+        "startPage": 33,
+        "endPage": 33
+      },
+      {
+        "id": "mp3-page-34",
+        "date": "2026-12-28",
+        "anchor": "Maghrib",
+        "kind": "reading",
+        "startPage": 34,
+        "endPage": 34
+      },
+      {
+        "id": "mp3-page-35",
+        "date": "2026-12-28",
+        "anchor": "Isha",
+        "kind": "reading",
+        "startPage": 35,
+        "endPage": 35
+      },
+      {
+        "id": "mp3-page-36",
+        "date": "2026-12-29",
+        "anchor": "Fajr",
+        "kind": "reading",
+        "startPage": 36,
+        "endPage": 36
+      },
+      {
+        "id": "mp3-page-37",
+        "date": "2026-12-29",
+        "anchor": "Dhuhr",
+        "kind": "reading",
+        "startPage": 37,
+        "endPage": 37
+      },
+      {
+        "id": "mp3-page-38",
+        "date": "2026-12-29",
+        "anchor": "Asr",
+        "kind": "reading",
+        "startPage": 38,
+        "endPage": 38
+      },
+      {
+        "id": "mp3-page-39",
+        "date": "2026-12-29",
+        "anchor": "Maghrib",
+        "kind": "reading",
+        "startPage": 39,
+        "endPage": 39
+      },
+      {
+        "id": "mp3-page-40",
+        "date": "2026-12-29",
+        "anchor": "Isha",
+        "kind": "reading",
+        "startPage": 40,
+        "endPage": 40
+      },
+      {
+        "id": "mp3-page-41",
+        "date": "2026-12-30",
+        "anchor": "Fajr",
+        "kind": "reading",
+        "startPage": 41,
+        "endPage": 41
+      },
+      {
+        "id": "mp3-page-42",
+        "date": "2026-12-30",
+        "anchor": "Dhuhr",
+        "kind": "reading",
+        "startPage": 42,
+        "endPage": 42
+      },
+      {
+        "id": "mp3-page-43",
+        "date": "2026-12-30",
+        "anchor": "Asr",
+        "kind": "reading",
+        "startPage": 43,
+        "endPage": 43
+      },
+      {
+        "id": "mp3-page-44",
+        "date": "2026-12-30",
+        "anchor": "Maghrib",
+        "kind": "reading",
+        "startPage": 44,
+        "endPage": 44
+      },
+      {
+        "id": "mp3-page-45",
+        "date": "2026-12-30",
+        "anchor": "Isha",
+        "kind": "reading",
+        "startPage": 45,
+        "endPage": 45
+      },
+      {
+        "id": "mp3-page-46",
+        "date": "2026-12-31",
+        "anchor": "Fajr",
+        "kind": "reading",
+        "startPage": 46,
+        "endPage": 46
+      },
+      {
+        "id": "mp3-page-47",
+        "date": "2026-12-31",
+        "anchor": "Dhuhr",
+        "kind": "reading",
+        "startPage": 47,
+        "endPage": 47
+      },
+      {
+        "id": "mp3-page-48",
+        "date": "2026-12-31",
+        "anchor": "Asr",
+        "kind": "reading",
+        "startPage": 48,
+        "endPage": 48
+      },
+      {
+        "id": "mp3-page-49",
+        "date": "2026-12-31",
+        "anchor": "Maghrib",
+        "kind": "reading",
+        "startPage": 49,
+        "endPage": 49
+      },
+      {
+        "id": "mp3-page-50",
+        "date": "2026-12-31",
+        "anchor": "Isha",
+        "kind": "reading",
+        "startPage": 50,
+        "endPage": 50
+      },
+      {
+        "id": "mp3-page-51",
+        "date": "2027-01-01",
+        "anchor": "Fajr",
+        "kind": "reading",
+        "startPage": 51,
+        "endPage": 51
+      },
+      {
+        "id": "mp3-page-52",
+        "date": "2027-01-01",
+        "anchor": "Dhuhr",
+        "kind": "reading",
+        "startPage": 52,
+        "endPage": 52
+      },
+      {
+        "id": "mp3-page-53",
+        "date": "2027-01-01",
+        "anchor": "Asr",
+        "kind": "reading",
+        "startPage": 53,
+        "endPage": 53
+      },
+      {
+        "id": "mp3-page-54",
+        "date": "2027-01-01",
+        "anchor": "Maghrib",
+        "kind": "reading",
+        "startPage": 54,
+        "endPage": 54
+      },
+      {
+        "id": "mp3-page-55",
+        "date": "2027-01-01",
+        "anchor": "Isha",
+        "kind": "reading",
+        "startPage": 55,
+        "endPage": 55
+      },
+      {
+        "id": "mp3-page-56",
+        "date": "2027-01-02",
+        "anchor": "Fajr",
+        "kind": "reading",
+        "startPage": 56,
+        "endPage": 56
+      },
+      {
+        "id": "mp3-page-57",
+        "date": "2027-01-02",
+        "anchor": "Dhuhr",
+        "kind": "reading",
+        "startPage": 57,
+        "endPage": 57
+      },
+      {
+        "id": "mp3-page-58",
+        "date": "2027-01-02",
+        "anchor": "Asr",
+        "kind": "reading",
+        "startPage": 58,
+        "endPage": 58
+      },
+      {
+        "id": "mp3-page-59",
+        "date": "2027-01-02",
+        "anchor": "Maghrib",
+        "kind": "reading",
+        "startPage": 59,
+        "endPage": 59
+      },
+      {
+        "id": "mp3-page-60",
+        "date": "2027-01-02",
+        "anchor": "Isha",
+        "kind": "reading",
+        "startPage": 60,
+        "endPage": 60
+      },
+      {
+        "id": "mp3-review-13",
+        "date": "2027-01-03",
+        "kind": "review"
+      }
+    ],
+    "anchors": [
+      "Fajr",
+      "Dhuhr",
+      "Asr",
+      "Maghrib",
+      "Isha"
+    ]
+  }
+}
