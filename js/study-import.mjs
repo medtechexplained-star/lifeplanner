@@ -50,3 +50,16 @@ export function combineStudyBooks(entries){
  }
  return [...groups.values()].sort((a,b)=>a.date.localeCompare(b.date)||PRAYERS.indexOf(a.prayer)-PRAYERS.indexOf(b.prayer));
 }
+
+// A correction changes parity from the chosen viewer page onward, until another correction.
+export function pageSide(book,viewer,overrides={}){
+ if(!Number.isInteger(viewer)||viewer<book.firstViewerPage||viewer>book.pageCount)throw Error('Page outside source');
+ const candidates=Object.entries(overrides).map(([v,side])=>[Number(v),side]).filter(([v,side])=>Number.isInteger(v)&&v>=book.firstViewerPage&&v<=viewer&&['left','right'].includes(side)).sort((a,b)=>b[0]-a[0]);
+ if(candidates.length){const [from,side]=candidates[0];return (viewer-from)%2===0?side:side==='left'?'right':'left';}
+ return (book.firstPrintedPage+viewer-book.firstViewerPage)%2===0?'left':'right';
+}
+export function correctedSpread(book,viewer,overrides={}){
+ const side=pageSide(book,viewer,overrides);
+ if(side==='left')return {left:viewer,right:viewer<book.pageCount&&pageSide(book,viewer+1,overrides)==='right'?viewer+1:null};
+ return {left:viewer>book.firstViewerPage&&pageSide(book,viewer-1,overrides)==='left'?viewer-1:null,right:viewer};
+}
