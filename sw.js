@@ -1,6 +1,6 @@
 // LifePlanner service worker: app shell cached for offline use; data goes through Supabase (queued in the page when offline).
-const V = 'lp-v81';
-const SHELL = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'js/app.js', 'js/store.js', 'js/engine.js', 'js/seed.js', 'js/quran.js', 'js/books.js', 'js/learn.js', 'js/assist.js', 'js/shop.js', 'content/myfoods.json', 'icons/icon-192.png', 'icons/icon-512.png',
+const V = 'lp-v82';
+const SHELL = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'js/app.js', 'js/store.js', 'js/engine.js', 'js/seed.js', 'js/quran.js', 'js/books.js', 'js/learn.js', 'js/assist.js', 'js/shop.js', 'js/study-queue.js', 'content/books/masterpass-3-pilot.json', 'content/books/reading-replay.html', 'content/myfoods.json', 'icons/icon-192.png', 'icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.all(SHELL.map(f => c.add(f).catch(() => {})))).then(() => self.skipWaiting())); }); // one missing file never blocks the update
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^lp-v\d+(?:-rt)?$/.test(k) && k !== V && k !== V + '-rt').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
