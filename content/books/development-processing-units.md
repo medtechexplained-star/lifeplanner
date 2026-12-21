@@ -3,7 +3,7 @@
 Agreed 21 Dec 2026. A DPU is one concrete, independently verifiable action or acceptance check; don't count arbitrary API calls, tokens or internal reasoning. Split larger work into a short sequence of DPUs. At brainstorming, estimate number of DPUs, mark dependencies, and provide an initial time range only if comparable measured work supports it. Record elapsed hands-on time and waiting separately; recalibrate after milestones. Report done/total, current unit, blocker, next unit, and evidence (test, file, commit or deployment). If scope changes, version the baseline and explain the delta; never inflate progress by counting merely planned work. Device checks and live deployment are distinct from merging.
 
 ## v82 Rolling Study Queue — initial baseline (24 units)
-This is a provisional count of observable work, not a runtime guarantee. Status as of 21 Dec 2026, resumed checkpoint: 13/24 completed; remaining 11. v81 live confirmed by user. 
+This is a provisional count of observable work, not a runtime guarantee. Status as of 21 Dec 2026, resumed checkpoint: 15/24 completed; remaining 9. v81 live confirmed by user. 
 - [x] 01 Confirm existing v81 source and compare both v82 branches.
 - [x] 02 Preserve separate branches and v81 recovery path.
 - [x] 03 Capture shared queue/reader requirements and follow-on roadmap.
@@ -16,11 +16,11 @@ This is a provisional count of observable work, not a runtime guarantee. Status 
 - [x] 10 Add Education/Books entry point and 30-day queue.
 - [x] 11 Implement complete-page and reversible undo actions.
 - [x] 12 Connect private PDF source selection or truthful source-file fallback; no PDF in public repo.
-- [ ] 13 Implement printed-page mapping and clear missing-source handling.
+- [x] 13 Implement printed-page mapping and clear missing-source handling.
 - [ ] 14 Add responsive UI and navigation; keep Quran unchanged.
 - [ ] 15 Verify persistent progress on refresh and across Today/Education.
 - [x] 16 Verify catch-up, review days, empty and completed queue behavior.
-- [ ] 17 Verify settings patch does not overwrite unrelated settings.
+- [x] 17 Verify settings patch does not overwrite unrelated settings.
 - [ ] 18 Update app version metadata and service worker cache manifest.
 - [ ] 19 Compare changes in both repositories for parity, preserving repo-specific code.
 - [ ] 20 Perform syntax and automated integration checks.
@@ -35,3 +35,6 @@ User wants a single model-adjusted workload number comparable across projects, n
 
 ## Resume checkpoint — 21 Dec 2026
 Both v82 branches have identical updated app.js and study-queue.js blobs (edaa0cd756cac16ee43872abc3772cd0d0e16062 and cbbbc98c8f58ee1f39eb95a51873b240e85c6f16). Existing Today/Education controls and saveSettings wiring confirmed by code inspection; no live settings touched. Improved scheduled prayer/target display, printed-page fallback, pre-start quota, empty-plan guard and completed queue handling. Node syntax check and 16 assertions passed. DPU 07–12 are implementation milestones only; persistence/device verification remains separate. Next: page-offset/source handling, layout, refresh/persistence, settings patch fixture, cache/version alignment, parity and release checks. Private branch has earlier duplicate root files alongside web files; inspect before PR, do not delete unrelated existing files. Not merged or released. No reliable measured MPP throughput yet.
+
+## Next checkpoint — page mapping and settings isolation
+Manual edition-specific viewer index for printed page 1 implemented, optional, validated, stored as numeric preference only. No PDF selection, transfer, storage or upload; external PDF fallback remains. Both views display mapped next unread page when available. Nonconsecutive page numbering requires manual verification. Identical branch blobs: app f5c9bac290bf27035071d45a39844ff9d0fe7829; queue 2768e5760180c683e6042317cf62eb47447e8ba8. Local Node passed 16 queue, 11 mapping, 7 actual extracted store applyPatch/saveSettings fixture assertions (34 total), and app syntax. Settings tests confirm unrelated settings and independently added entries survive, including undo null tombstone; concurrency within same book preference object remains untested. No live settings or PDF inspected. Responsive/device layout and actual refresh/sync remain unverified. Next DPU 14, 15, 18–24; no main merge yet.
