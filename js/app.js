@@ -118,7 +118,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v79', WEB_AT = '20 Dec 2026, 8:55 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v80', WEB_AT = '21 Dec 2026, 9:45 AM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -306,7 +306,7 @@ function renderToday0() {
   ${(() => { const sd = isT ? shopDue(D.settings, k) : []; return sd.length ? `<a class="card shopdue" href="#biz/shop">🛒 <b>${sd.length} shopping / bill item${sd.length === 1 ? '' : 's'} due</b> <span class="small mute">${sd.slice(0, 4).map(i => esc(i.name)).join(' · ')}${sd.length > 4 ? ' …' : ''}</span></a>` : ''; })()}
   ${men ? `<div class="card mentor"><h3>Mentor</h3><p>${esc(men.text)}</p></div>` : ''}
   ${cds ? `<div class="cds">${cds}</div>` : ''}
-  <div><div class="card"><div class="head"><h2 style="margin:0">${isT ? "Today's sheet" : 'Day sheet'}</h2><span class="tdbar">${selBar()}</span><span class="mute small">${nT ? `${nD} of ${nT} targets done` : ''}${FE.total ? ` · <span class="fee">£${gbp(FE.total)} sadaqah today</span>` : ''}</span></div><ol class="tl">${rows}</ol></div>
+  <div><div class="card"><div class="head"><h2 style="margin:0">${isT ? "Today's sheet" : 'Day sheet'}</h2><span class="tdbar">${selBar()}</span></div>${nT || FE.total ? `<div class="day-progress"><span class="mute small">${nT ? `<b>${nD}/${nT}</b> targets done` : ''}${FE.total ? ` <span class="fee">£${gbp(FE.total)} sadaqah today</span>` : ''}</span>${nT ? `<progress max="${nT}" value="${nD}" aria-label="Daily targets completed"></progress>` : ''}</div>` : ''}<ol class="tl">${rows}</ol></div>
   ${dayBox(k, day, FE)}<div class="card" style="margin-top:16px"><h2 style="margin-top:0">This week</h2>${meters}<p class="small mute">Quran pages read: <b>${D.quranPages}</b> of 604</p><p><b>Sadaqah this week: £${gbp(weekFees(dayView))} due</b>${at(dayView, 1440) > Date.now() ? ` + <b>£${gbp(potential(k, day, (() => { try { return threadFor(dayView); } catch (e) { return []; } })()))}</b> still open today` : ''} <span class="small mute">(cap £${CAP}; pay on Friday). Prayer £5 · rak'ah verses £2 · exercise set, Portfolio, family call £2. A voluntary plan, not a vow.</span></p></div></div>`;
 }
 document.addEventListener('change', e => { const sd = e.target.closest('[data-shdate]'); if (sd) { const L = shopDate(sd, D.settings); if (L) { D.settings.shop = L; saveSettings({ shop: L }); render(); } return; } });
