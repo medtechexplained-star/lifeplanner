@@ -42,16 +42,40 @@ export function advanceTo(ref) { // "2:45" = read up to and including this verse
   const g = QT.v.findIndex(v => v[0] === +m[1] && v[1] === +m[2]) + 1; if (!g) return false;
   let i = QU.findIndex(x => x[0] > g); if (i < 0) i = 0; keepU({ pos: i }); return true; }
 export const threadRef = () => { if (!QU || !QT) return ''; const v = QT.v[QU[qs().pos][0] - 1]; return `${QT.surahs[v[0] - 1][3]} ${v[0]}:${v[1]}`; };
-function todayMap() { const m = {}; if (!QU) return m; for (const x of threadFor(new Date())) if (x.u != null) { const [a, b] = QU[x.u]; for (let g = a; g <= b; g++) m[g] = [x.p, x.r]; } return m; }
+function prayerMap(date = new Date()) {
+  const verses = {}, starts = {}, ends = {};
+  if (!QU) return { verses, starts, ends };
+  for (const x of threadFor(date)) {
+    if (x.u == null) continue;
+    const [a, b] = QU[x.u];
+    for (let g = a; g <= b; g++) (verses[g] ||= []).push([x.p, x.r]);
+    if (x.r === 0) (starts[a] ||= []).push(x.p);
+    if (x.r === 1) (ends[b] ||= []).push(x.p);
+  }
+  return { verses, starts, ends };
+}
+const dateFromDay = n => { const utc = new Date(n * 864e5); return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate()); };
+const clampPage = p => Math.max(1, Math.min(604, p));
+function nearPages(p) { return Array.from({length: Math.min(604, p + 2) - Math.max(1, p - 2) + 1}, (_, i) => Math.max(1, p - 2) + i); }
+function swipePages(el, move) {
+  let start = null;
+  el.addEventListener('touchstart', e => { start = e.touches.length === 1 && !e.target.closest('button,input,select,textarea,a') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive:true});
+  el.addEventListener('touchcancel', () => { start = null; }, {passive:true});
+  el.addEventListener('touchend', e => {
+    if (!start || e.changedTouches.length !== 1) { start = null; return; }
+    const dx = e.changedTouches[0].clientX - start[0], dy = e.changedTouches[0].clientY - start[1]; start = null;
+    if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
+  }, {passive:true});
+}
 // ---- Swipe pages inside each rak'ah (right-to-left): verses → dua → meaning → my notes. Pages appear only where content exists.
 const TAGS = ['أ', 'ب', 'ج'];
 const qp = () => ({ dua: true, mean: true, mine: true, ...(D.settings.qpanes || {}) });
 window.QML = window.QML || null; window.QTAG = window.QTAG || {};
-function slotHTML(x, dayOk) {
+function slotHTML(x, dayOk, date = new Date()) {
   if (x.u == null) return `<div class="qu-u r${x.r + 1} missed"><div class="qu-meta"><span>Rak'ah ${x.r + 1} · missed: its verses moved on to the next rak'ah</span></div></div>`;
   const [a, b] = QU[x.u], va = QT.v[a - 1], vb = QT.v[b - 1], on = x.st === 'read';
   const btn = dayOk && x.st !== 'future' ? `<button data-qslot="${x.p}|${x.r}" class="${on ? 'on' : 'pri'}">${on ? '✓ Read' : 'Mark read'}</button>` : '';
-  const meta = `<div class="qu-meta"><span>Rak'ah ${x.r + 1} · ${esc(QT.surahs[va[0] - 1][3])} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''} · p.${va[2]}</span><span><button class="ghost" data-qpeek="${va[2]}|${a}|${b}" title="Peruse: see these verses on the Mushaf page">📖 Page ${va[2]}</button> ${btn}</span></div>`;
+  const meta = `<div class="qu-meta"><span>Rak'ah ${x.r + 1} · ${esc(QT.surahs[va[0] - 1][3])} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''} · p.${va[2]}</span><span><button class="ghost" data-qpeek="${va[2]}|${a}|${b}|${dayN(date)}" title="Peruse: see these verses on the Mushaf page">📖 Page ${va[2]}</button> ${btn}</span></div>`;
   // each verse, then its own extras (dua · meaning in Fusha / Egyptian / English · my notes), then the next verse: one seamless read
   const S = qshow(), X = QX || {}, Q = D.settings.qnotes || {}, oldN = Q[a] || [];
   const body = [];
@@ -87,7 +111,7 @@ function qShowBar() { const S = qshow(), O = qorder();
 export function qPaneBar() { return qShowBar(); }
 const slotSum = x => { if (x.u == null) return `R${x.r + 1} missed`; const [a, b] = QU[x.u], va = QT.v[a - 1], vb = QT.v[b - 1]; return `R${x.r + 1} ${QT.surahs[va[0] - 1][3]} ${va[0]}:${va[1]}${b > a ? '–' + vb[1] : ''}${x.st === 'read' ? ' ✓' : ''}`; };
 const advBox = () => `<div class="qu-adv small"><span class="mute">Thread is at <b>${esc(threadRef())}</b>. Read more in a Quran session?</span> <input data-qadv placeholder="read up to e.g. 2:45" size="16"> <button data-qadvgo>Move thread</button></div>`;
-let TMAP = {};
+let TMAP = { verses: {}, starts: {}, ends: {} };
 async function load() {
   if (QT) return;
   loading ||= (async () => {
@@ -105,36 +129,56 @@ const surahOn = p => { if (!QT) return ''; const v = QT.v[QT.pages[p][0]]; retur
 const juzOn = p => QT ? QT.v[QT.pages[p][0]][3] : '';
 
 let HL = null;
-function pageHTML(p, cls) {
+function pageHTML(p, cls, pm = TMAP) {
   if (!QT.pages[p]) return '';
   let h = '';
   for (const i of QT.pages[p]) {
     const [s, a, , , t] = QT.v[i];
     if (a === 1) { const su = QT.surahs[s - 1]; h += `</div><div class="q-shead">${esc(su[1])}</div>${s !== 1 && s !== 9 ? '<div class="q-basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>' : ''}<div class="q-text">`; }
-    const tm = TMAP[i + 1], st2 = tm ? ` style="background:rgba(${PRAYERS[tm[0]][2]},${tm[1] ? .38 : .16})" title="${PRAYERS[tm[0]][0]} · rak'ah ${tm[1] + 1}"` : '';
-    h += `<span class="q-v${HL && i + 1 >= HL[0] && i + 1 <= HL[1] ? ' q-hl' : ''}"${st2}>${esc(t)}</span> <span class="q-n">${AN(a)}</span> `;
+    const g = i + 1, tm = pm.verses[g] || [], first = tm[0], st2 = first ? ` style="background:rgba(${PRAYERS[first[0]][2]},${first[1] ? .38 : .16})" title="${tm.map(([p,r]) => PRAYERS[p][0] + " · rak'ah " + (r + 1)).join(' / ')}"` : '';
+    const tags = (items, kind) => (items || []).map(p => `<span class="q-prmark ${kind}" dir="ltr" style="--pr:${PRAYERS[p][2]}">${kind === 'start' ? '▶' : '■'} ${PRAYERS[p][0]} ${kind}</span>`).join(' ');
+    h += `${tags(pm.starts[g], 'start')} <span class="q-v${HL && g >= HL[0] && g <= HL[1] ? ' q-hl' : ''}"${st2}>${esc(t)}</span> <span class="q-n">${AN(a)}</span> ${tags(pm.ends[g], 'end')} `;
   }
-  return `<article class="${cls}" data-p="${p}"><div class="q-text">${h}</div><div class="q-pno">${AN(p)}</div></article>`.replace('<div class="q-text"></div>', '');
+  const surahs = [...new Set(QT.pages[p].map(i => QT.v[i][0]))].map(s => esc(QT.surahs[s - 1][1])).join(' · ');
+  return `<article class="${cls}" data-p="${p}"><header class="q-pagehead" dir="rtl"><span>${surahs}</span><span>جزء ${AN(juzOn(p))}</span><span>ص ${AN(p)}</span></header><div class="q-text">${h}</div><div class="q-pno">${AN(p)}</div></article>`.replace('<div class="q-text"></div>', '');
 }
 
 // An open book: the page on its true side (odd = right-hand, even = left-hand) with the inner part of the facing page showing beside it, a curved spine shadow and a ribbon at the spine
-function bookHTML(p, hl) {
+function bookHTML(p, hl, pm = TMAP) {
   const rt = p % 2 === 1, fp = rt ? p + 1 : p - 1, save = HL; HL = hl || null;
-  const pg = pageHTML(p, 'q-pg'), fg = fp >= 1 && fp <= 604 ? pageHTML(fp, 'q-pg') : ''; HL = save;
+  const pg = pageHTML(p, 'q-pg', pm), fg = fp >= 1 && fp <= 604 ? pageHTML(fp, 'q-pg', pm) : ''; HL = save;
   return `<div class="q-bookwrap"><div class="q-book ${rt ? 'rt' : 'lf'}"><div class="q-facing" aria-hidden="true">${fg}</div>${pg}<i class="q-ribbon"></i></div><div class="q-side-lbl ${rt ? 'rt' : 'lf'}">${rt ? 'Right-hand page · الصفحة اليمنى' : 'Left-hand page · الصفحة اليسرى'}</div></div>`;
 }
 // Peruse overlay (Today and Quran tab): the page(s) these verses are on, the verses lit; ✕ closes it
 function closePeek() { document.getElementById('qpeek')?.remove(); }
-function openPeek(a, z) {
-  if (!QT) return; closePeek();
-  const pgs = [...new Set([QT.v[a - 1][2], QT.v[z - 1][2]])], d = document.createElement('div'); d.id = 'qpeek'; d.className = 'qpk';
-  d.innerHTML = '<div class="qpk-card" role="dialog" aria-modal="true" aria-label="Mushaf page"><div class="qpk-h"><b></b><span class="qpk-tabs"></span><button type="button" class="qpk-x" data-qpkx aria-label="Close the page">✕</button></div><div class="qpk-body"></div></div>';
+function openPeek(a, z, date = new Date()) {
+  if (!QT || !QT.v[a - 1] || !QT.v[z - 1]) return;
+  closePeek();
+  const pm = prayerMap(date), d = document.createElement('div'); d.id = 'qpeek'; d.className = 'qpk';
+  let p = QT.v[a - 1][2], spread = false;
+  const label = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  d.innerHTML = '<div class="qpk-card" role="dialog" aria-modal="true" aria-label="Mushaf page"><div class="qpk-h"><b></b><button type="button" class="qpk-x" data-qpkx aria-label="Close the page">✕</button></div><div class="qpk-tools"><div class="qpk-modes" role="group" aria-label="Page layout"><button data-qpkmode="page">One page</button><button data-qpkmode="spread">Two pages</button></div><div class="qpk-tabs"></div></div><div class="qpk-body"></div></div>';
   document.body.appendChild(d);
-  const show = p => { TMAP = TMAP || {}; const su = surahOn(p); d.querySelector('b').textContent = `Page ${p} · ${su ? su[3] : ''}`;
-    d.querySelector('.qpk-tabs').innerHTML = pgs.length > 1 ? pgs.map(x => `<button type="button" class="${x === p ? 'on' : ''}" data-qpkp="${x}">p.${x}</button>`).join('') : '';
-    const bd = d.querySelector('.qpk-body'); bd.innerHTML = bookHTML(p, [a, z]); setTimeout(() => bd.querySelector('.q-book > .q-pg .q-hl')?.scrollIntoView({ block: 'center' }), 30); };
-  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-qpkx]')) { closePeek(); return; } const t = e.target.closest('[data-qpkp]'); if (t) show(+t.dataset.qpkp); });
-  show(pgs[0]);
+  const show = (target, focusRange = false) => {
+    p = clampPage(target);
+    const first = spread ? oddOf(p) : p, step = spread ? 2 : 1, last = spread ? Math.min(604, first + 1) : p;
+    d.querySelector('b').textContent = `Page ${first}${spread ? '–' + last : ''} · ${label}`;
+    d.querySelectorAll('[data-qpkmode]').forEach(b => { const on = b.dataset.qpkmode === (spread ? 'spread' : 'page'); b.classList.toggle('on',on); b.setAttribute('aria-pressed', String(on)); });
+    d.querySelector('.qpk-tabs').innerHTML = `<button data-qpkp="${first + step}" aria-label="Next page" ${first + step > 604 ? 'disabled' : ''}>◀</button>${nearPages(p).reverse().map(x => `<button class="${x >= first && x <= last ? 'on' : ''}" data-qpkp="${x}" aria-label="Page ${x}">${x}</button>`).join('')}<button data-qpkp="${first - step}" aria-label="Previous page" ${first - step < 1 ? 'disabled' : ''}>▶</button>`;
+    const bd = d.querySelector('.qpk-body'), save = HL; HL = [a,z];
+    bd.innerHTML = spread ? `<div class="q-spread">${pageHTML(first,'q-pg right',pm)}${pageHTML(last,'q-pg left',pm)}<i class="q-ribbon mid"></i></div>` : bookHTML(p, [a,z], pm); HL = save;
+    bd.scrollTop = 0;
+    if (focusRange) requestAnimationFrame(() => bd.querySelector('.q-book > .q-pg .q-hl, .q-spread .q-hl')?.scrollIntoView({block:'center'}));
+  };
+  const move = dir => { const next = (spread ? oddOf(p) : p) + dir * (spread ? 2 : 1); if (next >= 1 && next <= 604) show(next); };
+  swipePages(d.querySelector('.qpk-body'), move);
+  d.addEventListener('click', e => {
+    if (e.target === d || e.target.closest('[data-qpkx]')) { closePeek(); return; }
+    const mode = e.target.closest('[data-qpkmode]'); if (mode) { spread = mode.dataset.qpkmode === 'spread'; show(p); return; }
+    const t = e.target.closest('[data-qpkp]'); if (t && !t.disabled) show(+t.dataset.qpkp);
+  });
+  d.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); move(e.key === 'ArrowLeft' ? 1 : -1); } });
+  show(p,true); d.querySelector('[data-qpkx]').focus({preventScroll:true});
 }
 addEventListener('keydown', e => { if (e.key === 'Escape') closePeek(); });
 export async function renderQuran(el) {
@@ -153,12 +197,12 @@ export async function renderQuran(el) {
       <button data-qgo="${spread ? -2 : -1}" aria-label="Previous page" ${first <= 1 ? 'disabled' : ''}>▶</button>
     </div>
     <div class="q-slide"><input type="range" min="1" max="604" value="${p}" dir="rtl" aria-label="Go to page" id="qSlider"><span id="qSlideLbl" class="small mute"></span>
-      <input type="number" min="1" max="604" value="${p}" id="qNum" aria-label="Page number"></div>`;
+      <input type="number" min="1" max="604" value="${p}" id="qNum" aria-label="Page number"></div><div class="q-near" dir="ltr" aria-label="Nearby pages">${nearPages(p).reverse().map(x => `<button data-qjump="${x}" class="${x === p || (spread && x === first + 1) ? 'on' : ''}" aria-label="Page ${x}">${x}</button>`).join('')}</div>`;
   const body = el.querySelector('.q-body');
-  await loadUnits(); TMAP = todayMap();
-  if (s.stage === 'salah') { el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = true; el.querySelector('.q-meaning').innerHTML = ''; body.innerHTML = qPaneBar() + salahHTML(); return; }
-  el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = false;
-  if (s.stage === 'wird') { if (!body.querySelector('iframe')) body.innerHTML = '<iframe class="q-wird" src="legacy/wird.html" title="Wird"></iframe>'; el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = true; el.querySelector('.q-meaning').innerHTML = ''; return; }
+  await loadUnits(); TMAP = prayerMap();
+  if (s.stage === 'salah') { el.querySelector('.q-near').hidden = el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = true; el.querySelector('.q-meaning').innerHTML = ''; body.innerHTML = qPaneBar() + salahHTML(); return; }
+  el.querySelector('.q-near').hidden = el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = false;
+  if (s.stage === 'wird') { if (!body.querySelector('iframe')) body.innerHTML = '<iframe class="q-wird" src="legacy/wird.html" title="Wird"></iframe>'; el.querySelector('.q-near').hidden = el.querySelector('.q-nav').hidden = el.querySelector('.q-slide').hidden = true; el.querySelector('.q-meaning').innerHTML = ''; return; }
   if (s.stage === 'text') body.innerHTML = `<div class="q-plain">${pageHTML(p, 'q-pg-plain')}</div>`;
   else if (s.stage === 'page') body.innerHTML = bookHTML(p, s.hl);
   else body.innerHTML = `<div class="q-spread">${pageHTML(first, 'q-pg right')}${first < 604 ? pageHTML(first + 1, 'q-pg left') : ''}<i class="q-ribbon mid"></i></div>`;
@@ -175,18 +219,19 @@ function salahHTML() {
   const off = D.settings.qoff || 0, dt = new Date(); dt.setDate(dt.getDate() + off);
   const T = threadFor(dt), read = T.filter(x => x.st === 'read').length;
   const date = dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
-  const cards = PRAYERS.map(([en, ar, rgb], p) => `<div class="qu-pr" style="--c:${rgb}"><div class="qu-h"><b>${en}</b> <span>${ar}</span></div>${T.filter(x => x.p === p).map(x => slotHTML(x, off === 0)).join('')}</div>`).join('');
+  const cards = PRAYERS.map(([en, ar, rgb], p) => `<div class="qu-pr" style="--c:${rgb}"><div class="qu-h"><b>${en}</b> <span>${ar}</span></div>${T.filter(x => x.p === p).map(x => slotHTML(x, off === 0, dt)).join('')}</div>`).join('');
   return `<div class="qu"><div class="qu-top"><button data-qday="-1" aria-label="Previous day">◀</button><div><b>${date}</b><div class="small mute">${read} of 10 read · one continuous thread through ${QU.length} units (≈ ${Math.round(QU.length / 10)} days)</div></div><button data-qday="1" aria-label="Next day">▶</button></div>${off ? '<p class="small"><button class="ghost" data-qday="0">Back to today</button></p>' : ''}${advBox()}${cards}
   <p class="small mute">Each rak'ah is exactly 3 verses, never crossing a surah; at the end of a surah the last rak'ah repeats a verse or two so it is still 3. A rak'ah you miss passes its verses to the next one. Light shade = rak'ah 1, dark = rak'ah 2.</p></div>`;
 }
 
 // Peruse: from a rak'ah card, an overlay with the Mushaf page and these verses lit
-document.addEventListener('click', e => { const b = e.target.closest('[data-qpeek]'); if (!b) return; e.stopPropagation(); const [, a, z] = b.dataset.qpeek.split('|').map(Number); openPeek(a, z); }, true);
+document.addEventListener('click', e => { const b = e.target.closest('[data-qpeek]'); if (!b) return; e.stopPropagation(); const [, a, z, day] = b.dataset.qpeek.split('|').map(Number); openPeek(a, z, Number.isFinite(day) ? dateFromDay(day) : new Date()); }, true);
 export function bindQuran(el, rerender) {
   const go = p => { keep({ page: Math.min(604, Math.max(1, p)), hl: null }); rerender(); el.scrollTo?.(0, 0); window.scrollTo(0, 0); };
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const s = st();
     if (b.dataset.qs) { let page = s.page; if (b.dataset.qs === 'spread') page = oddOf(page); keep({ stage: b.dataset.qs, page }); rerender(); }
+    if (b.dataset.qjump) go(s.stage === 'spread' ? oddOf(+b.dataset.qjump) : +b.dataset.qjump);
     if (b.dataset.qgo) go((s.stage === 'spread' ? oddOf(s.page) : s.page) + +b.dataset.qgo);
     if (b.dataset.qread) { const p = +b.dataset.qread; markPage(p, !(D.quranRead || {})[p]); }
     if (b.dataset.qmean !== undefined) { keep({ meaning: !s.meaning }); rerender(); }
@@ -199,9 +244,10 @@ export function bindQuran(el, rerender) {
   el.addEventListener('change', e => {
     if (e.target.id === 'qSlider' || e.target.id === 'qNum') { const p = +e.target.value, s = st(); go(s.stage === 'spread' ? oddOf(p) : p); }
   });
+  swipePages(el, dir => { const s = st(); if (!['page','spread','text'].includes(s.stage) || document.getElementById('qpeek')) return; go((s.stage === 'spread' ? oddOf(s.page) : s.page) + dir * (s.stage === 'spread' ? 2 : 1)); });
   // keyboard: left arrow = forward (Mushaf direction), right arrow = back
   addEventListener('keydown', e => {
-    if (!el.classList.contains('on') || e.target.matches('input,select,textarea')) return;
+    if (document.getElementById('qpeek') || !el.classList.contains('on') || e.target.matches('input,select,textarea')) return;
     const s = st(), step = s.stage === 'spread' ? 2 : 1, cur = s.stage === 'spread' ? oddOf(s.page) : s.page;
     if (e.key === 'ArrowLeft') go(cur + step); if (e.key === 'ArrowRight') go(cur - step);
   });
@@ -215,7 +261,7 @@ const PN = { Fajr: 0, Dhuhr: 1, Asr: 2, Maghrib: 3, Isha: 4 };
 export function prayerVerses(date, name, open) {
   const p = PN[name]; if (p == null || !QU || !QT) return '';
   const T = threadFor(date).filter(x => x.p === p), [en, , rgb] = PRAYERS[p], isT = dayN(date) === dayN(new Date());
-  return `<details class="tdx" data-tdk="${en}" data-grp="prayer" style="--c:${rgb}"${(window.TDO?.[en] ?? open) ? ' open' : ''}><summary class="${T.every(x => x.st === 'read') ? 'vdone' : ''}">${T.map(slotSum).join(' · ')}</summary>${T.map(x => slotHTML(x, isT)).join('')}</details>`;
+  return `<details class="tdx" data-tdk="${en}" data-grp="prayer" style="--c:${rgb}"${(window.TDO?.[en] ?? open) ? ' open' : ''}><summary class="${T.every(x => x.st === 'read') ? 'vdone' : ''}">${T.map(slotSum).join(' · ')}</summary>${T.map(x => slotHTML(x, isT, date)).join('')}</details>`;
 }
 // Wird: its own item at Fajr (morning) and at Isha (evening). Same text both times, ticked separately (bits 0-1 morning, 8-9 evening)
 export function wirdBlock(date, ph, open) {
