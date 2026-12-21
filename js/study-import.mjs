@@ -34,3 +34,19 @@ export function mappingBatch(sessions,studyDay,mapped=[]){
  return sessions.filter(s=>s.studyDay===studyDay).flatMap(s=>s.pages).filter(p=>!done.has(p.id));
 }
 export function spreadFor(printed){if(!Number.isInteger(printed)||printed<1)throw Error('Invalid page');const left=printed%2?printed-1:printed;return {left:left||null,right:left+1};}
+
+// Combine active books by actual calendar prayer, preserving their independent pace and progress.
+export function combineStudyBooks(entries){
+ const groups=new Map();
+ for(const entry of entries){
+  if(entry.active===false)continue;
+  const book=entry.book;
+  for(const session of scheduleBook(book,entry.options||{})){
+   if(!session.pages.length)continue;
+   const key=session.date+':'+session.prayer;
+   if(!groups.has(key))groups.set(key,{date:session.date,prayer:session.prayer,assignments:[]});
+   groups.get(key).assignments.push({bookId:book.id,title:book.title,studyDay:session.studyDay,pages:session.pages});
+  }
+ }
+ return [...groups.values()].sort((a,b)=>a.date.localeCompare(b.date)||PRAYERS.indexOf(a.prayer)-PRAYERS.indexOf(b.prayer));
+}
