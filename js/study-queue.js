@@ -40,3 +40,8 @@ export function studyPlan(book, settings, today) {
   }
   return {active,speed,read,unread,readToday,dailyTarget,behind:Math.max(0, expected-read.length),upcoming,next:unread[0],finished:!unread.length,key};
 }
+
+// Page mapping is edition-specific; the user supplies the one-based viewer index of printed page 1.
+export function printedToPdf(printedPage, pageOneIndex) {
+  return Number.isInteger(printedPage) && printedPage>=1 && Number.isInteger(pageOneIndex) && pageOneIndex>=1 && pageOneIndex<=10000 ? pageOneIndex+printedPage-1 : null;
+}
