@@ -1,4 +1,4 @@
-import {studyConfig,studyPlan,SPEEDS,printedToPdf} from './study-queue.js';
+import {studyConfig,studyPlan,SPEEDS,printedToPdf,plusDay} from './study-queue.js';
 import { ymd, parseYmd, addDays, hm, toMin, weekStart, planWeek } from './engine.js';
 import { threadFor, renderQuran as drawQuran, bindQuran, quranReady, prayerVerses, wirdBlock, quranDaySummary, quranAdvanceBox, toggleWird, setPrayerClock, overlayVerseCards, overlayMark, quranMeaningReady } from './quran.js';
 import { renderBooks, bindBooks, SUBJECTS } from './books.js';
@@ -119,7 +119,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v81', WEB_AT = '21 Dec 2026, 10:50 AM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v82', WEB_AT = '21 Dec 2026, 1:01 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -227,11 +227,11 @@ function mpPanel(full=false){
  const reviewToday=todayRows.some(s=>s.review);
  const pageOne=D.settings.studyPace?.[mpBook.id]?.pdfPageOne;
  const pdfIndex=printedToPdf(p.next,pageOne);
- const mapping='<div class="card"><h3>Private PDF page mapping</h3><p class="small mute">Open your own PDF separately. Enter the viewer’s page number for printed page 1; the PDF itself is never uploaded. Leave blank if you do not know the mapping.</p><label for="mp-page-one">Viewer page for printed page 1</label><div class="ed-chips"><input id="mp-page-one" type="number" min="1" max="10000" step="1" inputmode="numeric" value="'+esc(pageOne??'')+'" placeholder="e.g. 12"><button data-mpmap="1">Save mapping</button></div><p id="mp-map-msg" class="small" role="status">'+(pdfIndex!==null?'Next unread: viewer page '+pdfIndex:'No PDF page mapping available; use the printed page number.')+'</p><p class="small mute">If your edition has nonconsecutive page numbering, verify every printed page manually.</p></div>';
+ const mapping='<div class="card mp-mapping"><h3>Private PDF page mapping</h3><p class="small mute">Open your own PDF separately. Enter the viewer’s page number for printed page 1; the PDF itself is never uploaded. Leave blank if you do not know the mapping.</p><label for="mp-page-one">Viewer page for printed page 1</label><div class="ed-chips"><input id="mp-page-one" type="number" min="1" max="10000" step="1" inputmode="numeric" value="'+esc(pageOne??'')+'" placeholder="e.g. 12"><button data-mpmap="1">Save mapping</button></div><p id="mp-map-msg" class="small" role="status">'+(pdfIndex!==null?'Next unread: viewer page '+pdfIndex:'No PDF page mapping available; use the printed page number.')+'</p><p class="small mute">If your edition has nonconsecutive page numbering, verify every printed page manually.</p></div>';
  const controls=SPEEDS.map(s=>'<button data-mpspeed="'+s+'" aria-pressed="'+(s===p.speed)+'" class="'+(s===p.speed?'pri':'ghost')+'">'+s+'×</button>').join(' ');
- const rows=p.upcoming.map(s=>'<div class="ed-li"><span>'+esc(s.date)+' · '+esc(s.anchor)+'</span><b>'+(s.review?'Review':s.pages.join(', '))+'</b></div>').join('');
+ const rows=p.upcoming.filter(s=>s.date<plusDay(todayK(),5)).map(s=>'<div class="ed-li"><span>'+esc(s.date)+' · '+esc(s.anchor)+'</span><b>'+(s.review?'Review':s.pages.join(', '))+'</b></div>').join('');
  const last=p.read.slice().sort((a,b)=>String(D.settings.studyDone[p.key(b)]).localeCompare(String(D.settings.studyDone[p.key(a)]))||b-a)[0];
- return '<div class="card" style="margin:12px 0"><h2>MasterPass Three</h2><p class="small mute">Rolling Study Queue · 1× = one page per prayer</p><progress style="width:100%" max="'+total+'" value="'+p.read.length+'"></progress><p>'+p.read.length+'/'+total+' pages · '+p.readToday+'/'+p.dailyTarget+' today · '+p.behind+' behind target</p><p><b>'+(p.finished?'Pilot completed':'Next unread page: '+p.next)+'</b>'+(pdfIndex!==null?' · PDF viewer page '+pdfIndex:'')+'</p><p class="small">'+(reviewToday?'Today: revision day':nextAssignment?'Next scheduled: '+esc(nextAssignment.anchor)+' · page '+nextAssignment.pages.join(', '):p.finished?'Reading complete':p.dailyTarget&&p.readToday>=p.dailyTarget?'Today’s reading target complete':'No reading scheduled today')+'</p><div class="ed-chips">'+controls+'</div><p>'+(p.finished?'':'<button class="pri" data-mpdone="'+p.next+'">Mark page '+p.next+' read</button> ')+(last?'<button data-mpundo="'+last+'">Undo page '+last+'</button> ':'')+'<a href="#edu/masterpass">Study plan</a></p>'+(full?'<button data-mptoggle="1">'+(p.active?'Pause Today assignments':'Activate Today assignments')+'</button>'+mapping+'<h3>Next 30 days</h3>'+rows:'')+'</div>';
+ return '<div class="card mp-study" style="margin:12px 0"><h2>MasterPass Three</h2><p class="small mute">Rolling Study Queue · 1× = one page per prayer</p><progress style="width:100%" max="'+total+'" value="'+p.read.length+'"></progress><p>'+p.read.length+'/'+total+' pages · '+p.readToday+'/'+p.dailyTarget+' today · '+p.behind+' behind target</p><p><b>'+(p.finished?'Pilot completed':'Next unread page: '+p.next)+'</b>'+(pdfIndex!==null?' · PDF viewer page '+pdfIndex:'')+'</p><p class="small">'+(reviewToday?'Today: revision day':nextAssignment?'Next scheduled: '+esc(nextAssignment.anchor)+' · page '+nextAssignment.pages.join(', '):p.finished?'Reading complete':p.dailyTarget&&p.readToday>=p.dailyTarget?'Today’s reading target complete':'No reading scheduled today')+'</p><div class="ed-chips">'+controls+'</div><p>'+(p.finished?'':'<button class="pri" data-mpdone="'+p.next+'">Mark page '+p.next+' read</button> ')+(last?'<button data-mpundo="'+last+'">Undo page '+last+'</button> ':'')+'<a href="#edu/masterpass">Study plan</a> · <a href="#edu/replay">Reading replay</a></p>'+(full?'<button data-mptoggle="1">'+(p.active?'Pause Today assignments':'Activate Today assignments')+'</button>'+mapping+'<h3>Next 5 days</h3>'+rows:'')+'</div>';
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-mpspeed],[data-mpdone],[data-mpundo],[data-mptoggle],[data-mpmap]');if(!b||!mpBook)return;
@@ -472,7 +472,7 @@ function renderBiz() {
   s.innerHTML = `<div class="ed-body"><div class="ed-chips"><button class="chip g-reading ${tab === 'shop' ? 'on' : ''}" data-bt="shop">🛒 Shopping &amp; bills</button><button class="chip g-humanities ${tab === 'fin' ? 'on' : ''}" data-bt="fin">Finance</button><button class="chip g-explore ${tab === 'online' ? 'on' : ''}" data-bt="online">Online business</button></div>${tab === 'shop' ? `<div id="v-shop">${renderShop(D.settings, todayK())}</div>` : tab === 'fin' ? fin : online}</div>`;
 }
 let eduBound = false; const edu = { tab: 'all', day: 0, book: null };
-const EDU_TABS = [['masterpass','MasterPass','reading'],['all', 'All cards', 'medicine'], ['anaes', 'Anaesthesia', 'medicine'], ['icu', 'ICU', 'medicine'], ['mc', 'Curriculum', 'medicine'], ['read', "Today's reading", 'reading'],
+const EDU_TABS = [['masterpass','MasterPass','reading'],['replay','Replay','reading'],['all', 'All cards', 'medicine'], ['anaes', 'Anaesthesia', 'medicine'], ['icu', 'ICU', 'medicine'], ['mc', 'Curriculum', 'medicine'], ['read', "Today's reading", 'reading'],
   ...SUBJECTS.map(([k, n, g]) => [k, n, g]), ['fun', 'Explore', 'explore']];
 function renderEdu() {
   const s = $('v-edu');
@@ -484,6 +484,7 @@ function renderEdu() {
   const body = s.querySelector('.ed-body');
   if (['all', 'anaes', 'icu', 'mc'].includes(edu.tab)) { setDeck(edu.tab); renderCards(body); return; }
   if (edu.tab === 'fun') { body.innerHTML = `<div class="card" style="padding:18px"><h2>Explore</h2><p class="mute">Coming later: hand-picked YouTube playlists and shorts, interesting websites, and brain games for when you have a spare moment. Use 📌 Note in the 💬 assistant to suggest things you'd like here.</p></div>`; return; }
+  if(edu.tab==='replay'){if(!body.querySelector('#rp-frame'))body.innerHTML='<iframe id="rp-frame" title="Reading replay" src="content/books/reading-replay.html" sandbox="allow-scripts" style="width:100%;height:1000px;border:0;border-radius:12px"></iframe>';return;}
   if(edu.tab==='masterpass'){body.innerHTML=mpPanel(true);return;}
   const subj = SUBJECTS.find(x => x[0] === edu.tab);
   renderBooks(body, subj ? { areas: subj[3], book: edu.book, subjName: subj[1] } : edu).catch(e => console.error(e));
