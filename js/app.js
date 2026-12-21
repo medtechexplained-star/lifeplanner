@@ -1,3 +1,4 @@
+import {studyConfig,studyPlan,SPEEDS} from './study-queue.js';
 import { ymd, parseYmd, addDays, hm, toMin, weekStart, planWeek } from './engine.js';
 import { threadFor, renderQuran as drawQuran, bindQuran, quranReady, prayerVerses, wirdBlock, quranDaySummary, quranAdvanceBox, toggleWird, setPrayerClock, overlayVerseCards, overlayMark, quranMeaningReady } from './quran.js';
 import { renderBooks, bindBooks, SUBJECTS } from './books.js';
@@ -214,7 +215,29 @@ function scheduleOverlays(force) {
 }
 let tdReady = false; window.TDO = {}; addEventListener('lp-rerender', () => render()); setPrayerClock(d => dayPlan(d).prayers);
 document.addEventListener('toggle', e => { const k = e.target.dataset?.tdk; if (k) window.TDO[k] = e.target.open; }, true);
-function renderToday() { renderToday0(); buildTodayRail(); }
+
+let mpBook=null, mpError=false;
+fetch('content/books/masterpass-3-pilot.json').then(r=>{if(!r.ok)throw Error('Pilot unavailable');return r.json();}).then(p=>{mpBook=studyConfig(p);render();}).catch(()=>{mpError=true;render();});
+function mpPanel(full=false){
+ if(!mpBook)return full?'<div class="card">'+(mpError?'Study plan unavailable. Reconnect and reload.':'Loading study plan…')+'</div>':'';
+ const p=studyPlan(mpBook,D.settings,todayK()), total=p.read.length+p.unread.length;
+ if(!p.active&&!full)return '';
+ const controls=SPEEDS.map(s=>'<button data-mpspeed="'+s+'" aria-pressed="'+(s===p.speed)+'" class="'+(s===p.speed?'pri':'ghost')+'">'+s+'×</button>').join(' ');
+ const rows=p.upcoming.map(s=>'<div class="ed-li"><span>'+esc(s.date)+' · '+esc(s.anchor)+'</span><b>'+(s.review?'Review':s.pages.join(', '))+'</b></div>').join('');
+ const last=p.read.slice().sort((a,b)=>String(D.settings.studyDone[p.key(b)]).localeCompare(String(D.settings.studyDone[p.key(a)]))||b-a)[0];
+ return '<div class="card" style="margin:12px 0"><h2>MasterPass Three</h2><p class="small mute">Rolling Study Queue · 1× = one page per prayer</p><progress style="width:100%" max="'+total+'" value="'+p.read.length+'"></progress><p>'+p.read.length+'/'+total+' pages · '+p.readToday+'/'+p.dailyTarget+' today · '+p.behind+' behind target</p><p><b>'+(p.finished?'Pilot completed':'Next unread page: '+p.next)+'</b></p><div>'+controls+'</div><p>'+(p.finished?'':'<button class="pri" data-mpdone="'+p.next+'">Mark page '+p.next+' read</button> ')+(last?'<button data-mpundo="'+last+'">Undo page '+last+'</button> ':'')+'<a href="#edu/masterpass">Study plan</a></p>'+(full?'<button data-mptoggle="1">'+(p.active?'Pause Today assignments':'Activate Today assignments')+'</button><p class="small mute">Read from your own PDF using printed page numbers. Integrated PDF reader is not yet available.</p><h3>Next 30 days</h3>'+rows:'')+'</div>';
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-mpspeed],[data-mpdone],[data-mpundo],[data-mptoggle]');if(!b||!mpBook)return;
+ const p=studyPlan(mpBook,D.settings,todayK()), prefs={...(D.settings.studyPace||{})}, old=prefs[mpBook.id]||{};
+ if(b.dataset.mpspeed!==undefined){const speed=Number(b.dataset.mpspeed);if(SPEEDS.includes(speed)){prefs[mpBook.id]={...old,speed};saveSettings({studyPace:prefs});}return;}
+ if(b.dataset.mptoggle!==undefined){prefs[mpBook.id]={...old,active:!p.active};saveSettings({studyPace:prefs});return;}
+ const done={...(D.settings.studyDone||{})};
+ if(b.dataset.mpdone!==undefined&&Number(b.dataset.mpdone)===p.next){done[p.key(p.next)]=todayK();saveSettings({studyDone:done});}
+ if(b.dataset.mpundo!==undefined&&p.read.includes(Number(b.dataset.mpundo))){delete done[p.key(Number(b.dataset.mpundo))];saveSettings({studyDone:done});}
+});
+
+function renderToday() { renderToday0(); if(ymd(dayView)===todayK()) $('v-today').insertAdjacentHTML('beforeend',mpPanel()); buildTodayRail(); }
 function renderToday0() {
   if (!tdReady && (DEMO || D.user)) { tdReady = true; Promise.all([quranReady(), cardsReady()]).then(() => { render(); drainOverlay(); }); }
   if (tdReady) setTimeout(scheduleOverlays, 500);
@@ -442,7 +465,7 @@ function renderBiz() {
   s.innerHTML = `<div class="ed-body"><div class="ed-chips"><button class="chip g-reading ${tab === 'shop' ? 'on' : ''}" data-bt="shop">🛒 Shopping &amp; bills</button><button class="chip g-humanities ${tab === 'fin' ? 'on' : ''}" data-bt="fin">Finance</button><button class="chip g-explore ${tab === 'online' ? 'on' : ''}" data-bt="online">Online business</button></div>${tab === 'shop' ? `<div id="v-shop">${renderShop(D.settings, todayK())}</div>` : tab === 'fin' ? fin : online}</div>`;
 }
 let eduBound = false; const edu = { tab: 'all', day: 0, book: null };
-const EDU_TABS = [['all', 'All cards', 'medicine'], ['anaes', 'Anaesthesia', 'medicine'], ['icu', 'ICU', 'medicine'], ['mc', 'Curriculum', 'medicine'], ['read', "Today's reading", 'reading'],
+const EDU_TABS = [['masterpass','MasterPass','reading'],['all', 'All cards', 'medicine'], ['anaes', 'Anaesthesia', 'medicine'], ['icu', 'ICU', 'medicine'], ['mc', 'Curriculum', 'medicine'], ['read', "Today's reading", 'reading'],
   ...SUBJECTS.map(([k, n, g]) => [k, n, g]), ['fun', 'Explore', 'explore']];
 function renderEdu() {
   const s = $('v-edu');
@@ -454,6 +477,7 @@ function renderEdu() {
   const body = s.querySelector('.ed-body');
   if (['all', 'anaes', 'icu', 'mc'].includes(edu.tab)) { setDeck(edu.tab); renderCards(body); return; }
   if (edu.tab === 'fun') { body.innerHTML = `<div class="card" style="padding:18px"><h2>Explore</h2><p class="mute">Coming later: hand-picked YouTube playlists and shorts, interesting websites, and brain games for when you have a spare moment. Use 📌 Note in the 💬 assistant to suggest things you'd like here.</p></div>`; return; }
+  if(edu.tab==='masterpass'){body.innerHTML=mpPanel(true);return;}
   const subj = SUBJECTS.find(x => x[0] === edu.tab);
   renderBooks(body, subj ? { areas: subj[3], book: edu.book, subjName: subj[1] } : edu).catch(e => console.error(e));
 }
