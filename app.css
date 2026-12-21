@@ -475,14 +475,35 @@ a.qset-l{display:inline-block;color:var(--teal);font-weight:600;text-decoration:
 .trail .zb span{line-height:1.25}
 #v-today .prs > span{cursor:pointer}#v-today .prs > span:hover{border-color:var(--teal)}
 
-/* v80 candidate: visual hierarchy, existing controls and storage unchanged */
-#v-today .now .card{min-width:0;border-radius:18px;background:linear-gradient(145deg,var(--tealS),var(--sf) 75%);padding:12px 14px}
-#v-today .now .lbl{letter-spacing:.035em}
-#v-today .now .nm{font-size:clamp(16px,2.4vw,22px);overflow-wrap:anywhere}
-#v-today .cds div{border-top:3px solid var(--teal);min-width:120px}
+
+/* v80 — Today: clearer visual hierarchy without changing any schedule or stored data. */
+#v-today .now{grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:10px}
+#v-today .now .card{min-width:0;border-radius:18px;padding:12px 14px}
+#v-today .now .card:first-child{background:linear-gradient(145deg,var(--tealS),var(--sf) 80%);border-left-width:5px}
+#v-today .now .lbl{letter-spacing:.06em}
+#v-today .now .nm{font-size:clamp(16px,2.1vw,23px);line-height:1.25;overflow-wrap:anywhere}
+#v-today .now .small{font-variant-numeric:tabular-nums}
+#v-today .prs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,82px),1fr));gap:6px}
+#v-today .prs > span{min-width:0;text-align:center;padding:7px 3px;border-radius:12px;line-height:1.25}
+#v-today .prs > span b{display:block;font-size:1.05em;margin-top:3px;font-variant-numeric:tabular-nums}
+#v-today .prs > span.nx{outline:1px solid var(--teal);outline-offset:-1px}
+#v-today .cds div{border-top:3px solid var(--teal);min-width:138px}
+#v-today .cds b{font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+#v-today .day-progress{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+#v-today .day-progress progress{flex:1 1 96px;min-width:64px;height:12px;appearance:none;border:0;border-radius:8px;background:var(--sf2);overflow:hidden;accent-color:var(--teal)}
+#v-today .day-progress progress::-webkit-progress-bar{background:var(--sf2)}
+#v-today .day-progress progress::-webkit-progress-value{background:var(--teal);border-radius:8px}
+#v-today .day-progress progress::-moz-progress-bar{background:var(--teal);border-radius:8px}
 #v-today .meter .bg{height:12px;border-radius:8px}
 #v-today .meter .fg{border-radius:8px}
-#v-today ol.tl li.cur{box-shadow:inset 0 0 0 1px var(--teal)}
-#nav a.on i{background:var(--tealS);border-radius:10px;padding:4px}
+#v-today ol.tl > li.cur{outline:2px solid var(--teal);outline-offset:-2px;border-radius:12px}
+#v-today ol.tl > li > .mainc > .nm{overflow-wrap:anywhere}
+#v-today .selc{min-height:44px}
+#nav a.on i{background:var(--tealS);border-radius:9px;padding:3px}
 .cs-top button{min-height:44px}
-@media(max-width:600px){#v-today .now{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#v-today .now .card{padding:10px}#v-today .dayhead{grid-template-columns:44px minmax(0,1fr) 44px}#v-today .dayhead .arrow{height:44px}#nav a{font-size:10px;min-width:0}}
+@media(max-width:699px){
+  #v-today .dayhead{grid-template-columns:44px minmax(0,1fr) 44px}
+  #v-today .dayhead .arrow{height:44px}
+  #v-today .now .card{padding:10px}
+  #nav a,#nav .navsave{min-width:0;font-size:clamp(9px,2.35vw,12px)}
+}
