@@ -15,3 +15,12 @@ assert.deepEqual(spreadFor(1),{left:null,right:1});assert.deepEqual(spreadFor(4)
 assert.equal(prayerSlot('2026-12-21','Isha',1).date,'2026-12-22');
 assert.throws(()=>importedBook({...b,firstViewerPage:101}));
 console.log('13 generic scheduling and batch tests passed.');
+const {combineStudyBooks}=await import('./study-import.mjs');
+const b4=importedBook({...b,id:'masterpass4',title:'MasterPass 4',pageCount:20});
+const joint=combineStudyBooks([{book:b},{book:b4}]);
+assert.equal(joint[0].prayer,'Asr');
+assert.deepEqual(joint[0].assignments.map(a=>[a.bookId,a.pages[0].printed]),[['demo',1],['masterpass4',1]]);
+assert.equal(combineStudyBooks([{book:b,active:false},{book:b4}])[0].assignments.length,1);
+assert.deepEqual(combineStudyBooks([{book:b},{book:b4,options:{completed:['masterpass4:1']}}])[0].assignments.map(x=>x.pages[0].printed),[1,2]);
+assert.deepEqual(combineStudyBooks([{book:b},{book:b4,options:{speed:2}}])[0].assignments.map(x=>x.pages.length),[1,2]);
+console.log('5 multi-book scheduling tests passed.');
