@@ -56,8 +56,8 @@ export async function mapResourceDay(id,day,existingDoc=null){
  finally{if(!existingDoc)await doc.destroy();}
 }
 export async function setResourceActive(id,active,date,prayer){
- const b=await getResource(id);if(!b)throw Error('Book missing');if(active&&!b.activated){b.book={...b.book,startDate:date,startPrayer:prayer};b.activated=true;}b.active=active;await saveResource(b);return b;
+ const b=await getResource(id);if(!b)throw Error('Book missing');if(active&&!b.activated){b.book={...b.book,startDate:date,startPrayer:prayer};b.activated=true;}b.active=active;await saveResource(b);return active?await mapResourceDay(id,1):b;
 }
-export async function setResourceSpeed(id,speed){if(!SPEEDS.includes(speed))throw Error('Unsupported speed');const b=await getResource(id);b.book.speed=speed;await saveResource(b);return b;}
+export async function setResourceSpeed(id,speed,day=1){if(!SPEEDS.includes(speed))throw Error('Unsupported speed');const b=await getResource(id);b.book.speed=speed;await saveResource(b);return mapResourceDay(id,day);}
 export async function setResourceDone(id,pageId,done){const b=await getResource(id);if(!pageId.startsWith(id+':')||!resourceSchedule(b).some(s=>s.pages.some(p=>p.id===pageId)))throw Error('Unknown page');const set=new Set(b.completed);if(done)set.add(pageId);else set.delete(pageId);b.completed=[...set];await saveResource(b);return b;}
 export {PRAYERS,SPEEDS};
