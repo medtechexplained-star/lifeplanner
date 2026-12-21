@@ -5,6 +5,7 @@ export const plusDay = (key, n) => { const d = new Date(key + 'T00:00:00Z'); d.s
 const daysBetween = (a,b) => Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);
 export function studyConfig(pilot) {
   const sessions = pilot.queue.sessions.filter(s => s.kind === 'reading');
+  if (!sessions.length || sessions.some(s=>!Number.isInteger(s.startPage)||!Number.isInteger(s.endPage)||s.startPage<1||s.endPage<s.startPage||!/^\d{4}-\d{2}-\d{2}$/.test(s.date))) throw Error('Invalid printed-page plan');
   return { ...pilot.book, start: sessions[0].date, first: Math.min(...sessions.map(s=>s.startPage)), last: Math.max(...sessions.map(s=>s.endPage)), reviewEvery: pilot.queue.reviewEvery || 7, basePages: pilot.queue.basePages || 5, horizonDays: pilot.queue.horizonDays || 30 };
 }
 export function studyPlan(book, settings, today) {
@@ -26,11 +27,11 @@ export function studyPlan(book, settings, today) {
   const expected = Math.min(pages.length, Math.floor(ordinal*book.basePages*speed/ANCHORS.length+1e-9));
   for(let i=0;i<book.horizonDays;i++){
     const date=plusDay(initialDate,i);
-    if (review(date)) { upcoming.push({date,anchor:'Revision',pages:[],review:true}); continue; }
+    if (review(date)) { if (cursor<unread.length || (i===0 && read.length && !unread.length)) upcoming.push({date,anchor:'Revision',pages:[],review:true}); continue; }
     let spent=i===0?readToday:0;
     for(const anchor of ANCHORS){
       const count=slotCount(ordinal++);
-      if(i===0) dailyTarget+=count;
+      if(i===0 && today>=book.start) dailyTarget+=count;
       const skip=Math.min(count,spent);spent-=skip;
       const n=count-skip;
       const assigned=unread.slice(cursor,cursor+n);cursor+=assigned.length;
