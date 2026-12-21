@@ -1,3 +1,4 @@
+import {initStudyUI,refreshStudy,hasActiveStudy,todayStudyHTML,prayerStudyHTML,mountStudyLibrary,mountStudyReader} from './study-ui.mjs';
 import {studyConfig,studyPlan,SPEEDS,printedToPdf,plusDay} from './study-queue.js';
 import { ymd, parseYmd, addDays, hm, toMin, weekStart, planWeek } from './engine.js';
 import { threadFor, renderQuran as drawQuran, bindQuran, quranReady, prayerVerses, wirdBlock, quranDaySummary, quranAdvanceBox, toggleWird, setPrayerClock, overlayVerseCards, overlayMark, quranMeaningReady } from './quran.js';
@@ -119,7 +120,7 @@ const gbp = v => (v % 1 ? v.toFixed(2) : v);
 const feeTag = v => v ? `<span class="fee" title="Sadaqah for this miss">£${gbp(v)} sadaqah</span>` : '';
 
 const CARDS_PER = 3;
-const WEB_V = 'v84', WEB_AT = '21 Dec 2026, 1:20 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
+const WEB_V = 'v85', WEB_AT = '21 Dec 2026, 1:28 PM'; window.__lpBooted = true; // bump with sw.js cache name and content/version.json on every publish
 function potential(k, day, T) { const pr = prayed(k); let v = 0;
   PRN.forEach(n => { if (!pr.includes(n) && !(n === 'Fajr' && pr.includes('Fajr-late'))) v += FEE.prayer; });
   v += T.filter(x => x.st !== 'read').length * FEE.unit;
@@ -246,7 +247,8 @@ document.addEventListener('click',e=>{
 
 window.addEventListener('message',e=>{const frame=$('rp-frame'),p=e.data?.page;if(frame&&e.source===frame.contentWindow&&e.origin===location.origin&&e.data?.type==='lp-reader-page'&&Number.isInteger(p)&&p>=1&&p<=60){location.hash='edu/replay/'+p;}});
 
-function renderToday() { renderToday0(); if(ymd(dayView)===todayK()) $('v-today').insertAdjacentHTML('beforeend',mpPanel()); buildTodayRail(); }
+function studyContext(){const d=new Date(),P=dayPlan(d).prayers,n=nowMin(),names=['Fajr','Dhuhr','Asr','Maghrib','Isha'];const prayer=names.filter(x=>Number.isFinite(P[x])&&P[x]<=n).at(-1);return prayer?{date:todayK(),prayer}:{date:ymd(addDays(d,-1)),prayer:'Isha'};}
+function renderToday() { renderToday0(); if(hasActiveStudy()) $('v-today').insertAdjacentHTML('beforeend',todayStudyHTML(ymd(dayView),studyContext().prayer));else if(ymd(dayView)===todayK()) $('v-today').insertAdjacentHTML('beforeend',mpPanel()); buildTodayRail(); }
 function renderToday0() {
   if (!tdReady && (DEMO || D.user)) { tdReady = true; Promise.all([quranReady(), cardsReady()]).then(() => { render(); drainOverlay(); }); }
   if (tdReady) setTimeout(scheduleOverlays, 500);
@@ -270,7 +272,8 @@ function renderToday0() {
     let t = hm(b.s), sub = hm(b.e), title = iconFor(b) + ' ' + esc(b.title), meta = '', acts = '', cls = 'k-' + b.kind, st = '';
     if (b.kind === 'sleep') { if (b.s === 0) { t = hm(b.e); sub = ''; title = '⏰ Wake'; acts = `<button class="${marks.wake ? 'on' : 'pri'}" data-mark="wake">${marks.wake ? '✓ Up' : 'Done'}</button>`; if (marks.wake) cls += ' done'; } else { sub = ''; title = '🌙 Wind down and sleep'; } }
     let extra = '';
-    if (b.kind === 'pcards') { const pi = PRN.indexOf(b.pfor), key = `${k}|pc${pi}`, CS = D.settings.cardSets || {}; t = hm(b.at); sub = '';
+    if(b.kind==='pcards'&&hasActiveStudy()){title='📚 Study books';t=hm(b.at);sub='';extra=prayerStudyHTML(k,b.pfor);meta=extra?'Assigned reading':'No active book pages for this prayer';}
+    else if (b.kind === 'pcards') { const pi = PRN.indexOf(b.pfor), key = `${k}|pc${pi}`, CS = D.settings.cardSets || {}; t = hm(b.at); sub = '';
       let set = CS[key]; const T = isT ? dayTarget() : null;
       const pending = Object.entries(CS).filter(([x]) => x.startsWith(k + '|pc')).reduce((a, [, v]) => a + v.ids.filter(id => !v.ans[id] && !answeredOn(id, k)).length, 0);
       const later = PRN.filter(n2 => !CS[`${k}|pc${PRN.indexOf(n2)}`]).length || 1, nEst = 3; // fixed: 3 clinical questions + 1 basics reading after every prayer
@@ -473,17 +476,19 @@ function renderBiz() {
     <div class="ed-list">${links.map((l, i) => `<div class="ed-li"><span>${l.u ? `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.u)}</a>` : ''}<span class="small mute">${esc(l.n || '')} · ${l.d}</span></span><button class="ghost" data-bdel="${i}" aria-label="Remove">✕</button></div>`).join('') || '<p class="mute small">Nothing saved yet.</p>'}</div></div>`;
   s.innerHTML = `<div class="ed-body"><div class="ed-chips"><button class="chip g-reading ${tab === 'shop' ? 'on' : ''}" data-bt="shop">🛒 Shopping &amp; bills</button><button class="chip g-humanities ${tab === 'fin' ? 'on' : ''}" data-bt="fin">Finance</button><button class="chip g-explore ${tab === 'online' ? 'on' : ''}" data-bt="online">Online business</button></div>${tab === 'shop' ? `<div id="v-shop">${renderShop(D.settings, todayK())}</div>` : tab === 'fin' ? fin : online}</div>`;
 }
-let eduBound = false; const edu = { tab: 'all', day: 0, book: null };
-const EDU_TABS = [['masterpass','MasterPass','reading'],['replay','Replay','reading'],['all', 'All cards', 'medicine'], ['anaes', 'Anaesthesia', 'medicine'], ['icu', 'ICU', 'medicine'], ['mc', 'Curriculum', 'medicine'], ['read', "Today's reading", 'reading'],
+let eduBound = false; const edu = { tab: 'study', day: 0, book: null };
+const EDU_TABS = [['study','Study library','reading'],['masterpass','MasterPass','reading'],['replay','Replay','reading'],['all', 'All cards', 'medicine'], ['anaes', 'Anaesthesia', 'medicine'], ['icu', 'ICU', 'medicine'], ['mc', 'Curriculum', 'medicine'], ['read', "Today's reading", 'reading'],
   ...SUBJECTS.map(([k, n, g]) => [k, n, g]), ['fun', 'Explore', 'explore']];
 function renderEdu() {
   const s = $('v-edu');
   if (!eduBound) { s.innerHTML = '<div class="ed-chips" role="tablist"></div><div class="ed-body"></div>';
     s.querySelector('.ed-chips').onclick = e => { const b = e.target.closest('[data-et]'); if (b) { edu.tab = b.dataset.et; edu.book = null; location.hash = 'edu/' + edu.tab; } };
     const body = s.querySelector('.ed-body'); bindCards(body, renderEdu); bindBooks(body, edu, renderEdu); eduBound = true; }
-  const h = location.hash.split('/')[1]; if (h && EDU_TABS.some(t => t[0] === h)) edu.tab = h;
-  s.querySelector('.ed-chips').innerHTML = EDU_TABS.map(([k, n, g]) => `<button data-et="${k}" class="chip g-${g} ${edu.tab === k ? 'on' : ''}">${n}</button>`).join('');
+  const h = location.hash.split('/')[1]; if(!h)edu.tab='study';else if(h==='studyreader'||EDU_TABS.some(t => t[0] === h)) edu.tab = h;
+  const tabButton=([k,n,g])=>`<button data-et="${k}" class="chip g-${g} ${edu.tab===k?'on':''}">${n}</button>`;s.querySelector('.ed-chips').innerHTML=tabButton(EDU_TABS[0])+'<details '+(!['study','studyreader'].includes(edu.tab)?'open':'')+'><summary>Other education tools</summary><div class="row">'+EDU_TABS.slice(1).map(tabButton).join('')+'</div></details>';
   const body = s.querySelector('.ed-body');
+  if(edu.tab==='study'){mountStudyLibrary(body,studyContext());return;}
+  if(edu.tab==='studyreader'){const parts=location.hash.split('/');let id;try{id=decodeURIComponent(parts[2]||'')}catch(e){id=''}const page=Number(parts[3]);if(/^[-a-zA-Z0-9]+$/.test(id)&&Number.isInteger(page)&&page>=1&&page<=10000)mountStudyReader(body,id,page);else body.innerHTML='<a href="#edu/study">Open study library</a>';return;}
   if (['all', 'anaes', 'icu', 'mc'].includes(edu.tab)) { setDeck(edu.tab); renderCards(body); return; }
   if (edu.tab === 'fun') { body.innerHTML = `<div class="card" style="padding:18px"><h2>Explore</h2><p class="mute">Coming later: hand-picked YouTube playlists and shorts, interesting websites, and brain games for when you have a spare moment. Use 📌 Note in the 💬 assistant to suggest things you'd like here.</p></div>`; return; }
   if(edu.tab==='replay'){const raw=Number(location.hash.split('/')[2]),page=Number.isInteger(raw)&&raw>=1&&raw<=60?raw:(mpBook?studyPlan(mpBook,D.settings,todayK()).next||1:1);const src='content/books/reading-replay.html#'+page;let frame=body.querySelector('#rp-frame');if(!frame||frame.getAttribute('src')!==src)body.innerHTML='<p id="rp-head"></p><iframe id="rp-frame" title="MasterPass reading and replay" src="'+src+'" sandbox="allow-scripts allow-same-origin" style="width:100%;height:1700px;border:0;border-radius:12px"></iframe>';body.querySelector('#rp-head').innerHTML='<a href="#edu/masterpass">← Study schedule</a> · '+(mpBook&&studyPlan(mpBook,D.settings,todayK()).next===page?'<button data-mpdone="'+page+'">Mark page '+page+' read</button>':'');return;}
@@ -840,3 +845,6 @@ onChange(() => setTimeout(snapNow, 150)); setInterval(snapNow, 1000);
 document.addEventListener('click', e => { const c = e.target.closest('#v-today .prs > span'); if (!c) return; const n = (c.textContent || '').trim().split(/\s+/)[0];
   const b = [...document.querySelectorAll('#trail button[data-ti]')].find(x => (x.querySelector('b')?.textContent || x.textContent || '').trim().startsWith(n)); const li = b && document.getElementById(b.dataset.ti);
   if (li) { SNAPWANT = false; li.scrollIntoView({ block: 'start', behavior: 'smooth' }); } });
+
+window.addEventListener('message',e=>{const f=$('generic-reader-frame');if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const d=e.data;if(d?.type==='lp-generic-reader-page'&&/^[-a-zA-Z0-9]+$/.test(d.id)&&Number.isInteger(d.viewer)&&d.viewer>=1&&d.viewer<=10000)location.hash='edu/studyreader/'+encodeURIComponent(d.id)+'/'+d.viewer;else if(d?.type==='lp-generic-study-updated')refreshStudy();});
+initStudyUI(()=>render());
